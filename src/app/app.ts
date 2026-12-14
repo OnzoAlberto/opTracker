@@ -1,130 +1,32 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
-import { Decks } from './decks';
-import { Top } from './top';
-import { Wishlist } from './wishlist';
-import { Value } from './value';
-import { Missing } from './missing';
-import { Card, Store } from './store';
-import { Auth } from './auth';
-import { Login } from './login';
+import { Auth } from './core/auth';
+import { Store } from './core/store';
+import { Collection } from './features/collection/collection';
+import { Decks } from './features/decks/decks';
+import { Login } from './features/login/login';
+import { Portfolio } from './features/portfolio/portfolio';
+import { Top } from './features/top/top';
+import { Wishlist } from './features/wishlist/wishlist';
+import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe, Decks, Top, Wishlist, Missing, Value, Login],
+  imports: [Collection, Decks, Top, Wishlist, Portfolio, Login, Toasts],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   readonly menuOpen = signal(false);
-  readonly missingOpen = signal(false);
-  readonly view = signal<'collection' | 'decks' | 'top' | 'wishlist' | 'value'>('collection');
-  readonly selectedKey = signal<string | null>(null);
-  readonly search = signal('');
-  readonly filter = signal<'all' | 'owned' | 'missing'>('all');
-  readonly status = signal('');
+  readonly view = signal<'collection' | 'decks' | 'top' | 'wishlist' | 'portfolio'>('collection');
   readonly busy = signal(false);
 
   constructor(readonly store: Store, readonly auth: Auth) {}
-
-  readonly wishCount = computed(() => Object.values(this.store.wishlist()).reduce((a, b) => a + b, 0));
 
   readonly totalCopies = computed(() =>
     Object.values(this.store.collection()).reduce((a, b) => a + b, 0),
   );
 
-  readonly selectedSet = computed(() => {
-    const sets = this.store.sets();
-    return sets.find((s) => s.key === this.selectedKey()) ?? sets[0] ?? null;
-  });
-
-  readonly fType = signal('');
-  readonly fColor = signal('');
-  readonly fCost = signal('');
-  readonly fAttr = signal('');
-  readonly fCounter = signal('');
-  readonly fRarity = signal('');
-  readonly fArch = signal('');
-
-  private uniq(values: string[], numeric = false): string[] {
-    const u = [...new Set(values.map((v) => v.trim()).filter((v) => v && v !== '-'))];
-    return u.sort((a, b) => (numeric ? Number(a) - Number(b) : a.localeCompare(b)));
-  }
-
-  readonly options = computed(() => {
-    const cs = this.selectedSet()?.cards ?? [];
-    return {
-      types: this.uniq(cs.map((c) => c.type)),
-      colors: this.uniq(cs.flatMap((c) => this.colors(c.color))).map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
-      costs: this.uniq(cs.map((c) => c.cost), true),
-      attrs: this.uniq(cs.flatMap((c) => c.attribute.split('/'))),
-      counters: this.uniq(cs.map((c) => c.counter), true),
-      rarities: this.uniq(cs.flatMap((c) => c.versions.map((v) => v.rarity))),
-      archs: this.uniq(cs.flatMap((c) => c.subTypes.split(/[\/,]/))),
-    };
-  });
-
-  readonly filtersActive = computed(
-    () =>
-      !!(this.fType() || this.fColor() || this.fCost() || this.fAttr() || this.fCounter() || this.fRarity() || this.fArch()),
-  );
-
-  resetFilters() {
-    [this.fType, this.fColor, this.fCost, this.fAttr, this.fCounter, this.fRarity, this.fArch].forEach((f) => f.set(''));
-  }
-
-  readonly cards = computed<Card[]>(() => {
-    const set = this.selectedSet();
-    if (!set) return [];
-    const q = this.search().trim().toLowerCase();
-    const f = this.filter();
-    const col = this.store.collection();
-    const type = this.fType();
-    const color = this.fColor().toLowerCase();
-    const cost = this.fCost();
-    const attr = this.fAttr();
-    const counter = this.fCounter();
-    const rarity = this.fRarity();
-    const arch = this.fArch().trim().toLowerCase();
-    return set.cards
-      .filter(
-        (c) =>
-          (!type || c.type === type) &&
-          (!color || this.colors(c.color).includes(color)) &&
-          (!cost || c.cost === cost) &&
-          (!attr || c.attribute.split('/').map((a) => a.trim()).includes(attr)) &&
-          (!counter || c.counter === counter) &&
-          (!arch || c.subTypes.toLowerCase().includes(arch)),
-      )
-      .map((c) => ({
-        ...c,
-        versions: c.versions.filter((v) => {
-          const n = col[v.imageId] ?? 0;
-          return (
-            (f === 'all' || (f === 'owned' ? n > 0 : n === 0)) && (!rarity || v.rarity === rarity)
-          );
-        }),
-      }))
-      .filter(
-        (c) =>
-          c.versions.length > 0 &&
-          (!q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)),
-      );
-  });
-
-  readonly value = computed(() => {
-    const set = this.selectedSet();
-    this.store.collection();
-    return set ? this.store.setValue(set) : { owned: 0, total: 0 };
-  });
-
-  readonly progress = computed(() => {
-    const set = this.selectedSet();
-    this.store.collection();
-    return set ? this.store.setProgress(set) : { owned: 0, total: 0 };
-  });
-
-  go(v: 'collection' | 'decks' | 'top' | 'wishlist' | 'value') {
+  go(v: 'collection' | 'decks' | 'top' | 'wishlist' | 'portfolio') {
     this.store.hidePreview();
     this.view.set(v);
   }
@@ -182,21 +84,5 @@ export class App {
     a.download = 'collezione-optcg.json';
     a.click();
     URL.revokeObjectURL(a.href);
-  }
-
-  colors(c: string): string[] {
-    return (c || '').split('/').map((x) => x.trim().toLowerCase()).filter(Boolean);
-  }
-
-  onSearch(ev: Event) {
-    this.search.set((ev.target as HTMLInputElement).value);
-  }
-
-  val(ev: Event): string {
-    return (ev.target as HTMLInputElement | HTMLSelectElement).value;
-  }
-
-  onFilter(ev: Event) {
-    this.filter.set((ev.target as HTMLSelectElement).value as 'all' | 'owned' | 'missing');
   }
 }

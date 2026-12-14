@@ -1,5 +1,6 @@
 import { Component, computed, output, signal } from '@angular/core';
-import { Store, TopDetail, TopMeta, TopRow } from './store';
+import { TopDetail, TopMeta, TopRow } from '../../core/models';
+import { Store } from '../../core/store';
 
 @Component({
   selector: 'app-top',

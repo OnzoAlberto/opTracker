@@ -1,14 +1,19 @@
+using OpTracker.Api.Models;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+
+using OpTracker.Api.Validation;
+
+namespace OpTracker.Api.Services;
 
 /// <summary>
 /// Verifica dei token di Supabase Auth: il token viene controllato chiamando Supabase (GET /auth/v1/user),
 /// quindi funziona con qualsiasi tipo di chiave e non serve nessun segreto sul server.
 /// Il risultato resta in cache per pochi minuti.
 /// </summary>
-class AuthService
+public class AuthService
 {
     public bool Enabled { get; }
     public string Url { get; } = "";
@@ -65,12 +70,4 @@ class AuthService
 
     public bool IsOwner(Identity id) =>
         !Enabled || (id.EmailConfirmed && !string.IsNullOrEmpty(OwnerEmail) && string.Equals(id.Email, OwnerEmail, StringComparison.OrdinalIgnoreCase));
-}
-
-record Identity(string Uid, string? Email, bool EmailConfirmed);
-
-static class HttpContextAuth
-{
-    public static Identity Who(this HttpContext c) => (Identity)c.Items["who"]!;
-    public static UserData Me(this HttpContext c, Db db, AuthService a) => db.User(c.Who().Uid, a.IsOwner(c.Who()));
 }

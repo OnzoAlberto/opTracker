@@ -1,5 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
-import { Store, VersionRef, rarityRank } from './store';
+import { VersionRef } from '../../core/models';
+import { rarityRank } from '../../core/catalog.utils';
+import { Store } from '../../core/store';
 
 interface Line extends VersionRef {
   qty: number;

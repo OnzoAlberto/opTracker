@@ -13,7 +13,7 @@
         <button [class.on]="view() === 'decks'" (click)="go('decks')">Mazzi</button>
         <button [class.on]="view() === 'top'" (click)="go('top')">Top decks</button>
         <button [class.on]="view() === 'wishlist'" (click)="go('wishlist')">Wishlist</button>
-        <button [class.on]="view() === 'value'" (click)="go('value')">Portafoglio</button>
+        <button [class.on]="view() === 'portfolio'" (click)="go('portfolio')">Portafoglio</button>
     </div>
     <div class="menu">
         <button class="gear" (click)="menuOpen.set(!menuOpen())" aria-label="Menu" title="Menu">⚙</button> @if (menuOpen()) {
@@ -40,131 +40,18 @@
 @if (store.offline()) {
 <p class="status warn">Backend non raggiungibile: avvia <code>dotnet run</code> nella cartella <code>api</code>. Riprovo in automatico…</p>
 } @if (!store.loaded()) { } @else if (view() === 'decks') {
-<app-decks /> } @else if (view() === 'value') {
-<app-value />
+<app-decks /> } @else if (view() === 'portfolio') {
+<app-portfolio />
 } @else if (view() === 'wishlist') {
 <app-wishlist />
 } @else if (view() === 'top') {
-<app-top (opened)="go('decks')" /> } @else { @if (store.sets().length === 0) {
-<div class="empty">
-    <div class="big">🏴‍☠️</div>
-    <p>Nessun catalogo. Premi <b>Aggiorna catalogo</b> per scaricare set e carte.</p>
-</div>
-} @else {
-<div class="layout">
-    <nav>
-        @for (s of store.sets(); track s.key) { @let p = store.setProgress(s);
-        <button class="set" [class.active]="s.key === selectedSet()?.key" [class.done]="p.total > 0 && p.owned === p.total" (click)="selectedKey.set(s.key)">
-          <strong>{{ s.label }}</strong>
-          <span class="count">{{ p.owned }}/{{ p.total }}</span>
-          <span class="bar"><i [style.width.%]="p.total ? (p.owned / p.total) * 100 : 0"></i></span>
-        </button> }
-    </nav>
-
-    <main>
-        <section class="hero">
-            <div>
-                <h2>{{ selectedSet()?.label }}</h2>
-                <p>{{ selectedSet()?.name }}</p>
-                @if (value().total > 0) {
-                <p class="val">Valore posseduto <b>{{ store.money(value().owned) }}</b> · set completo {{ store.money(value().total) }}</p>
-                }
-            <button class="miss-btn" (click)="missingOpen.set(true)">📋 Carte mancanti</button>
-            </div>
-            <div class="stat">
-                <b>{{ progress().owned }}<small>/{{ progress().total }}</small></b>
-                <span>versioni
-            @if (progress().total) { · {{ (progress().owned / progress().total) * 100 | number: '1.0-0' }}% }
-          </span>
-                <div class="bar big"><i [style.width.%]="progress().total ? (progress().owned / progress().total) * 100 : 0"></i></div>
-            </div>
-        </section>
-
-        <div class="toolbar">
-            <input type="search" placeholder="🔍 Cerca nome o codice" [value]="search()" (input)="onSearch($event)" />
-            <div class="seg">
-                <button [class.on]="filter() === 'all'" (click)="filter.set('all')">Tutte</button>
-                <button [class.on]="filter() === 'owned'" (click)="filter.set('owned')">Possedute</button>
-                <button [class.on]="filter() === 'missing'" (click)="filter.set('missing')">Mancanti</button>
-            </div>
-        </div>
-
-        <div class="filters">
-            <select (change)="fType.set(val($event))" aria-label="Tipo">
-          <option value="" [selected]="!fType()">Tipo: tutti</option>
-          @for (o of options().types; track o) {<option [value]="o" [selected]="o === fType()">{{ o }}</option>}
-        </select>
-            <select (change)="fColor.set(val($event))" aria-label="Colore">
-          <option value="" [selected]="!fColor()">Colore: tutti</option>
-          @for (o of options().colors; track o) {<option [value]="o" [selected]="o === fColor()">{{ o }}</option>}
-        </select>
-            <select (change)="fCost.set(val($event))" aria-label="Costo">
-          <option value="" [selected]="!fCost()">Costo: tutti</option>
-          @for (o of options().costs; track o) {<option [value]="o" [selected]="o === fCost()">{{ o }}</option>}
-        </select>
-            <select (change)="fAttr.set(val($event))" aria-label="Attributo">
-          <option value="" [selected]="!fAttr()">Attributo: tutti</option>
-          @for (o of options().attrs; track o) {<option [value]="o" [selected]="o === fAttr()">{{ o }}</option>}
-        </select>
-            <select (change)="fCounter.set(val($event))" aria-label="Counter">
-          <option value="" [selected]="!fCounter()">Counter: tutti</option>
-          @for (o of options().counters; track o) {<option [value]="o" [selected]="o === fCounter()">{{ o }}</option>}
-        </select>
-            <select (change)="fRarity.set(val($event))" aria-label="Rarità">
-          <option value="" [selected]="!fRarity()">Rarità: tutte</option>
-          @for (o of options().rarities; track o) {<option [value]="o" [selected]="o === fRarity()">{{ o }}</option>}
-        </select>
-            <input list="archs" type="search" placeholder="Archetipo" [value]="fArch()" (input)="fArch.set(val($event))" />
-            <datalist id="archs">
-          @for (o of options().archs; track o) {<option [value]="o"></option>}
-        </datalist> @if (filtersActive()) {
-            <button class="reset" (click)="resetFilters()">✕ Azzera filtri</button> }
-            <span class="res">{{ cards().length }} carte</span>
-        </div>
-
-        <div class="grid">
-            @for (c of cards(); track c.code) { @for (v of c.versions; track v.imageId) {
-            <article class="tile" [class.owned]="store.qty(v.imageId) > 0">
-                <div class="art" (mouseenter)="store.showPreview($event, v.image)" (mouseleave)="store.hidePreview()">
-                    <img [src]="v.image" [alt]="c.name" loading="lazy" />
-                    <span class="rarity r-{{ v.rarity.toLowerCase() }}">{{ v.rarity }}</span> @if (v.label !== 'Base') {
-                    <span class="alt">{{ v.label }}</span> } @if (store.qty(v.imageId) > 0) {
-                    <span class="badge">×{{ store.qty(v.imageId) }}</span> }
-                    <button class="wish" [class.on]="store.wanted(v.imageId) > 0" (click)="store.setWanted(v.imageId, store.wanted(v.imageId) ? 0 : 1)" title="Wishlist" aria-label="Wishlist">{{ store.wanted(v.imageId) > 0 ? '★' : '☆' }}</button>
-                    <div class="qty">
-                        <button (click)="store.setQty(v.imageId, store.qty(v.imageId) - 1)" [disabled]="store.qty(v.imageId) === 0" aria-label="Meno">−</button>
-                        <button class="plus" (click)="store.setQty(v.imageId, store.qty(v.imageId) + 1)" aria-label="Più">+</button>
-                    </div>
-                </div>
-                <div class="meta">
-                    <div class="code">
-                        <b>{{ c.code }}</b>
-                        <span class="dots">
-                    @for (col of colors(c.color); track col) {<i class="dot c-{{ col }}" [title]="col"></i>}
-                  </span>
-                    </div>
-                    <span class="name">{{ c.name }}</span> @if (v.price > 0) {
-                    <span class="price" [title]="v.est ? 'Stima da optcgapi ($ convertito)' : ''">{{ v.est ? '~' : '' }}{{ store.money(v.price) }}</span> }
-                </div>
-            </article>
-            } }
-        </div>
-    </main>
-</div>
-} } @if (missingOpen() && selectedSet(); as s) {
-  <app-missing [setKey]="s.key" (closed)="missingOpen.set(false)" />
+<app-top (opened)="go('decks')" /> } @else { <app-collection />
 }
 
 @if (store.preview(); as p) {
-<img class="preview" [src]="p.src" [style.left.px]="p.left" [style.top.px]="p.top" alt="" /> }
+<img class="preview" [src]="p.src" [style.left.px]="p.left" [style.top.px]="p.top" alt="" />
+}
 
 }
 
-<div class="toasts" aria-live="polite">
-  @for (t of store.toasts(); track t.id) {
-  <div class="toast" [class]="'toast ' + t.kind" role="status" (click)="store.dismiss(t.id)">
-    <span class="ico">{{ t.kind === 'err' ? '!' : t.kind === 'info' ? 'i' : '✓' }}</span>
-    <span class="txt">{{ t.text }}</span>
-  </div>
-  }
-</div>
+<app-toasts />

@@ -1,5 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
-import { Auth } from './auth';
+import { Auth } from '../../core/auth';
 
 @Component({
   selector: 'app-login',

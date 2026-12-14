@@ -1,0 +1,128 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, signal } from '@angular/core';
+import { Card } from '../../core/models';
+import { Store } from '../../core/store';
+import { Missing } from '../missing/missing';
+
+/** Vista "Collezione": set, filtri e griglia delle carte con le quantità possedute. */
+@Component({
+  selector: 'app-collection',
+  imports: [DecimalPipe, Missing],
+  styleUrl: './collection.css',
+  templateUrl: './collection.html',
+})
+export class Collection {
+  readonly missingOpen = signal(false);
+  readonly selectedKey = signal<string | null>(null);
+  readonly search = signal('');
+  readonly filter = signal<'all' | 'owned' | 'missing'>('all');
+
+  constructor(readonly store: Store) {}
+
+  readonly selectedSet = computed(() => {
+    const sets = this.store.sets();
+    return sets.find((s) => s.key === this.selectedKey()) ?? sets[0] ?? null;
+  });
+
+  readonly fType = signal('');
+  readonly fColor = signal('');
+  readonly fCost = signal('');
+  readonly fAttr = signal('');
+  readonly fCounter = signal('');
+  readonly fRarity = signal('');
+  readonly fArch = signal('');
+
+  private uniq(values: string[], numeric = false): string[] {
+    const u = [...new Set(values.map((v) => v.trim()).filter((v) => v && v !== '-'))];
+    return u.sort((a, b) => (numeric ? Number(a) - Number(b) : a.localeCompare(b)));
+  }
+
+  readonly options = computed(() => {
+    const cs = this.selectedSet()?.cards ?? [];
+    return {
+      types: this.uniq(cs.map((c) => c.type)),
+      colors: this.uniq(cs.flatMap((c) => this.colors(c.color))).map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
+      costs: this.uniq(cs.map((c) => c.cost), true),
+      attrs: this.uniq(cs.flatMap((c) => c.attribute.split('/'))),
+      counters: this.uniq(cs.map((c) => c.counter), true),
+      rarities: this.uniq(cs.flatMap((c) => c.versions.map((v) => v.rarity))),
+      archs: this.uniq(cs.flatMap((c) => c.subTypes.split(/[\/,]/))),
+    };
+  });
+
+  readonly filtersActive = computed(
+    () =>
+      !!(this.fType() || this.fColor() || this.fCost() || this.fAttr() || this.fCounter() || this.fRarity() || this.fArch()),
+  );
+
+  resetFilters() {
+    [this.fType, this.fColor, this.fCost, this.fAttr, this.fCounter, this.fRarity, this.fArch].forEach((f) => f.set(''));
+  }
+
+  readonly cards = computed<Card[]>(() => {
+    const set = this.selectedSet();
+    if (!set) return [];
+    const q = this.search().trim().toLowerCase();
+    const f = this.filter();
+    const col = this.store.collection();
+    const type = this.fType();
+    const color = this.fColor().toLowerCase();
+    const cost = this.fCost();
+    const attr = this.fAttr();
+    const counter = this.fCounter();
+    const rarity = this.fRarity();
+    const arch = this.fArch().trim().toLowerCase();
+    return set.cards
+      .filter(
+        (c) =>
+          (!type || c.type === type) &&
+          (!color || this.colors(c.color).includes(color)) &&
+          (!cost || c.cost === cost) &&
+          (!attr || c.attribute.split('/').map((a) => a.trim()).includes(attr)) &&
+          (!counter || c.counter === counter) &&
+          (!arch || c.subTypes.toLowerCase().includes(arch)),
+      )
+      .map((c) => ({
+        ...c,
+        versions: c.versions.filter((v) => {
+          const n = col[v.imageId] ?? 0;
+          return (
+            (f === 'all' || (f === 'owned' ? n > 0 : n === 0)) && (!rarity || v.rarity === rarity)
+          );
+        }),
+      }))
+      .filter(
+        (c) =>
+          c.versions.length > 0 &&
+          (!q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)),
+      );
+  });
+
+  readonly value = computed(() => {
+    const set = this.selectedSet();
+    this.store.collection();
+    return set ? this.store.setValue(set) : { owned: 0, total: 0 };
+  });
+
+  readonly progress = computed(() => {
+    const set = this.selectedSet();
+    this.store.collection();
+    return set ? this.store.setProgress(set) : { owned: 0, total: 0 };
+  });
+
+  colors(c: string): string[] {
+    return (c || '').split('/').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  }
+
+  onSearch(ev: Event) {
+    this.search.set((ev.target as HTMLInputElement).value);
+  }
+
+  val(ev: Event): string {
+    return (ev.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+
+  onFilter(ev: Event) {
+    this.filter.set((ev.target as HTMLSelectElement).value as 'all' | 'owned' | 'missing');
+  }
+}

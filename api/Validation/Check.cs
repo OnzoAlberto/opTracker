@@ -1,7 +1,11 @@
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc;
+using OpTracker.Api.Models;
+
+namespace OpTracker.Api.Validation;
 
 /// <summary>controlli sui dati in ingresso: tutto ciò che arriva dal client è non fidato</summary>
-static partial class Check
+public static partial class Check
 {
     [GeneratedRegex(@"^[A-Za-z0-9_.\-]{1,40}$")] private static partial Regex IdRx();
     [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}$")] private static partial Regex DateRx();
@@ -41,5 +45,4 @@ static partial class Check
         return null;
     }
 
-    public static IResult Bad(string detail) => Results.Problem(detail, statusCode: 400);
 }

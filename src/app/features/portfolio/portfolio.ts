@@ -1,14 +1,15 @@
 import { Component, computed, signal } from '@angular/core';
-import { PortfolioRow, Snapshot, Store } from './store';
+import { PortfolioRow, Snapshot } from '../../core/models';
+import { Store } from '../../core/store';
 
 type Sort = 'gain' | 'loss' | 'value' | 'name';
 
 @Component({
-  selector: 'app-value',
-  templateUrl: './value.html',
-  styleUrl: './value.css',
+  selector: 'app-portfolio',
+  templateUrl: './portfolio.html',
+  styleUrl: './portfolio.css',
 })
-export class Value {
+export class Portfolio {
   readonly sort = signal<Sort>('value');
   readonly search = signal('');
   readonly editing = signal<PortfolioRow | null>(null);

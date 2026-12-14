@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
-import { Deck, Store } from './store';
-import { BANNED, BANNED_PAIRS, RULES_DATE, UNLIMITED, copyLimit } from './rules';
+import { Deck } from '../../core/models';
+import { Store } from '../../core/store';
+import { BANNED, BANNED_PAIRS, RULES_DATE, UNLIMITED, copyLimit } from '../../core/rules';
 
 @Component({
   selector: 'app-decks',

@@ -2,43 +2,10 @@ using System.Text;
 using Npgsql;
 using NpgsqlTypes;
 
-/// <summary>archivio di documenti JSON: su file (default) o su PostgreSQL (Supabase)</summary>
-interface IBlobStore
-{
-    string Kind { get; }
-    string? Load(string key, string user);
-    void Save(string key, string json, string user);
-    DateTime? Updated(string key, string user);
-}
-
-class FileBlobStore : IBlobStore
-{
-    private readonly string _dir;
-    public FileBlobStore(string dir) { _dir = dir; Directory.CreateDirectory(dir); }
-    public string Kind => "file";
-    // "local" e "_global" stanno nella cartella principale (come prima); gli altri utenti in data/users/<id>/
-    private string PathOf(string key, string user)
-    {
-        if (user is Db.Local or Db.Global) return Path.Combine(_dir, key);
-        var d = Path.Combine(_dir, "users", user);
-        Directory.CreateDirectory(d);
-        return Path.Combine(d, key);
-    }
-    public string? Load(string key, string user)
-    {
-        var p = PathOf(key, user);
-        return File.Exists(p) ? File.ReadAllText(p) : null;
-    }
-    public void Save(string key, string json, string user) => File.WriteAllText(PathOf(key, user), json);
-    public DateTime? Updated(string key, string user)
-    {
-        var p = PathOf(key, user);
-        return File.Exists(p) ? File.GetLastWriteTimeUtc(p) : null;
-    }
-}
+namespace OpTracker.Api.Persistence;
 
 /// <summary>una riga per documento: (user_id, key) → json. user_id è fisso finché non ci sono gli account.</summary>
-class PgBlobStore : IBlobStore
+public class PgBlobStore : IBlobStore
 {
     private readonly string _cs;
     public string Kind => "postgres";

@@ -1,26 +1,29 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
-/// <summary>Top decks: meta dei tornei da Egman Deck Builder (JSON pubblico usato dalla loro pagina), in cache su disco.</summary>
-static class Top
-{
-    const string Url = "https://deckbuilder.egmanevents.com/api/tournaments/optcg";
-    static readonly SemaphoreSlim Gate = new(1, 1);
-    static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    static JsonArray? _mem;
-    static DateTime _memAt;
+namespace OpTracker.Api.Services;
 
-    public static void MapTop(this RouteGroupBuilder api)
+/// <summary>Top decks: meta dei tornei da Egman Deck Builder (JSON pubblico usato dalla loro pagina), in cache su disco.</summary>
+public class TopService
+{
+    private readonly IWebHostEnvironment _env;
+    private readonly IHttpClientFactory _f;
+    public TopService(IWebHostEnvironment env, IHttpClientFactory f) { _env = env; _f = f; }
+
+    const string Url = "https://deckbuilder.egmanevents.com/api/tournaments/optcg";
+    readonly SemaphoreSlim Gate = new(1, 1);
+    JsonArray? _mem;
+    DateTime _memAt;
+
+    /// <summary>classifica dei leader (set e dimensione evento filtrabili)</summary>
+    public async Task<(object? data, string err)> MetaAsync(string set, string? sizeArg, bool refresh)
     {
-        api.MapGet("/top/meta", async (HttpContext c, IWebHostEnvironment env, IHttpClientFactory f) =>
         {
-            var (all, at, err) = await Load(env, f, c.Request.Query["refresh"] == "1");
-            if (all == null) return Results.Problem(err, statusCode: 502);
+            var (all, at, err) = await Load(refresh);
+            if (all == null) return (null, err);
             var sets = all.Select(t => Str(t, "set_group")).Where(s => s != "").Distinct()
                 .OrderByDescending(s => s, StringComparer.Ordinal).ToList();
-            var set = c.Request.Query["set"].ToString();
             if (!sets.Contains(set)) set = sets.FirstOrDefault() ?? "";
-            var size = Size(c.Request.Query["size"]);
+            var size = Size(sizeArg);
             var ev = Filter(all, set, size).ToList();
 
             var rows = new Dictionary<string, Row>();
@@ -59,15 +62,17 @@ static class Top
                     topCutShare = cut == 0 ? 0 : 100.0 * r.TopCut / cut,
                     conversion = r.Players == 0 || cut == 0 ? 0 : (100.0 * r.TopCut / cut) / (100.0 * r.Players / players),
                 }).ToList();
-            return Results.Json(new { fetchedAt = at, sets, set, size, events = ev.Count, players, rows = list }, Json);
-        });
+            return (new { fetchedAt = at, sets, set, size, events = ev.Count, players, rows = list }, "");
+        }
+    }
 
-        api.MapGet("/top/decks", async (HttpContext c, IWebHostEnvironment env, IHttpClientFactory f) =>
+    /// <summary>carte più giocate e liste dei tornei per un leader</summary>
+    public async Task<(object? data, string err)> DecksAsync(string set, string? sizeArg, string leader)
+    {
         {
-            var (all, at, err) = await Load(env, f, false);
-            if (all == null) return Results.Problem(err, statusCode: 502);
-            var leader = c.Request.Query["leader"].ToString();
-            var ev = Filter(all, c.Request.Query["set"].ToString(), Size(c.Request.Query["size"]));
+            var (all, at, err) = await Load(false);
+            if (all == null) return (null, err);
+            var ev = Filter(all, set, Size(sizeArg));
             var res = new List<(string date, int place, object item, Dictionary<string, int> cards)>();
             foreach (var t in ev)
                 foreach (var p in Arr(t, "tournament_results"))
@@ -88,8 +93,8 @@ static class Top
                 .Select(g => new { code = g.Key, pct = 100.0 * g.Count() / Math.Max(1, n), qty = (int)Math.Round(g.Average(k => (double)k.Value)) })
                 .Where(x => x.code != leader).OrderByDescending(x => x.pct).ThenBy(x => x.code).Take(24).ToList();
             var results = res.OrderBy(r => r.place).ThenByDescending(r => r.date).Take(40).Select(r => r.item).ToList();
-            return Results.Json(new { fetchedAt = at, decks = n, core, results }, Json);
-        });
+            return (new { fetchedAt = at, decks = n, core, results }, "");
+        }
     }
 
     class Row { public string Code = ""; public List<string> Colors = new(); public int Players, Events, Wins, TopCut; public string Last = ""; }
@@ -124,12 +129,12 @@ static class Top
     static int Int(JsonNode? n, string k) => int.TryParse(n?[k]?.ToString(), out var v) ? v : 0;
     static IEnumerable<JsonNode> Arr(JsonNode n, string k) => n[k] is JsonArray a ? a.OfType<JsonNode>() : Enumerable.Empty<JsonNode>();
 
-    static async Task<(JsonArray? data, DateTime at, string err)> Load(IWebHostEnvironment env, IHttpClientFactory f, bool refresh)
+    async Task<(JsonArray? data, DateTime at, string err)> Load(bool refresh)
     {
         await Gate.WaitAsync();
         try
         {
-            var dir = Path.Combine(env.ContentRootPath, "data", "stats");
+            var dir = Path.Combine(_env.ContentRootPath, "data", "stats");
             Directory.CreateDirectory(dir);
             var file = Path.Combine(dir, "egman-tournaments.json");
             var fresh = _mem != null && DateTime.UtcNow - _memAt < TimeSpan.FromHours(6);
@@ -142,7 +147,7 @@ static class Top
             }
             try
             {
-                var http = f.CreateClient();
+                var http = _f.CreateClient();
                 http.Timeout = TimeSpan.FromSeconds(60);
                 using var req = new HttpRequestMessage(HttpMethod.Get, Url);
                 req.Headers.UserAgent.ParseAdd("OpTracker/1.0 (uso personale; cache locale)");
