@@ -1,0 +1,60 @@
+<div class="wrap">
+  <form class="card" (submit)="submit($event)" novalidate>
+    <img class="logo" src="logo.png" alt="" />
+    <h1>One Piece Collection</h1>
+
+    @if (resetting()) {
+      <h2>Scegli una nuova password</h2>
+    } @else {
+      <div class="tabs" role="tablist">
+        <button type="button" [class.on]="mode() === 'in'" (click)="go('in')">Accedi</button>
+        <button type="button" [class.on]="mode() === 'up'" (click)="go('up')">Registrati</button>
+      </div>
+      @if (mode() === 'forgot') {
+        <h2>Password dimenticata</h2>
+        <p class="hint">Ti mandiamo un link per sceglierne una nuova.</p>
+      }
+    }
+
+    @if (!resetting()) {
+      <label>Email
+        <input type="email" autocomplete="email" [value]="email()" (input)="email.set($any($event.target).value)" />
+      </label>
+    }
+
+    @if (mode() !== 'forgot' || resetting()) {
+      <label>{{ resetting() ? 'Nuova password' : 'Password' }}
+        <input type="password" [attr.autocomplete]="mode() === 'in' && !resetting() ? 'current-password' : 'new-password'"
+               [value]="pw()" (input)="pw.set($any($event.target).value)" />
+      </label>
+    }
+
+    @if (mode() === 'up' || resetting()) {
+      <label>Ripeti la password
+        <input type="password" autocomplete="new-password" [value]="pw2()" (input)="pw2.set($any($event.target).value)" />
+      </label>
+      <p class="hint">Almeno 8 caratteri.</p>
+    }
+
+    @if (error()) { <p class="msg err">{{ error() }}</p> }
+    @if (info()) { <p class="msg ok">{{ info() }}</p> }
+    @if (auth.flash(); as f) { <p class="msg" [class.err]="f.kind === 'err'" [class.ok]="f.kind === 'ok'">{{ f.text }}</p> }
+
+    <button class="go" type="submit" [disabled]="busy()">
+      {{ resetting() ? 'Salva password' : mode() === 'up' ? 'Crea account' : mode() === 'forgot' ? 'Invia link' : 'Accedi' }}
+    </button>
+
+    @if (!resetting() && mode() !== 'forgot') {
+      <div class="or"><span>oppure</span></div>
+      <button type="button" class="google" (click)="auth.signInWithGoogle()">Continua con Google</button>
+    }
+
+    @if (!resetting()) {
+      @if (mode() === 'in') {
+        <button type="button" class="link" (click)="go('forgot')">Password dimenticata?</button>
+      } @else if (mode() === 'forgot') {
+        <button type="button" class="link" (click)="go('in')">Torna all'accesso</button>
+      }
+    }
+  </form>
+</div>

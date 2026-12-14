@@ -1,0 +1,191 @@
+<div class="wrap">
+  <aside>
+    <button class="primary new" (click)="newDeck()">+ Nuovo mazzo</button>
+    @for (d of store.decks(); track d.id) {
+      <button class="deck" [class.active]="d.id === selectedId()" (click)="select(d)">
+        <span class="cover" [style.background-image]="cover(d.list)"></span>
+        <span class="shade"></span>
+        <strong>{{ d.name }}</strong>
+        <small>{{ cardsOf(d.list) }} carte</small>
+      </button>
+    } @empty {
+      <p class="hint">Nessun mazzo. Creane uno e incolla l'elenco con righe tipo <code>4xOP15-038</code>.</p>
+    }
+  </aside>
+
+  <section class="editor">
+    @if (selected()) {
+      <div class="row">
+        @if (editing()) {
+          <input class="title" [value]="name()" (input)="onName($event)" placeholder="Nome mazzo" />
+        } @else {
+          <h2 class="title static">{{ name() }}</h2>
+        }
+        <span class="count">{{ cardCount() }} carte</span>
+      </div>
+      <div class="row prices">
+        <span class="pill">Prezzo del mazzo <b>{{ total() > 0 ? store.money(total()) : '–' }}</b></span>
+        <span class="pill" [class.ok]="result().cost === 0 && cardCount() > 0" [class.bad]="result().cost > 0">Per completarlo <b>{{ cardCount() === 0 ? '–' : result().cost > 0 ? store.money(result().cost) : '✓ nulla' }}</b></span>
+      </div>
+
+      @if (editing()) {
+        <div class="adder">
+          <input type="search" class="find" placeholder="🔍 Aggiungi carte: cerca per nome o codice" [value]="q()" (input)="onSearch($event)" />
+          @if (found().length) {
+            <div class="cards found">
+              @for (f of found(); track f.code) {
+                <div class="card" (mouseenter)="store.showPreview($event, f.image)" (mouseleave)="store.hidePreview()">
+                  @if (f.image) {
+                    <img [src]="f.image" [alt]="f.name" loading="lazy" />
+                  } @else {
+                    <div class="noimg">{{ f.code }}</div>
+                  }
+                  @if (qtyOf(f.code) > 0) {
+                    <span class="qty">×{{ qtyOf(f.code) }}</span>
+                  }
+                  <div class="ctl">
+                    <button (click)="adjust(f.code, -1)" [disabled]="qtyOf(f.code) === 0" aria-label="Meno">−</button>
+                    <button class="plus" (click)="adjust(f.code, 1)" aria-label="Più">+</button>
+                  </div>
+                  <div class="cap"><b>{{ f.code }}</b><span>{{ f.name }}</span></div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (issues().length) {
+        <div class="issues">
+          <b>Mazzo non valido nei tornei ufficiali</b>
+          <ul>
+            @for (i of issues(); track i) {<li>{{ i }}</li>}
+          </ul>
+          <small>Regole in vigore dal {{ rulesDate }}.</small>
+        </div>
+      }
+
+      @if (result().rows.length) {
+        <div class="cards">
+          @for (row of result().rows; track row.code) {
+            <div class="card" [class.none]="row.owned === 0" (mouseenter)="store.showPreview($event, image(row.code))" (mouseleave)="store.hidePreview()">
+              @if (image(row.code)) {
+                <img [src]="image(row.code)" [alt]="row.name" loading="lazy" />
+              } @else {
+                <div class="noimg">{{ row.code }}</div>
+              }
+              <span class="qty" [class.over]="row.need > limit(row.code) || isBanned(row.code)" [title]="isUnlimited(row.code) ? 'Nessun limite di copie' : ''">×{{ row.need }}@if (isUnlimited(row.code)) {<small> ∞</small>}</span>
+              @if (isBanned(row.code)) {
+                <span class="flag ban">BANDITA</span>
+              } @else if (row.missing > 0) {
+                <span class="flag miss">mancano {{ row.missing }}</span>
+              } @else {
+                <span class="flag ok">✓</span>
+              }
+              <button class="star" [class.on]="starred(row.code)" (click)="toggleStar(row.code)" title="Wishlist" aria-label="Wishlist">{{ starred(row.code) ? '★' : '☆' }}</button>
+              @if (editing()) {
+                <div class="ctl">
+                  <button (click)="adjust(row.code, -1)" aria-label="Meno">−</button>
+                  <button class="plus" (click)="adjust(row.code, 1)" aria-label="Più">+</button>
+                </div>
+              }
+              <div class="cap"><b>{{ row.code }}</b><span>{{ row.known ? row.name : 'non nel catalogo' }}</span></div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (editing()) {
+        <label class="tl">Oppure incolla l'elenco (es. <code>4xOP15-038</code>)</label>
+        <textarea [value]="list()" (input)="onList($event)" spellcheck="false" placeholder="1xOP15-001&#10;4xOP15-038&#10;…"></textarea>
+      }
+
+      <div class="row buttons">
+        @if (editing()) {
+          <button class="primary" (click)="save()" [disabled]="!dirty()">Salva{{ dirty() ? ' •' : '' }}</button>
+          <button (click)="cancel()">Annulla</button>
+        } @else {
+          <button class="primary" (click)="editing.set(true)">✎ Modifica</button>
+        }
+        <button (click)="startHand()" [disabled]="cardCount() === 0">🃏 Mano di prova</button>
+        <button (click)="printProxies()" [disabled]="cardCount() === 0">🖨 Stampa proxy</button>
+        <button class="gold" (click)="showCompare.set(!showCompare())">⚖ Confronta con la collezione</button>
+        <button (click)="exportTxt()">⭳ Esporta .txt</button>
+        <button (click)="copyDeck()">⧉ Copia</button>
+        <button class="danger" (click)="remove()">{{ confirmDelete() ? 'Conferma eliminazione' : 'Elimina' }}</button>
+      </div>
+
+      @if (handOpen()) {
+        <div class="hand">
+          <div class="hh">
+            <h3>Mano di prova</h3>
+            <span class="count">mazzo: {{ pool().length }} carte</span>
+            <button (click)="mulligan()" [disabled]="mulliganUsed()">↻ Mulligan{{ mulliganUsed() ? ' (usato)' : '' }}</button>
+            <button (click)="draw()" [disabled]="pool().length === 0">+ Pesca</button>
+            <button (click)="startHand()">Nuova mano</button>
+            <button class="x" (click)="handOpen.set(false)" aria-label="Chiudi">✕</button>
+          </div>
+          @if (hand().length < 5) {
+            <p class="hint">Servono almeno 5 carte (oltre al leader) per una mano.</p>
+          }
+          <div class="cards">
+            @if (leaderCode()) {
+              <div class="card lead" (mouseenter)="store.showPreview($event, image(leaderCode()))" (mouseleave)="store.hidePreview()">
+                <img [src]="image(leaderCode())" alt="Leader" />
+                <div class="cap"><b>Leader</b><span>{{ leaderCode() }}</span></div>
+              </div>
+            }
+            @for (c of hand(); track $index) {
+              <div class="card" (mouseenter)="store.showPreview($event, image(c))" (mouseleave)="store.hidePreview()">
+                @if (image(c)) {
+                  <img [src]="image(c)" [alt]="c" />
+                } @else {
+                  <div class="noimg">{{ c }}</div>
+                }
+                <div class="cap"><b>{{ c }}</b><span>{{ store.nameByCode().get(c) }}</span></div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (showCompare()) {
+        @let r = result();
+        <div class="compare">
+          <div class="pills">
+            <span class="pill">Servono <b>{{ r.need }}</b></span>
+            <span class="pill ok">Ce le hai <b>{{ r.have }}</b></span>
+            <span class="pill" [class.bad]="r.missing > 0" [class.ok]="r.missing === 0">Mancano <b>{{ r.missing }}</b></span>
+            <label class="chk"><input type="checkbox" [checked]="onlyMissing()" (change)="onlyMissing.set(!onlyMissing())" /> Solo mancanti</label>
+            @if (r.cost > 0) {
+              <span class="pill">Per completarlo ≈ <b>{{ store.money(r.cost) }}</b></span>
+            }
+            @if (r.missing > 0) {
+              <button (click)="copyMissing()">⧉ Copia mancanti</button>
+            }
+          </div>
+          @if (r.missing === 0 && r.need > 0) {
+            <p class="done">✓ Hai tutte le carte per questo mazzo.</p>
+          }
+          <table>
+            <thead><tr><th>Codice</th><th>Nome</th><th>Servono</th><th>Hai</th><th>Mancano</th><th>Prezzo</th></tr></thead>
+            <tbody>
+              @for (row of rows(); track row.code) {
+                <tr [class.miss]="row.missing > 0" [class.full]="row.missing === 0">
+                  <td><b>{{ row.code }}</b></td>
+                  <td>{{ row.known ? row.name : 'non nel catalogo' }}</td>
+                  <td>{{ row.need }}</td>
+                  <td>{{ row.owned }}</td>
+                  <td>{{ row.missing > 0 ? row.missing : '✓' }}</td>
+                  <td>{{ row.price > 0 ? store.money(row.price) : '–' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p class="hint big">Seleziona un mazzo a sinistra, oppure creane uno nuovo.</p>
+    }
+  </section>
+</div>

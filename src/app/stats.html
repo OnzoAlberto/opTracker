@@ -1,0 +1,119 @@
+<div class="wrap">
+  <section class="meta">
+    <div class="bar">
+      <h2>Meta dei tornei</h2>
+      <div class="filters">
+        <select [value]="time()" (change)="set('time', $event)" aria-label="Periodo">
+          <option value="">Formato attuale</option>
+          <option value="1months">Ultimo mese</option>
+          <option value="3months">Ultimi 3 mesi</option>
+          <option value="6months">Ultimi 6 mesi</option>
+          <option value="12months">Ultimi 12 mesi</option>
+        </select>
+        <select [value]="rank()" (change)="set('rank', $event)" aria-label="Ordina per">
+          <option value="points">Punti</option>
+          <option value="count">Piazzamenti</option>
+          <option value="wins">Vittorie</option>
+        </select>
+        <select [value]="type()" (change)="set('type', $event)" aria-label="Tipo di evento">
+          <option value="">Tutti gli eventi</option>
+          <option value="regional">Regional</option>
+          <option value="treasure">Treasure Cup</option>
+          <option value="championship">Championship</option>
+          <option value="unofficial">Non ufficiali</option>
+          <option value="offline">Di persona</option>
+          <option value="online">Online</option>
+        </select>
+        <select [value]="region()" (change)="set('region', $event)" aria-label="Regione">
+          <option value="">Tutto il mondo</option>
+          <option value="eu">Europa</option>
+          <option value="na">Nord America</option>
+          <option value="la">America Latina</option>
+          <option value="oc">Oceania</option>
+          <option value="asia">Asia</option>
+        </select>
+        <button (click)="load(true)" [disabled]="loading()" title="Riscarica da Limitless">⟳</button>
+      </div>
+    </div>
+    <p class="hint">
+      Dati dai tornei su Limitless (onepiece.limitlesstcg.com)@if (fetchedAt()) { · aggiornati il {{ when() }} (cache locale)}.
+      La quota è calcolata sui punti dei piazzamenti, non sul win rate.
+    </p>
+
+    @if (error()) {
+      <p class="err">{{ error() }}</p>
+    }
+    @if (loading() && rows().length === 0) {
+      <p class="hint">Carico…</p>
+    } @else if (!loading() && !error() && rows().length === 0) {
+      <p class="hint">Nessun torneo con questi filtri. Limitless potrebbe non avere eventi recenti: prova un periodo più lungo o «Formato attuale».</p>
+    }
+
+    <div class="list">
+      @for (r of rows(); track r.id) {
+        <button class="row" [class.active]="selected()?.id === r.id" (click)="open(r)">
+          <span class="pos">{{ r.rank }}</span>
+          <span class="thumb" [style.background-image]="'url(' + image(r.leaderCode, r.image) + ')'"></span>
+          <span class="name">{{ r.name }}</span>
+          <span class="meter"><i [style.width.%]="(r.share / maxShare()) * 100"></i></span>
+          <span class="share">{{ r.share.toFixed(1) }}%</span>
+          <span class="pts">{{ fmt(r.points) }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="detail">
+    @if (!selected()) {
+      <p class="hint big">Scegli un mazzo per vedere le carte principali e gli ultimi risultati.</p>
+    } @else {
+      <div class="head">
+        <span class="thumb big" [style.background-image]="'url(' + image(selected()!.leaderCode, selected()!.image) + ')'"></span>
+        <div>
+          <h2>{{ selected()!.name }}</h2>
+          <small>{{ selected()!.share.toFixed(1) }}% del meta · {{ fmt(selected()!.points) }} punti</small>
+        </div>
+        <button class="x" (click)="close()" aria-label="Chiudi">✕</button>
+      </div>
+
+      @if (msg()) {
+        <p class="err">{{ msg() }}</p>
+      }
+      @if (detailLoading()) {
+        <p class="hint">Carico…</p>
+      }
+
+      @if (detail(); as d) {
+        <h3>Carte principali</h3>
+        <div class="core">
+          @for (c of d.core; track c.code) {
+            <div class="cc" [class.none]="have(c.code) < c.qty" (mouseenter)="store.showPreview($event, image(c.code))" (mouseleave)="store.hidePreview()">
+              @if (image(c.code)) {
+                <img [src]="image(c.code)" [alt]="c.code" loading="lazy" />
+              } @else {
+                <div class="noimg">{{ c.code }}</div>
+              }
+              <span class="qty">{{ c.qty }} in {{ c.pct.toFixed(0) }}%</span>
+              <span class="own" [class.ok]="have(c.code) >= c.qty">{{ have(c.code) >= c.qty ? '✓' : 'hai ' + have(c.code) }}</span>
+            </div>
+          }
+        </div>
+
+        <h3>Ultimi risultati</h3>
+        @for (g of groups(); track g.tournament) {
+          <div class="ev">{{ g.tournament }}</div>
+          @for (r of g.items; track r.listId) {
+            <div class="res">
+              <span class="place">{{ r.place }}</span>
+              <span class="who">{{ r.player }}</span>
+              <button (click)="importList(r.listId, r.player, r.place)" [disabled]="importing() !== null">
+                {{ importing() === r.listId ? '…' : 'Importa lista' }}
+              </button>
+            </div>
+          }
+        }
+        <p class="hint">«Importa lista» salva il mazzo in <b>Mazzi</b>, dove puoi confrontarlo con la tua collezione.</p>
+      }
+    }
+  </section>
+</div>

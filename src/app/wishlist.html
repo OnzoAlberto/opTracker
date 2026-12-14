@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="bar">
+    <div class="seg">
+      <button [class.on]="tab() === 'wish'" (click)="tab.set('wish')">Desiderate <span class="n">{{ wishCount() }}</span></button>
+      <button [class.on]="tab() === 'trade'" (click)="tab.set('trade')">Doppioni per scambi <span class="n">{{ tradeCount() }}</span></button>
+    </div>
+    <div class="tools">
+      @if (tab() === 'trade') {
+        <label>Tieni <input type="number" min="0" max="10" [value]="store.keep()" (change)="keepChange($event)" /> copie</label>
+      }
+      <button (click)="copy()" [disabled]="tab() === 'wish' ? !wish().length : !trade().length">Copia lista</button>
+    </div>
+  </div>
+
+  @if (tab() === 'wish') {
+    <p class="hint">
+      Aggiungi le carte con ☆ dalla Collezione o dalla sezione Mancanti. Il numero è quante copie vuoi ottenere.
+      @if (wish().length) { Costo stimato: <b>{{ store.money(wishCost()) }}</b>. }
+    </p>
+    @if (!wish().length) {
+      <p class="hint big">La wishlist è vuota.</p>
+    }
+    @for (l of wish(); track l.imageId) {
+      <div class="line">
+        <span class="thumb" [style.background-image]="'url(' + l.image + ')'" (mouseenter)="store.showPreview($event, l.image)" (mouseleave)="store.hidePreview()"></span>
+        <span class="who"><b>{{ l.code }}</b> {{ l.name }}<small>{{ l.setKey }} · {{ l.label }} · {{ l.rarity }}@if (l.owned) { · ne hai {{ l.owned }} }</small></span>
+        <span class="price">@if (l.price > 0) {{{ l.est ? '~' : '' }}{{ store.money(l.price * l.qty) }}}</span>
+        <span class="stepper">
+          <button (click)="store.setWanted(l.imageId, l.qty - 1)" aria-label="Meno">−</button>
+          <b>{{ l.qty }}</b>
+          <button (click)="store.setWanted(l.imageId, l.qty + 1)" aria-label="Più">+</button>
+        </span>
+        <button class="x" (click)="store.setWanted(l.imageId, 0)" aria-label="Rimuovi">✕</button>
+      </div>
+    }
+  } @else {
+    <p class="hint">
+      Copie oltre le {{ store.keep() }} che tieni per ogni versione.
+      @if (trade().length) { Valore stimato: <b>{{ store.money(tradeValue()) }}</b>. }
+    </p>
+    @if (!trade().length) {
+      <p class="hint big">Nessun doppione con questa soglia.</p>
+    }
+    @for (l of trade(); track l.imageId) {
+      <div class="line">
+        <span class="thumb" [style.background-image]="'url(' + l.image + ')'" (mouseenter)="store.showPreview($event, l.image)" (mouseleave)="store.hidePreview()"></span>
+        <span class="who"><b>{{ l.code }}</b> {{ l.name }}<small>{{ l.setKey }} · {{ l.label }} · {{ l.rarity }} · ne hai {{ l.owned }}</small></span>
+        <span class="price">@if (l.price > 0) {{{ l.est ? '~' : '' }}{{ store.money(l.price * l.qty) }}}</span>
+        <span class="stepper"><b>×{{ l.qty }}</b></span>
+      </div>
+    }
+  }
+</div>

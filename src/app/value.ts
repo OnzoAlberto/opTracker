@@ -1,0 +1,109 @@
+import { Component, computed, signal } from '@angular/core';
+import { PortfolioRow, Snapshot, Store } from './store';
+
+type Sort = 'gain' | 'loss' | 'value' | 'name';
+
+@Component({
+  selector: 'app-value',
+  templateUrl: './value.html',
+  styleUrl: './value.css',
+})
+export class Value {
+  readonly sort = signal<Sort>('value');
+  readonly search = signal('');
+  readonly editing = signal<PortfolioRow | null>(null);
+  readonly buyInput = signal('');
+
+  constructor(readonly store: Store) {}
+
+  readonly p = computed(() => this.store.portfolio());
+  readonly gain = computed(() => this.p().value - this.p().cost);
+  readonly gainPct = computed(() => (this.p().cost > 0 ? (this.gain() / this.p().cost) * 100 : 0));
+
+  readonly rows = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    const list = this.p().rows.filter((r) => !q || r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+    const by: Record<Sort, (a: PortfolioRow, b: PortfolioRow) => number> = {
+      gain: (a, b) => b.gain - a.gain,
+      loss: (a, b) => a.gain - b.gain,
+      value: (a, b) => b.now * b.qty - a.now * a.qty,
+      name: (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }),
+    };
+    return [...list].sort(by[this.sort()]);
+  });
+
+  // --- grafico ---
+  readonly W = 760;
+  readonly H = 240;
+  private readonly pad = { l: 56, r: 16, t: 14, b: 28 };
+
+  readonly chart = computed(() => {
+    const s: Snapshot[] = this.store.snapshots();
+    if (s.length === 0) return null;
+    const { l, r, t, b } = this.pad;
+    const times = s.map((x) => new Date(x.date).getTime());
+    const t0 = times[0];
+    const t1 = times[times.length - 1];
+    const vals = s.flatMap((x) => [x.value, x.cost]);
+    let lo = Math.min(...vals);
+    let hi = Math.max(...vals);
+    if (hi === lo) {
+      hi += 1;
+      lo = Math.max(0, lo - 1);
+    }
+    const m = (hi - lo) * 0.1;
+    lo = Math.max(0, lo - m);
+    hi += m;
+    const x = (i: number) => (t1 === t0 ? (l + (this.W - r)) / 2 : l + ((times[i] - t0) / (t1 - t0)) * (this.W - l - r));
+    const y = (v: number) => t + (1 - (v - lo) / (hi - lo)) * (this.H - t - b);
+    const path = (k: 'value' | 'cost') => s.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+    const ticks = [0, 0.5, 1].map((f) => ({ y: y(lo + (hi - lo) * f), label: lo + (hi - lo) * f }));
+    return {
+      value: path('value'),
+      cost: path('cost'),
+      ticks,
+      points: s.map((p, i) => ({ x: x(i), y: y(p.value), date: p.date, v: p.value, c: p.cost })),
+      first: s[0].date,
+      last: s[s.length - 1].date,
+      left: l,
+      right: this.W - r,
+      base: this.H - b,
+    };
+  });
+
+  open(r: PortfolioRow) {
+    this.editing.set(r);
+    this.buyInput.set(String(r.buy));
+  }
+
+  close() {
+    this.editing.set(null);
+  }
+
+  save() {
+    const r = this.editing();
+    if (!r) return;
+    const n = parseFloat(this.buyInput().replace(',', '.'));
+    if (!isFinite(n) || n < 0) return;
+    this.store.setHolding(r.imageId, { buy: n, since: r.since || this.store.today() });
+    this.close();
+  }
+
+  onBuy(ev: Event) {
+    this.buyInput.set((ev.target as HTMLInputElement).value);
+  }
+
+  readonly noPrice = computed(() => this.p().rows.filter((r) => r.buy <= 0).length);
+
+  pct(r: PortfolioRow): number {
+    return r.buy > 0 ? ((r.now - r.buy) / r.buy) * 100 : 0;
+  }
+
+  signed(n: number): string {
+    return (n > 0 ? '+' : n < 0 ? '−' : '') + this.store.money(Math.abs(n));
+  }
+
+  d(date: string): string {
+    return date ? new Date(date).toLocaleDateString('it-IT') : '–';
+  }
+}

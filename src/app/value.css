@@ -1,0 +1,49 @@
+:host { display: block; }
+button { font: inherit; color: #e8eaf6; background: #1e2340; border: 1px solid #2a3050; padding: 7px 14px; border-radius: 8px; cursor: pointer; transition: .15s; }
+button:hover:not(:disabled) { border-color: #f5b942; }
+.primary { background: #e8453c; border-color: #e8453c; font-weight: 600; }
+input, select { font: inherit; color: #e8eaf6; background: #1e2340; border: 1px solid #2a3050; border-radius: 8px; padding: 7px 10px; color-scheme: dark; }
+h3 { margin: 0; font-size: 1.05rem; color: #cfd4ee; }
+.page { max-width: 980px; margin: 0 auto; padding: 20px 24px 60px; }
+.hint { color: #8e96b8; font-size: .85rem; }
+.hint.big { text-align: center; padding: 60px 0; font-size: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: #171b2e; border: 1px solid #2a3050; border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; }
+.tile span { color: #8e96b8; font-size: .8rem; }
+.tile b { font-size: 1.5rem; color: #f5b942; }
+.tile small { color: inherit; }
+.tile.up b, .tile.up small, .up { color: #34c273; }
+.tile.down b, .tile.down small, .down { color: #ff8a84; }
+.chart { margin: 20px 0; padding: 14px 16px; background: #171b2e; border: 1px solid #2a3050; border-radius: 12px; }
+svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.grid { stroke: #2a3050; stroke-width: 1; }
+.tick { fill: #8e96b8; font-size: 11px; }
+.val { fill: none; stroke: #f5b942; stroke-width: 2.5; }
+.cost { fill: none; stroke: #8e96b8; stroke-width: 2; stroke-dasharray: 5 4; }
+.dot { fill: #f5b942; stroke: #171b2e; stroke-width: 2; }
+.legend { display: flex; gap: 8px; align-items: center; color: #cfd4ee; font-size: .85rem; }
+.k { width: 22px; height: 0; border-top: 3px solid #f5b942; display: inline-block; }
+.k.cost { border-top: 2px dashed #8e96b8; margin-left: 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.line { display: grid; grid-template-columns: 46px 1fr 84px 84px 100px; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-bottom: 1px solid #2a305066; border-radius: 0; background: transparent; }
+.line:hover { background: #171b2e; }
+.thumb { width: 46px; height: 64px; border-radius: 6px; background-size: cover; background-position: center; background-color: #0f1220; }
+.who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small, .num small { display: block; color: #8e96b8; font-size: .75rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.num.gain { font-weight: 600; }
+.overlay { position: fixed; inset: 0; background: #000a; z-index: 40; }
+.modal { position: fixed; z-index: 41; top: 20vh; left: 50%; transform: translateX(-50%); width: min(420px, 92vw); box-sizing: border-box; padding: 20px 22px; background: #0f1220; border: 1px solid #2a3050; border-radius: 14px; box-shadow: 0 20px 60px #000c; }
+.modal label { display: flex; flex-direction: column; gap: 6px; color: #cfd4ee; margin: 10px 0; }
+.modal input { width: 100%; box-sizing: border-box; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+@media (max-width: 720px) { .line { grid-template-columns: 46px 1fr 90px; } .line .num:nth-of-type(3), .line .num:nth-of-type(4) { display: none; } }
+
+.add { color: #8e96b8; font-style: normal; text-decoration: underline dotted; }
+
+.tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-left: 6px; border-radius: 50%; border: 1px solid #8e96b8; color: #8e96b8; font: italic 700 .72rem Georgia, serif; cursor: help; vertical-align: middle; }
+.tip:hover, .tip:focus { color: #f5c542; border-color: #f5c542; outline: none; }
+.tipbox { display: none; position: absolute; top: 24px; left: -8px; z-index: 20; width: 300px; padding: 10px 12px; background: #141833; border: 1px solid #3a4170; border-radius: 8px; color: #cfd4ee; font: 400 .82rem/1.4 system-ui, sans-serif; text-align: left; box-shadow: 0 6px 20px #0008; }
+.tipbox b { color: #f5c542; }
+.tip:hover .tipbox, .tip:focus .tipbox { display: block; }

@@ -1,0 +1,311 @@
+import { Component, computed, signal } from '@angular/core';
+import { Deck, Store } from './store';
+import { BANNED, BANNED_PAIRS, RULES_DATE, UNLIMITED, copyLimit } from './rules';
+
+@Component({
+  selector: 'app-decks',
+  templateUrl: './decks.html',
+  styleUrl: './decks.css',
+})
+export class Decks {
+  readonly selectedId = signal<string | null>(null);
+  readonly name = signal('');
+  readonly list = signal('');
+  readonly editing = signal(false);
+  readonly showCompare = signal(false);
+  readonly onlyMissing = signal(false);
+  readonly confirmDelete = signal(false);
+
+  constructor(readonly store: Store) {
+    const id = store.focusDeck();
+    const d = id ? store.decks().find((x) => x.id === id) : null;
+    if (d) {
+      this.select(d);
+      store.focusDeck.set(null);
+    }
+  }
+
+  readonly selected = computed(() => this.store.decks().find((d) => d.id === this.selectedId()) ?? null);
+  readonly dirty = computed(() => {
+    const d = this.selected();
+    return !!d && (d.name !== this.name() || d.list !== this.list());
+  });
+  readonly cardCount = computed(() => this.store.parseDeck(this.list()).reduce((a, c) => a + c.qty, 0));
+  readonly result = computed(() => this.store.compare(this.list()));
+  readonly total = computed(() => this.result().rows.reduce((a, r) => a + r.need * r.price, 0));
+  readonly rows = computed(() =>
+    this.onlyMissing() ? this.result().rows.filter((r) => r.missing > 0) : this.result().rows,
+  );
+
+  // --- modifica con carte ---
+  readonly q = signal('');
+  readonly found = computed(() => {
+    const q = this.q().trim().toLowerCase();
+    if (q.length < 2) return [];
+    const img = this.store.imageByCode();
+    const type = this.store.typeByCode();
+    const out: { code: string; name: string; image: string; type: string }[] = [];
+    for (const [code, name] of this.store.nameByCode()) {
+      if (code.toLowerCase().includes(q) || name.toLowerCase().includes(q))
+        out.push({ code, name, image: img.get(code) ?? '', type: type.get(code) ?? '' });
+      if (out.length >= 30) break;
+    }
+    return out;
+  });
+
+  adjust(code: string, delta: number) {
+    const lines = this.store.parseDeck(this.list());
+    const l = lines.find((x) => x.code === code);
+    if (l) l.qty += delta;
+    else if (delta > 0) lines.push({ code, qty: delta });
+    this.list.set(
+      lines
+        .filter((x) => x.qty > 0)
+        .map((x) => `${x.qty}x${x.code}`)
+        .join('\n'),
+    );
+  }
+
+  qtyOf(code: string): number {
+    return this.store.parseDeck(this.list()).find((x) => x.code === code)?.qty ?? 0;
+  }
+
+  onSearch(ev: Event) {
+    this.q.set((ev.target as HTMLInputElement).value);
+  }
+
+  // --- regole ufficiali ---
+  readonly rulesDate = RULES_DATE;
+  readonly limit = copyLimit;
+  isBanned(code: string): boolean {
+    return code in BANNED;
+  }
+  isUnlimited(code: string): boolean {
+    return UNLIMITED.has(code);
+  }
+
+  readonly issues = computed(() => {
+    const lines = this.store.parseDeck(this.list());
+    const qty = new Map(lines.map((l) => [l.code, l.qty]));
+    const name = (c: string) => this.store.nameByCode().get(c) ?? BANNED[c] ?? '';
+    const out: string[] = [];
+    for (const l of lines) {
+      if (this.isBanned(l.code)) out.push(`${l.code} ${BANNED[l.code]} è bandita`);
+      else if (l.qty > copyLimit(l.code)) out.push(`${l.code} ${name(l.code)}: ${l.qty} copie, massimo ${copyLimit(l.code)}`);
+    }
+    for (const [a, b] of BANNED_PAIRS)
+      if (qty.has(a) && qty.has(b)) out.push(`${a} ${name(a)} e ${b} ${name(b)} non possono stare insieme (coppia bandita)`);
+    return out;
+  });
+
+  // --- stampa proxy ---
+  printProxies() {
+    const imgs: string[] = [];
+    for (const l of this.store.parseDeck(this.list())) {
+      const src = this.image(l.code);
+      const code = esc(l.code);
+      const url = src && /^https?:\/\//i.test(src) ? esc(encodeURI(src)) : '';
+      for (let i = 0; i < Math.min(l.qty, 99); i++) imgs.push(url ? `<img src="${url}" alt="${code}" referrerpolicy="no-referrer">` : `<div class="ph">${code}</div>`);
+    }
+    const w = window.open('', '_blank');
+    if (!w) {
+      this.store.notify('Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito.', 'err');
+      return;
+    }
+    w.opener = null;
+    const title = esc(this.name().trim() || 'Mazzo');
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Proxy - ${title}</title><style>
+      @page { size: A4; margin: 10mm 7mm; }
+      body { margin: 0; }
+      .sheet { display: grid; grid-template-columns: repeat(3, 63mm); justify-content: center; }
+      img, .ph { width: 63mm; height: 88mm; box-sizing: border-box; display: block; outline: .2mm dashed #999; outline-offset: -.1mm; object-fit: cover; }
+      .ph { display: grid; place-items: center; font: 14px sans-serif; }
+      .sheet > :nth-child(9n) { break-after: page; }
+      @media screen { body { background: #eee; } .sheet { gap: 2mm; padding: 8mm 0; } }
+    </style></head><body><div class="sheet">${imgs.join('')}</div></body></html>`);
+    w.document.close();
+    const go = () => w.print();
+    const pending = [...w.document.images].filter((i) => !i.complete);
+    if (pending.length === 0) setTimeout(go, 300);
+    else {
+      let n = pending.length;
+      const done = () => --n === 0 && setTimeout(go, 300);
+      pending.forEach((i) => (i.onload = i.onerror = done));
+    }
+  }
+
+  // --- wishlist ---
+  starred(code: string): boolean {
+    const id = this.store.baseImageByCode().get(code);
+    return !!id && this.store.wanted(id) > 0;
+  }
+
+  toggleStar(code: string) {
+    const id = this.store.baseImageByCode().get(code);
+    if (id) this.store.setWanted(id, this.store.wanted(id) ? 0 : 1);
+  }
+
+  // --- mano di prova ---
+  readonly handOpen = signal(false);
+  readonly hand = signal<string[]>([]);
+  readonly pool = signal<string[]>([]);
+  readonly mulliganUsed = signal(false);
+
+  private fullPool(): string[] {
+    const type = this.store.typeByCode();
+    const out: string[] = [];
+    for (const l of this.store.parseDeck(this.list())) {
+      if (/leader|don/i.test(type.get(l.code) ?? '')) continue;
+      for (let i = 0; i < l.qty; i++) out.push(l.code);
+    }
+    return out;
+  }
+
+  private deal() {
+    const p = this.fullPool();
+    for (let i = p.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [p[i], p[j]] = [p[j], p[i]];
+    }
+    this.hand.set(p.splice(0, 5));
+    this.pool.set(p);
+  }
+
+  startHand() {
+    this.mulliganUsed.set(false);
+    this.deal();
+    this.handOpen.set(true);
+  }
+
+  mulligan() {
+    if (this.mulliganUsed()) return;
+    this.mulliganUsed.set(true);
+    this.deal();
+  }
+
+  draw() {
+    const p = [...this.pool()];
+    const c = p.shift();
+    if (!c) return;
+    this.pool.set(p);
+    this.hand.set([...this.hand(), c]);
+  }
+
+  leaderCode(): string {
+    const type = this.store.typeByCode();
+    return this.store.parseDeck(this.list()).find((l) => /leader/i.test(type.get(l.code) ?? ''))?.code ?? '';
+  }
+
+  select(d: Deck) {
+    this.handOpen.set(false);
+    this.q.set('');
+    this.selectedId.set(d.id);
+    this.name.set(d.name);
+    this.list.set(d.list);
+    this.editing.set(d.list.trim() === '');
+    this.showCompare.set(false);
+    this.confirmDelete.set(false);
+  }
+
+  private async create(name: string, list: string) {
+    const d: Deck = { id: crypto.randomUUID(), name, list };
+    await this.store.saveDeck(d);
+    this.select(d);
+  }
+
+  newDeck() {
+    return this.create('Nuovo mazzo', '');
+  }
+
+  async save() {
+    const id = this.selectedId();
+    if (!id) return;
+    await this.store.saveDeck({ id, name: this.name().trim() || 'Senza nome', list: this.list() });
+    this.store.notify('Mazzo salvato.');
+    if (this.list().trim()) this.editing.set(false);
+  }
+
+  cancel() {
+    const d = this.selected();
+    if (!d) return;
+    this.name.set(d.name);
+    this.list.set(d.list);
+    this.editing.set(d.list.trim() === '');
+  }
+
+  image(code: string): string {
+    return this.store.imageByCode().get(code) ?? '';
+  }
+
+  async remove() {
+    const id = this.selectedId();
+    if (!id) return;
+    if (!this.confirmDelete()) {
+      this.confirmDelete.set(true);
+      return;
+    }
+    await this.store.deleteDeck(id);
+    this.selectedId.set(null);
+    this.confirmDelete.set(false);
+  }
+
+  cardsOf(list: string): number {
+    return this.store.parseDeck(list).reduce((a, c) => a + c.qty, 0);
+  }
+
+  cover(list: string): string {
+    const code = this.store.parseDeck(list)[0]?.code;
+    const url = code ? this.store.imageByCode().get(code) : undefined;
+    return url ? `url("${encodeURI(url)}")` : 'none';
+  }
+
+  private text(): string {
+    return this.store
+      .parseDeck(this.list())
+      .map((l) => `${l.qty}x${l.code}`)
+      .join('\n');
+  }
+
+  exportTxt() {
+    const blob = new Blob([this.text() + '\n'], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${this.name().trim() || 'mazzo'}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async copy(text: string, what: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.store.notify(`${what} copiato negli appunti.`);
+    } catch {
+      this.store.notify('Copia non riuscita.', 'err');
+    }
+  }
+
+  copyDeck() {
+    return this.copy(this.text(), 'Mazzo');
+  }
+
+  copyMissing() {
+    const t = this.result()
+      .rows.filter((r) => r.missing > 0)
+      .map((r) => `${r.missing}x${r.code}`)
+      .join('\n');
+    return this.copy(t, 'Elenco mancanti');
+  }
+
+  onName(ev: Event) {
+    this.name.set((ev.target as HTMLInputElement).value);
+  }
+
+  onList(ev: Event) {
+    this.list.set((ev.target as HTMLTextAreaElement).value);
+  }
+}
+
+/** escape per il testo inserito nella finestra di stampa */
+function esc(v: string): string {
+  return v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}

@@ -1,0 +1,104 @@
+<div class="wrap">
+  <section class="meta">
+    <div class="bar">
+      <h2>Top decks</h2>
+      <div class="filters">
+        <select [value]="set()" (change)="change('set', $event)" aria-label="Set">
+          @for (s of data()?.sets ?? []; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        <select [value]="size()" (change)="change('size', $event)" aria-label="Dimensione eventi">
+          <option value="all">Tutti gli eventi</option>
+          <option value="large">Eventi grandi</option>
+          <option value="small">Eventi piccoli</option>
+        </select>
+        <button (click)="load(true)" [disabled]="loading()" title="Riscarica i dati">⟳</button>
+      </div>
+    </div>
+    <p class="hint">
+      Dati dei tornei da Egman Deck Builder@if (data()) { · {{ data()!.events }} tornei, {{ data()!.players }} giocatori · aggiornati il {{ when() }} (cache locale)}.
+      Quota = giocatori con quel leader; Top cut = quota dei top cut; Conv. = top cut ÷ quota.
+    </p>
+
+    @if (error()) {
+      <p class="err">{{ error() }}</p>
+    }
+    @if (loading() && rows().length === 0) {
+      <p class="hint">Carico…</p>
+    } @else if (!loading() && !error() && rows().length === 0) {
+      <p class="hint">Nessun torneo con questi filtri.</p>
+    }
+
+    @if (rows().length) {
+      <div class="row head-row">
+        <span></span><span></span><span>Leader</span><span></span><span class="r">Quota</span><span class="r">Top cut</span><span class="r">Conv.</span>
+      </div>
+    }
+    <div class="list">
+      @for (r of rows(); track r.code; let i = $index) {
+        <button class="row" [class.active]="selected()?.code === r.code" (click)="open(r)">
+          <span class="pos">{{ i + 1 }}</span>
+          <span class="thumb" [style.background-image]="'url(' + image(r.code) + ')'"></span>
+          <span class="name">
+            {{ name(r.code) }}
+            <span class="dots">@for (c of r.colors; track c) {<i [style.background]="dot(c)"></i>}</span>
+          </span>
+          <span class="meter"><i [style.width.%]="(r.share / maxShare()) * 100"></i></span>
+          <span class="r">{{ r.share.toFixed(1) }}%</span>
+          <span class="r dim">{{ r.topCutShare.toFixed(1) }}%</span>
+          <span class="r conv" [class.up]="r.conversion >= 1.15" [class.down]="r.conversion < 0.85 && r.conversion > 0">{{ r.conversion ? r.conversion.toFixed(2) : '–' }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="detail">
+    @if (!selected()) {
+      <p class="hint big">Scegli un leader per vedere le carte più usate e le liste dei tornei.</p>
+    } @else {
+      <div class="head">
+        <span class="thumb big" [style.background-image]="'url(' + image(selected()!.code) + ')'"></span>
+        <div>
+          <h2>{{ name(selected()!.code) }}</h2>
+          <small>{{ selected()!.code }} · {{ selected()!.share.toFixed(1) }}% del meta · {{ selected()!.topCut }} top cut · {{ selected()!.wins }} vittorie</small>
+        </div>
+        <button class="x" (click)="close()" aria-label="Chiudi">✕</button>
+      </div>
+      @if (detailLoading()) {
+        <p class="hint">Carico…</p>
+      }
+
+      @if (detail(); as d) {
+        @if (d.decks === 0) {
+          <p class="hint">Nessuna lista disponibile per questo leader con i filtri scelti.</p>
+        } @else {
+          <h3>Carte più usate ({{ d.decks }} liste)</h3>
+          <div class="core">
+            @for (c of d.core; track c.code) {
+              <div class="cc" [class.none]="have(c.code) < c.qty" (mouseenter)="store.showPreview($event, image(c.code))" (mouseleave)="store.hidePreview()">
+                @if (image(c.code)) {
+                  <img [src]="image(c.code)" [alt]="c.code" loading="lazy" />
+                } @else {
+                  <div class="noimg">{{ c.code }}</div>
+                }
+                <span class="qty">{{ c.qty }} · {{ c.pct.toFixed(0) }}%</span>
+                <span class="own" [class.ok]="have(c.code) >= c.qty">{{ have(c.code) >= c.qty ? '✓' : 'hai ' + have(c.code) }}</span>
+              </div>
+            }
+          </div>
+
+          <h3>Liste dei tornei</h3>
+          @for (r of d.results; track $index) {
+            <div class="res">
+              <span class="place">{{ r.place ? r.place + '°' : '–' }}</span>
+              <span class="who">{{ r.player }}<small>{{ r.tournament }} · {{ r.date }} · {{ r.players }} giocatori</small></span>
+              <button (click)="importList(r.text, r.player, r.place)">Importa lista</button>
+            </div>
+          }
+          <p class="hint">«Importa lista» salva il mazzo in <b>Mazzi</b>, dove puoi confrontarlo con la tua collezione.</p>
+        }
+      }
+    }
+  </section>
+</div>

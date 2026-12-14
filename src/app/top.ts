@@ -1,0 +1,102 @@
+import { Component, computed, output, signal } from '@angular/core';
+import { Store, TopDetail, TopMeta, TopRow } from './store';
+
+@Component({
+  selector: 'app-top',
+  templateUrl: './top.html',
+  styleUrl: './top.css',
+})
+export class Top {
+  readonly opened = output<void>();
+
+  readonly set = signal('');
+  readonly size = signal('all');
+  readonly data = signal<TopMeta | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal('');
+
+  readonly selected = signal<TopRow | null>(null);
+  readonly detail = signal<TopDetail | null>(null);
+  readonly detailLoading = signal(false);
+
+  readonly rows = computed(() => this.data()?.rows ?? []);
+  readonly maxShare = computed(() => Math.max(1, ...this.rows().map((r) => r.share)));
+
+  constructor(readonly store: Store) {
+    this.load();
+  }
+
+  async load(refresh = false) {
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      const d = await this.store.topMeta(this.set(), this.size(), refresh);
+      this.data.set(d);
+      this.set.set(d.set);
+      const sel = this.selected();
+      if (sel) {
+        const again = d.rows.find((r) => r.code === sel.code);
+        if (again) this.selected.set(again);
+        else this.close();
+      }
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  change(field: 'set' | 'size', ev: Event) {
+    this[field].set((ev.target as HTMLSelectElement).value);
+    this.close();
+    this.load();
+  }
+
+  async open(r: TopRow) {
+    this.selected.set(r);
+    this.detail.set(null);
+    this.detailLoading.set(true);
+    try {
+      this.detail.set(await this.store.topDecks(this.set(), this.size(), r.code));
+    } catch (e) {
+      this.store.notify((e as Error).message, 'err');
+    } finally {
+      this.detailLoading.set(false);
+    }
+  }
+
+  close() {
+    this.selected.set(null);
+    this.detail.set(null);
+  }
+
+  async importList(text: string, who: string, place: number) {
+    const label = `${this.name(this.selected()!.code)} – ${who}${place ? ` (${place}°)` : ''}`;
+    const d = await this.store.importTopList(text, label);
+    this.store.focusDeck.set(d.id);
+    this.opened.emit();
+  }
+
+  name(code: string): string {
+    return this.store.nameByCode().get(code) ?? code;
+  }
+
+  image(code: string): string {
+    return this.store.imageByCode().get(code) ?? '';
+  }
+
+  have(code: string): number {
+    return this.store.ownedByCode().get(code) ?? 0;
+  }
+
+  when(): string {
+    const f = this.data()?.fetchedAt;
+    return f ? new Date(f).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  }
+
+  dot(c: string): string {
+    return (
+      { Red: '#e8453c', Blue: '#2f7fe0', Green: '#34c273', Purple: '#a855f7', Black: '#222', Yellow: '#f5d442' } as Record<string, string>
+    )[c] ?? '#888';
+  }
+}
