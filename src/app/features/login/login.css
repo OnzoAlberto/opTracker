@@ -22,3 +22,6 @@ input:focus { outline: none; border-color: var(--gold); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .google { padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
 .google:hover { border-color: var(--gold); color: var(--gold); }
+
+.lang { display: block; margin-top: 12px; text-align: center; }
+.lang select { font: inherit; font-size: .85rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }

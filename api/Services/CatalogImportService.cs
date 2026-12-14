@@ -33,7 +33,7 @@ public class CatalogImportService
                 var root = doc.RootElement;
                 if (root.ValueKind == JsonValueKind.Object)
                     root = root.EnumerateObject().FirstOrDefault(p => p.Value.ValueKind == JsonValueKind.Array).Value;
-                if (root.ValueKind != JsonValueKind.Array) throw new Exception("risposta non valida");
+                if (root.ValueKind != JsonValueKind.Array) throw new Exception("invalid response");
                 foreach (var e in root.EnumerateArray())
                     if (e.ValueKind == JsonValueKind.Object) epRows.Add(CardRow.From(e));
                 // le promo possono avere lo stesso image id di una carta base (es. ST13-016): le tengo separate

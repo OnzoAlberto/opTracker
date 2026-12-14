@@ -1,17 +1,17 @@
 <div class="page">
   <div class="tiles">
-    <div class="tile"><span>Valore attuale</span><b>{{ store.money(p().value) }}</b></div>
-    <div class="tile"><span>Speso (prezzo di acquisto)</span><b>{{ store.money(p().cost) }}</b></div>
+    <div class="tile"><span>{{ 'Valore attuale' | t }}</span><b>{{ store.money(p().value) }}</b></div>
+    <div class="tile"><span>{{ 'Speso (prezzo di acquisto)' | t }}</span><b>{{ store.money(p().cost) }}</b></div>
     <div class="tile" [class.up]="gain() > 0" [class.down]="gain() < 0">
-      <span>Guadagno / perdita</span>
+      <span>{{ 'Guadagno / perdita' | t }}</span>
       <b>{{ signed(gain()) }}</b>
       @if (p().cost > 0) {<small>{{ gainPct() > 0 ? '+' : '' }}{{ gainPct().toFixed(1) }}%</small>}
     </div>
-    <div class="tile"><span>Carte</span><b>{{ p().copies }}</b></div>
+    <div class="tile"><span>{{ 'Carte' | t }}</span><b>{{ p().copies }}</b></div>
   </div>
 
   <section class="chart">
-    <h3>Valore nel tempo</h3>
+    <h3>{{ 'Valore nel tempo' | t }}</h3>
     @if (chart(); as c) {
       <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="xMidYMid meet">
         @for (t of c.ticks; track $index) {
@@ -21,29 +21,29 @@
         <path [attr.d]="c.cost" class="cost" />
         <path [attr.d]="c.value" class="val" />
         @for (pt of c.points; track pt.date) {
-          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" class="dot"><title>{{ d(pt.date) }} · valore {{ store.money(pt.v) }} · speso {{ store.money(pt.c) }}</title></circle>
+          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" class="dot"><title>{{ d(pt.date) }} · {{ 'valore' | t }} {{ store.money(pt.v) }} · {{ 'speso' | t }} {{ store.money(pt.c) }}</title></circle>
         }
         <text [attr.x]="c.left" [attr.y]="H - 8" class="tick">{{ d(c.first) }}</text>
         <text [attr.x]="c.right" [attr.y]="H - 8" class="tick" text-anchor="end">{{ d(c.last) }}</text>
       </svg>
-      <div class="legend"><span class="k val"></span> Valore <span class="k cost"></span> Speso</div>
+      <div class="legend"><span class="k val"></span> {{ 'Valore' | t }} <span class="k cost"></span> {{ 'Speso' | t }}</div>
     } @else {
-      <p class="hint">Ancora nessun dato.</p>
+      <p class="hint">{{ 'Ancora nessun dato.' | t }}</p>
     }
-    <p class="hint">Il grafico registra un punto per ogni giorno in cui apri l'app (o cambi la collezione o i prezzi): lo storico parte da oggi e si riempie giorno dopo giorno.</p>
+    <p class="hint">{{ 'Il grafico registra un punto per ogni giorno in cui apri l\'app (o cambi la collezione o i prezzi): lo storico parte da oggi e si riempie giorno dopo giorno.' | t }}</p>
   </section>
 
   <div class="bar">
-    <h3>Carte possedute
-      <span class="tip" tabindex="0" aria-label="Informazioni">i<span class="tipbox">Clicca una carta per aggiungere o modificare il prezzo di acquisto. Se non lo specifichi vale 0.@if (noPrice() > 0) {<br><b>{{ noPrice() }}</b> {{ noPrice() === 1 ? 'carta è senza' : 'carte sono senza' }} prezzo di acquisto: guadagno e totale speso ne tengono conto come 0.}</span></span>
+    <h3>{{ 'Carte possedute' | t }}
+      <span class="tip" tabindex="0" [attr.aria-label]="'Informazioni' | t">i<span class="tipbox">{{ 'Clicca una carta per aggiungere o modificare il prezzo di acquisto. Se non lo specifichi vale 0.' | t }}@if (noPrice() > 0) {<br>{{ '{n} carta è senza prezzo di acquisto: guadagno e totale speso ne tengono conto come 0.|{n} carte sono senza prezzo di acquisto: guadagno e totale speso ne tengono conto come 0.' | t: { n: noPrice() } }}}</span></span>
     </h3>
     <div class="tools">
-      <input type="search" placeholder="🔍 Cerca nome o codice" [value]="search()" (input)="search.set($any($event.target).value)" />
-      <select (change)="sort.set($any($event.target).value)" aria-label="Ordina">
-        <option value="value" [selected]="sort() === 'value'">Valore</option>
-        <option value="gain" [selected]="sort() === 'gain'">Maggior guadagno</option>
-        <option value="loss" [selected]="sort() === 'loss'">Maggior perdita</option>
-        <option value="name" [selected]="sort() === 'name'">Codice</option>
+      <input type="search" [placeholder]="'🔍 Cerca nome o codice' | t" [value]="search()" (input)="search.set($any($event.target).value)" />
+      <select (change)="sort.set($any($event.target).value)" [attr.aria-label]="'Ordina' | t">
+        <option value="value" [selected]="sort() === 'value'">{{ 'Valore' | t }}</option>
+        <option value="gain" [selected]="sort() === 'gain'">{{ 'Maggior guadagno' | t }}</option>
+        <option value="loss" [selected]="sort() === 'loss'">{{ 'Maggior perdita' | t }}</option>
+        <option value="name" [selected]="sort() === 'name'">{{ 'Codice' | t }}</option>
       </select>
     </div>
   </div>
@@ -51,28 +51,28 @@
   @for (r of rows(); track r.imageId) {
     <button class="line" (click)="open(r)">
       <span class="thumb" [style.background-image]="'url(' + r.image + ')'" (mouseenter)="store.showPreview($event, r.image)" (mouseleave)="store.hidePreview()"></span>
-      <span class="who"><b>{{ r.code }}</b> {{ r.name }}<small>{{ r.label }} · {{ r.rarity }} · ×{{ r.qty }} · dal {{ d(r.since) }}</small></span>
-      <span class="num"><small>acquisto</small>@if (r.buy > 0) {{{ store.money(r.buy) }}} @else {<i class="add">aggiungi</i>}</span>
-      <span class="num"><small>ora</small>{{ r.est ? '~' : '' }}{{ store.money(r.now) }}</span>
+      <span class="who"><b>{{ r.code }}</b> {{ r.name }}<small>{{ r.label }} · {{ r.rarity }} · ×{{ r.qty }} · {{ 'dal {date}' | t: { date: d(r.since) } }}</small></span>
+      <span class="num"><small>{{ 'acquisto' | t }}</small>@if (r.buy > 0) {{{ store.money(r.buy) }}} @else {<i class="add">{{ 'aggiungi' | t }}</i>}</span>
+      <span class="num"><small>{{ 'ora' | t }}</small>{{ r.est ? '~' : '' }}{{ store.money(r.now) }}</span>
       <span class="num gain" [class.up]="r.gain > 0.004" [class.down]="r.gain < -0.004">{{ signed(r.gain) }}<small>@if (r.buy > 0) {{{ pct(r) > 0 ? '+' : '' }}{{ pct(r).toFixed(0) }}%}</small></span>
     </button>
   } @empty {
-    <p class="hint big">Nessuna carta.</p>
+    <p class="hint big">{{ 'Nessuna carta.' | t }}</p>
   }
 </div>
 
 @if (editing(); as r) {
   <div class="overlay" (click)="close()"></div>
-  <div class="modal" role="dialog" aria-label="Prezzo di acquisto">
+  <div class="modal" role="dialog" [attr.aria-label]="'Prezzo di acquisto' | t">
     <h3>{{ r.code }} {{ r.name }}</h3>
-    <p class="hint">{{ r.label }} · {{ r.rarity }} · {{ r.qty }} {{ r.qty === 1 ? 'copia' : 'copie' }} · aggiunta il {{ d(r.since) }}</p>
-    <label>Prezzo di acquisto per copia
+    <p class="hint">{{ r.label }} · {{ r.rarity }} · {{ '{n} copia|{n} copie' | t: { n: r.qty } }} · {{ 'aggiunta il {date}' | t: { date: d(r.since) } }}</p>
+    <label>{{ 'Prezzo di acquisto per copia' | t }}
       <input type="number" step="0.01" min="0" [value]="buyInput()" (input)="onBuy($event)" (keydown.enter)="save()" />
     </label>
-    <p class="hint">Prezzo attuale: {{ store.money(r.now) }}. Vale per tutte le copie di questa versione. Lascia 0 se non lo sai.</p>
+    <p class="hint">{{ 'Prezzo attuale: {price}. Vale per tutte le copie di questa versione. Lascia 0 se non lo sai.' | t: { price: store.money(r.now) } }}</p>
     <div class="acts">
-      <button class="primary" (click)="save()">Salva</button>
-      <button (click)="close()">Annulla</button>
+      <button class="primary" (click)="save()">{{ 'Salva' | t }}</button>
+      <button (click)="close()">{{ 'Annulla' | t }}</button>
     </div>
   </div>
 }

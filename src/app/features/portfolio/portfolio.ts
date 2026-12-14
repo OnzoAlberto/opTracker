@@ -1,15 +1,19 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { PortfolioRow, Snapshot } from '../../core/models';
 import { Store } from '../../core/store';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 type Sort = 'gain' | 'loss' | 'value' | 'name';
 
 @Component({
   selector: 'app-portfolio',
+  imports: [TPipe],
   templateUrl: './portfolio.html',
   styleUrl: './portfolio.css',
 })
 export class Portfolio {
+  private readonly i18n = inject(I18n);
   readonly sort = signal<Sort>('value');
   readonly search = signal('');
   readonly editing = signal<PortfolioRow | null>(null);
@@ -105,6 +109,6 @@ export class Portfolio {
   }
 
   d(date: string): string {
-    return date ? new Date(date).toLocaleDateString('it-IT') : '–';
+    return date ? new Date(date).toLocaleDateString(this.i18n.locale()) : '–';
   }
 }

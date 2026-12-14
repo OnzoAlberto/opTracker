@@ -23,7 +23,7 @@ public abstract class ApiControllerBase : ControllerBase
 
     protected IActionResult Bad(string detail) => Problem(detail, statusCode: StatusCodes.Status400BadRequest);
 
-    protected IActionResult AdminOnly() => Problem("Operazione riservata all'amministratore.", statusCode: StatusCodes.Status403Forbidden);
+    protected IActionResult AdminOnly() => Problem("This operation is restricted to the administrator.", statusCode: StatusCodes.Status403Forbidden);
 
     protected bool IsOwner => Auth.IsOwner(HttpContext.Who());
 }

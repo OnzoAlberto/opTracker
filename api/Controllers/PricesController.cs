@@ -23,7 +23,7 @@ public class PricesController : ApiControllerBase
     {
         if (!IsOwner) return AdminOnly();
         if (!_cardTrader.HasToken)
-            return Bad("Token CardTrader mancante: impostalo in CardTrader:Token (api/appsettings.json o variabile d'ambiente CardTrader__Token) e riavvia il backend.");
+            return Bad("CardTrader token missing: set CardTrader:Token (api/appsettings.json or the CardTrader__Token environment variable) and restart the backend.");
         try
         {
             return Ok(await _cardTrader.SyncAsync());

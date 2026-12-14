@@ -36,7 +36,7 @@ public class PgBlobStore : IBlobStore
             var owner = name is "catalog.json" or "prices-cardtrader.json" ? Db.Global : Db.Local;
             if (!File.Exists(path) || Load(name, owner) != null) continue;
             Save(name, File.ReadAllText(path), owner);
-            Console.WriteLine($"[db] importato {name} nel database");
+            Console.WriteLine($"[db] imported {name} into the database");
         }
     }
 
@@ -101,7 +101,7 @@ public class PgBlobStore : IBlobStore
         if (!m.Success) return cs;
         var rest = m.Groups[1].Value;
         var at = rest.LastIndexOf('@');
-        if (at < 0) throw new FormatException("connection string non valida: manca '@'");
+        if (at < 0) throw new FormatException("invalid connection string: missing '@'");
         var userInfo = rest[..at];
         var hostPart = rest[(at + 1)..];
         var colon = userInfo.IndexOf(':');

@@ -1,14 +1,18 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Deck } from '../../core/models';
 import { Store } from '../../core/store';
 import { BANNED, BANNED_PAIRS, RULES_DATE, UNLIMITED, copyLimit } from '../../core/rules';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-decks',
+  imports: [TPipe],
   templateUrl: './decks.html',
   styleUrl: './decks.css',
 })
 export class Decks {
+  private readonly i18n = inject(I18n);
   readonly selectedId = signal<string | null>(null);
   readonly name = signal('');
   readonly list = signal('');
@@ -91,11 +95,11 @@ export class Decks {
     const name = (c: string) => this.store.nameByCode().get(c) ?? BANNED[c] ?? '';
     const out: string[] = [];
     for (const l of lines) {
-      if (this.isBanned(l.code)) out.push(`${l.code} ${BANNED[l.code]} è bandita`);
-      else if (l.qty > copyLimit(l.code)) out.push(`${l.code} ${name(l.code)}: ${l.qty} copie, massimo ${copyLimit(l.code)}`);
+      if (this.isBanned(l.code)) out.push(this.i18n.t('{card} è bandita', { card: `${l.code} ${BANNED[l.code]}` }));
+      else if (l.qty > copyLimit(l.code)) out.push(this.i18n.t('{card}: {qty} copie, massimo {max}', { card: `${l.code} ${name(l.code)}`, qty: l.qty, max: copyLimit(l.code) }));
     }
     for (const [a, b] of BANNED_PAIRS)
-      if (qty.has(a) && qty.has(b)) out.push(`${a} ${name(a)} e ${b} ${name(b)} non possono stare insieme (coppia bandita)`);
+      if (qty.has(a) && qty.has(b)) out.push(this.i18n.t('{a} e {b} non possono stare insieme (coppia bandita)', { a: `${a} ${name(a)}`, b: `${b} ${name(b)}` }));
     return out;
   });
 
@@ -110,7 +114,7 @@ export class Decks {
     }
     const w = window.open('', '_blank');
     if (!w) {
-      this.store.notify('Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito.', 'err');
+      this.store.notify(this.i18n.t('Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito.'), 'err');
       return;
     }
     w.opener = null;
@@ -215,14 +219,14 @@ export class Decks {
   }
 
   newDeck() {
-    return this.create('Nuovo mazzo', '');
+    return this.create(this.i18n.t('Nuovo mazzo'), '');
   }
 
   async save() {
     const id = this.selectedId();
     if (!id) return;
-    await this.store.saveDeck({ id, name: this.name().trim() || 'Senza nome', list: this.list() });
-    this.store.notify('Mazzo salvato.');
+    await this.store.saveDeck({ id, name: this.name().trim() || this.i18n.t('Senza nome'), list: this.list() });
+    this.store.notify(this.i18n.t('Mazzo salvato.'));
     if (this.list().trim()) this.editing.set(false);
   }
 
@@ -276,17 +280,17 @@ export class Decks {
     URL.revokeObjectURL(a.href);
   }
 
-  async copy(text: string, what: string) {
+  async copy(text: string, what: 'Mazzo copiato negli appunti.' | 'Elenco mancanti copiato negli appunti.') {
     try {
       await navigator.clipboard.writeText(text);
-      this.store.notify(`${what} copiato negli appunti.`);
+      this.store.notify(this.i18n.t(what));
     } catch {
-      this.store.notify('Copia non riuscita.', 'err');
+      this.store.notify(this.i18n.t('Copia non riuscita.'), 'err');
     }
   }
 
   copyDeck() {
-    return this.copy(this.text(), 'Mazzo');
+    return this.copy(this.text(), 'Mazzo copiato negli appunti.');
   }
 
   copyMissing() {
@@ -294,7 +298,7 @@ export class Decks {
       .rows.filter((r) => r.missing > 0)
       .map((r) => `${r.missing}x${r.code}`)
       .join('\n');
-    return this.copy(t, 'Elenco mancanti');
+    return this.copy(t, 'Elenco mancanti copiato negli appunti.');
   }
 
   onName(ev: Event) {

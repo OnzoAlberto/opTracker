@@ -37,7 +37,7 @@ public class CardTraderService
                 if (p.Value.ValueKind == JsonValueKind.Array) return p.Value.EnumerateArray().ToList();
         }
         var raw = e.GetRawText();
-        throw new Exception($"Risposta inattesa da CardTrader ({what}): {(raw.Length > 200 ? raw[..200] : raw)}");
+        throw new Exception($"Unexpected response from CardTrader ({what}): {(raw.Length > 200 ? raw[..200] : raw)}");
     }
 
     static Match FindCode(JsonElement bp, string name)
@@ -70,13 +70,13 @@ public class CardTraderService
             if ((int)res.StatusCode == 429) { await Task.Delay(2500); continue; }
             if (!res.IsSuccessStatusCode)
             {
-                var hint = (int)res.StatusCode is 401 or 403 ? " (token non valido o non autorizzato)" : "";
+                var hint = (int)res.StatusCode is 401 or 403 ? " (invalid or unauthorized token)" : "";
                 throw new Exception($"CardTrader {(int)res.StatusCode}{hint}: {url[(url.IndexOf("/v2/", StringComparison.Ordinal) + 1)..]}");
             }
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
             return doc.RootElement.Clone();
         }
-        throw new Exception("CardTrader: troppe richieste (429), riprova tra poco.");
+        throw new Exception("CardTrader: too many requests (429), try again shortly.");
     }
 
     static double? BestPrice(JsonElement products)
@@ -128,7 +128,7 @@ public class CardTraderService
                 gameId = g.GetProperty("id").GetInt32();
         }
         if (gameId == null)
-            throw new Exception("Gioco One Piece non trovato su CardTrader. Giochi disponibili: " + string.Join(", ", gameNames.Take(30)));
+            throw new Exception("One Piece game not found on CardTrader. Available games: " + string.Join(", ", gameNames.Take(30)));
 
         var catalog = db.Catalog().Where(c => c.CardImageId != null && c.CardSetId != null).ToList();
         var idsByCode = catalog.GroupBy(c => c.CardSetId!).ToDictionary(g => g.Key.ToUpper(), g => g.Select(c => c.CardImageId!).Distinct().ToList());

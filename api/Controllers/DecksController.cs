@@ -20,10 +20,10 @@ public class DecksController : ApiControllerBase
     public IActionResult Upsert(string id, [FromBody] DeckRow d)
     {
         d.Id = id;
-        if (!Check.DeckId(id)) return Bad("Identificativo non valido.");
+        if (!Check.DeckId(id)) return Bad("Invalid identifier.");
         if (Check.Deck(d) is { } err) return Bad(err);
         var decks = Me.Decks();
-        if (decks.Count >= MaxDecks && !decks.Any(x => x.Id == id)) return Bad($"Troppi mazzi salvati (max {MaxDecks}).");
+        if (decks.Count >= MaxDecks && !decks.Any(x => x.Id == id)) return Bad($"Too many saved decks (max {MaxDecks}).");
         Me.UpsertDeck(d);
         return NoContent();
     }
@@ -31,7 +31,7 @@ public class DecksController : ApiControllerBase
     [HttpDelete("{id}")]
     public IActionResult Delete(string id)
     {
-        if (!Check.DeckId(id)) return Bad("Identificativo non valido.");
+        if (!Check.DeckId(id)) return Bad("Invalid identifier.");
         Me.DeleteDeck(id);
         return NoContent();
     }

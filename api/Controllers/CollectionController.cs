@@ -17,7 +17,7 @@ public class CollectionController : ApiControllerBase
     [HttpPut("{imageId}")]
     public IActionResult SetQty(string imageId, [FromBody] QtyBody body)
     {
-        if (!Check.ImageId(imageId) || !Check.Qty(body.Qty)) return Bad("Dati non validi.");
+        if (!Check.ImageId(imageId) || !Check.Qty(body.Qty)) return Bad("Invalid data.");
         Me.SetQty(imageId, body.Qty);
         return NoContent();
     }
@@ -26,7 +26,7 @@ public class CollectionController : ApiControllerBase
     [HttpPost("import")]
     public IActionResult Import([FromBody] Dictionary<string, int> data)
     {
-        if (data.Count > Check.MaxEntries || data.Any(kv => !Check.ImageId(kv.Key) || !Check.Qty(kv.Value))) return Bad("Dati non validi.");
+        if (data.Count > Check.MaxEntries || data.Any(kv => !Check.ImageId(kv.Key) || !Check.Qty(kv.Value))) return Bad("Invalid data.");
         Me.ReplaceCollection(data);
         return NoContent();
     }

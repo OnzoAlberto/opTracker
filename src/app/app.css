@@ -71,3 +71,6 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
   position: fixed; z-index: 50; width: 400px; border-radius: 16px; pointer-events: none;
   box-shadow: 0 16px 48px #000d, 0 0 0 2px #f5b94288;
 }
+
+.lang { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding: 10px 10px 6px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+.lang select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }

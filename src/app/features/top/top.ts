@@ -1,13 +1,17 @@
-import { Component, computed, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
 import { Store } from '../../core/store';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-top',
+  imports: [TPipe],
   templateUrl: './top.html',
   styleUrl: './top.css',
 })
 export class Top {
+  private readonly i18n = inject(I18n);
   readonly opened = output<void>();
 
   readonly set = signal('');
@@ -72,7 +76,7 @@ export class Top {
   }
 
   async importList(text: string, who: string, place: number) {
-    const label = `${this.name(this.selected()!.code)} – ${who}${place ? ` (${place}°)` : ''}`;
+    const label = `${this.name(this.selected()!.code)} – ${who}${place ? ` (#${place})` : ''}`;
     const d = await this.store.importTopList(text, label);
     this.store.focusDeck.set(d.id);
     this.opened.emit();
@@ -92,7 +96,7 @@ export class Top {
 
   when(): string {
     const f = this.data()?.fetchedAt;
-    return f ? new Date(f).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    return f ? new Date(f).toLocaleString(this.i18n.locale(), { dateStyle: 'short', timeStyle: 'short' }) : '';
   }
 
   dot(c: string): string {

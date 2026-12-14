@@ -56,11 +56,11 @@ public static class ServiceCollectionExtensions
             if (ex is BadHttpRequestException bad)
             {
                 ctx.Response.StatusCode = bad.StatusCode;
-                await ctx.Response.WriteAsJsonAsync(new { title = "Richiesta non valida", detail = bad.StatusCode == 413 ? "Dati troppo grandi." : "Richiesta non valida." });
+                await ctx.Response.WriteAsJsonAsync(new { title = "Invalid request", detail = bad.StatusCode == 413 ? "Data too large." : "Invalid request." });
                 return;
             }
             ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await ctx.Response.WriteAsJsonAsync(new { title = "Errore interno", detail = "Errore interno del server. Controlla il terminale dell'API." });
+            await ctx.Response.WriteAsJsonAsync(new { title = "Internal error", detail = "Internal server error. Check the API terminal." });
         }));
         app.UseRateLimiter();
         app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -69,8 +69,8 @@ public static class ServiceCollectionExtensions
         app.Services.GetRequiredService<Db>();
         var auth = app.Services.GetRequiredService<AuthService>();
         Console.WriteLine(auth.Enabled
-            ? $"[auth] login attivo (Supabase){(string.IsNullOrEmpty(auth.OwnerEmail) ? ", nessun amministratore: imposta Security__OwnerEmail" : "")}"
-            : "[auth] login NON attivo: modalità locale a utente singolo");
+            ? $"[auth] login enabled (Supabase){(string.IsNullOrEmpty(auth.OwnerEmail) ? ", no administrator: set Security__OwnerEmail" : "")}"
+            : "[auth] login NOT enabled: local single-user mode");
 
         app.UseMiddleware<ApiAuthMiddleware>();
         return app;

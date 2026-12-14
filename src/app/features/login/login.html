@@ -4,57 +4,62 @@
     <h1>One Piece Collection</h1>
 
     @if (resetting()) {
-      <h2>Scegli una nuova password</h2>
+      <h2>{{ 'Scegli una nuova password' | t }}</h2>
     } @else {
       <div class="tabs" role="tablist">
-        <button type="button" [class.on]="mode() === 'in'" (click)="go('in')">Accedi</button>
-        <button type="button" [class.on]="mode() === 'up'" (click)="go('up')">Registrati</button>
+        <button type="button" [class.on]="mode() === 'in'" (click)="go('in')">{{ 'Accedi' | t }}</button>
+        <button type="button" [class.on]="mode() === 'up'" (click)="go('up')">{{ 'Registrati' | t }}</button>
       </div>
       @if (mode() === 'forgot') {
-        <h2>Password dimenticata</h2>
-        <p class="hint">Ti mandiamo un link per sceglierne una nuova.</p>
+        <h2>{{ 'Password dimenticata' | t }}</h2>
+        <p class="hint">{{ 'Ti mandiamo un link per sceglierne una nuova.' | t }}</p>
       }
     }
 
     @if (!resetting()) {
-      <label>Email
+      <label>{{ 'Email' | t }}
         <input type="email" autocomplete="email" [value]="email()" (input)="email.set($any($event.target).value)" />
       </label>
     }
 
     @if (mode() !== 'forgot' || resetting()) {
-      <label>{{ resetting() ? 'Nuova password' : 'Password' }}
+      <label>{{ (resetting() ? 'Nuova password' : 'Password') | t }}
         <input type="password" [attr.autocomplete]="mode() === 'in' && !resetting() ? 'current-password' : 'new-password'"
                [value]="pw()" (input)="pw.set($any($event.target).value)" />
       </label>
     }
 
     @if (mode() === 'up' || resetting()) {
-      <label>Ripeti la password
+      <label>{{ 'Ripeti la password' | t }}
         <input type="password" autocomplete="new-password" [value]="pw2()" (input)="pw2.set($any($event.target).value)" />
       </label>
-      <p class="hint">Almeno 8 caratteri.</p>
+      <p class="hint">{{ 'Almeno 8 caratteri.' | t }}</p>
     }
 
-    @if (error()) { <p class="msg err">{{ error() }}</p> }
-    @if (info()) { <p class="msg ok">{{ info() }}</p> }
-    @if (auth.flash(); as f) { <p class="msg" [class.err]="f.kind === 'err'" [class.ok]="f.kind === 'ok'">{{ f.text }}</p> }
+    @if (error()) { <p class="msg err">{{ error() | t }}</p> }
+    @if (info()) { <p class="msg ok">{{ info() | t }}</p> }
+    @if (auth.flash(); as f) { <p class="msg" [class.err]="f.kind === 'err'" [class.ok]="f.kind === 'ok'">{{ f.text | t }}</p> }
 
     <button class="go" type="submit" [disabled]="busy()">
-      {{ resetting() ? 'Salva password' : mode() === 'up' ? 'Crea account' : mode() === 'forgot' ? 'Invia link' : 'Accedi' }}
+      {{ (resetting() ? 'Salva password' : mode() === 'up' ? 'Crea account' : mode() === 'forgot' ? 'Invia link' : 'Accedi') | t }}
     </button>
 
     @if (!resetting() && mode() !== 'forgot') {
-      <div class="or"><span>oppure</span></div>
-      <button type="button" class="google" (click)="auth.signInWithGoogle()">Continua con Google</button>
+      <div class="or"><span>{{ 'oppure' | t }}</span></div>
+      <button type="button" class="google" (click)="auth.signInWithGoogle()">{{ 'Continua con Google' | t }}</button>
     }
 
     @if (!resetting()) {
       @if (mode() === 'in') {
-        <button type="button" class="link" (click)="go('forgot')">Password dimenticata?</button>
+        <button type="button" class="link" (click)="go('forgot')">{{ 'Password dimenticata?' | t }}</button>
       } @else if (mode() === 'forgot') {
-        <button type="button" class="link" (click)="go('in')">Torna all'accesso</button>
+        <button type="button" class="link" (click)="go('in')">{{ 'Torna all\'accesso' | t }}</button>
       }
     }
+  <label class="lang">
+    <select (change)="i18n.setLang($any($event.target).value)" [attr.aria-label]="'Lingua' | t">
+      @for (l of languages; track l.code) {<option [value]="l.code" [selected]="l.code === i18n.lang()">{{ l.label }}</option>}
+    </select>
+  </label>
   </form>
 </div>

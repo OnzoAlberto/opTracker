@@ -1,13 +1,14 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
 import { Card } from '../../core/models';
+import { TPipe } from '../../core/i18n/t.pipe';
 import { Store } from '../../core/store';
 import { Missing } from '../missing/missing';
 
 /** Vista "Collezione": set, filtri e griglia delle carte con le quantità possedute. */
 @Component({
   selector: 'app-collection',
-  imports: [DecimalPipe, Missing],
+  imports: [DecimalPipe, Missing, TPipe],
   styleUrl: './collection.css',
   templateUrl: './collection.html',
 })

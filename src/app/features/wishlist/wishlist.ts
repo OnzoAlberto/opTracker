@@ -1,7 +1,9 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { VersionRef } from '../../core/models';
 import { rarityRank } from '../../core/catalog.utils';
 import { Store } from '../../core/store';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 interface Line extends VersionRef {
   qty: number;
@@ -10,10 +12,12 @@ interface Line extends VersionRef {
 
 @Component({
   selector: 'app-wishlist',
+  imports: [TPipe],
   templateUrl: './wishlist.html',
   styleUrl: './wishlist.css',
 })
 export class Wishlist {
+  private readonly i18n = inject(I18n);
   readonly tab = signal<'wish' | 'trade'>('wish');
 
   constructor(readonly store: Store) {}
@@ -52,12 +56,12 @@ export class Wishlist {
   }
 
   async copy() {
-    const t = this.tab() === 'wish' ? this.text('Cerco:', this.wish()) : this.text('Scambio:', this.trade());
+    const t = this.tab() === 'wish' ? this.text(this.i18n.t('Cerco:'), this.wish()) : this.text(this.i18n.t('Scambio:'), this.trade());
     try {
       await this.store.copyText(t);
-      this.store.notify('Copiato negli appunti.');
+      this.store.notify(this.i18n.t('Copiato negli appunti.'));
     } catch {
-      this.store.notify('Copia non riuscita: il browser non lo permette qui.', 'err');
+      this.store.notify(this.i18n.t('Copia non riuscita: il browser non lo permette qui.'), 'err');
     }
   }
 

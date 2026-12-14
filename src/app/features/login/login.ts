@@ -1,8 +1,11 @@
 import { Component, computed, signal } from '@angular/core';
 import { Auth } from '../../core/auth';
+import { I18n, LANGUAGES } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-login',
+  imports: [TPipe],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -16,7 +19,9 @@ export class Login {
   readonly info = signal('');
   readonly resetting = computed(() => !!this.auth.recovery());
 
-  constructor(readonly auth: Auth) {}
+  readonly languages = LANGUAGES;
+
+  constructor(readonly auth: Auth, readonly i18n: I18n) {}
 
   go(m: 'in' | 'up' | 'forgot') {
     this.mode.set(m);

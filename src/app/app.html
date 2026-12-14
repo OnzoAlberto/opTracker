@@ -9,36 +9,41 @@
         </div>
     </div>
     <div class="mainnav" role="navigation">
-        <button [class.on]="view() === 'collection'" (click)="go('collection')">Collezione</button>
-        <button [class.on]="view() === 'decks'" (click)="go('decks')">Mazzi</button>
-        <button [class.on]="view() === 'top'" (click)="go('top')">Top decks</button>
-        <button [class.on]="view() === 'wishlist'" (click)="go('wishlist')">Wishlist</button>
-        <button [class.on]="view() === 'portfolio'" (click)="go('portfolio')">Portafoglio</button>
+        <button [class.on]="view() === 'collection'" (click)="go('collection')">{{ 'Collezione' | t }}</button>
+        <button [class.on]="view() === 'decks'" (click)="go('decks')">{{ 'Mazzi' | t }}</button>
+        <button [class.on]="view() === 'top'" (click)="go('top')">{{ 'Top decks' | t }}</button>
+        <button [class.on]="view() === 'wishlist'" (click)="go('wishlist')">{{ 'Wishlist' | t }}</button>
+        <button [class.on]="view() === 'portfolio'" (click)="go('portfolio')">{{ 'Portafoglio' | t }}</button>
     </div>
     <div class="menu">
-        <button class="gear" (click)="menuOpen.set(!menuOpen())" aria-label="Menu" title="Menu">⚙</button> @if (menuOpen()) {
+        <button class="gear" (click)="menuOpen.set(!menuOpen())" [attr.aria-label]="'Menu' | t" [title]="'Menu' | t">⚙</button> @if (menuOpen()) {
         <div class="backdrop" (click)="menuOpen.set(false)"></div>
         <div class="dropdown">
             @if (store.me().owner) {
-            <button (click)="importApi(); menuOpen.set(false)" [disabled]="busy()">⟳ Aggiorna catalogo</button>
-            <button (click)="syncPrices(); menuOpen.set(false)" [disabled]="busy()">€ Aggiorna prezzi (CardTrader)</button>
-            <label class="btn">⭱ Carica JSON catalogo
+            <button (click)="importApi(); menuOpen.set(false)" [disabled]="busy()">{{ '⟳ Aggiorna catalogo' | t }}</button>
+            <button (click)="syncPrices(); menuOpen.set(false)" [disabled]="busy()">{{ '€ Aggiorna prezzi (CardTrader)' | t }}</button>
+            <label class="btn">{{ '⭱ Carica JSON catalogo' | t }}
           <input type="file" accept=".json" multiple hidden (change)="importFiles($event); menuOpen.set(false)" />
         </label>
             }
-            <button (click)="exportCollection(); menuOpen.set(false)">⭳ Esporta collezione</button>
+            <button (click)="exportCollection(); menuOpen.set(false)">{{ '⭳ Esporta collezione' | t }}</button>
             @if (store.me().authEnabled) {
             <div class="info">{{ store.me().email }}</div>
-            <button (click)="store.logout(); menuOpen.set(false)">⎋ Esci</button>
+            <button (click)="store.logout(); menuOpen.set(false)">{{ '⎋ Esci' | t }}</button>
             }
-            <div class="info">{{ totalCopies() }} carte possedute@if (store.meta().count) { · catalogo {{ store.meta().count }} versioni, aggiornato il {{ updated() }} · prezzi {{ store.priceSource() }} }</div>
+            <div class="info">{{ '{n} carte possedute' | t: { n: totalCopies() } }}@if (store.meta().count) { · {{ 'catalogo {n} versioni, aggiornato il {date}' | t: { n: store.meta().count, date: updated() } }} · {{ 'prezzi {source}' | t: { source: store.priceSource() } }} }</div>
+            <label class="lang">{{ 'Lingua' | t }}
+                <select (change)="i18n.setLang($any($event.target).value)" [attr.aria-label]="'Lingua' | t">
+                    @for (l of languages; track l.code) {<option [value]="l.code" [selected]="l.code === i18n.lang()">{{ l.label }}</option>}
+                </select>
+            </label>
         </div>
         }
     </div>
 </header>
 
 @if (store.offline()) {
-<p class="status warn">Backend non raggiungibile: avvia <code>dotnet run</code> nella cartella <code>api</code>. Riprovo in automatico…</p>
+<p class="status warn">{{ 'Backend non raggiungibile: avvia dotnet run nella cartella api. Riprovo in automatico…' | t }}</p>
 } @if (!store.loaded()) { } @else if (view() === 'decks') {
 <app-decks /> } @else if (view() === 'portfolio') {
 <app-portfolio />

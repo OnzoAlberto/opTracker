@@ -1,14 +1,18 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { VersionRef } from '../../core/models';
 import { rarityRank } from '../../core/catalog.utils';
 import { Store } from '../../core/store';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-missing',
+  imports: [TPipe],
   templateUrl: './missing.html',
   styleUrl: './missing.css',
 })
 export class Missing {
+  private readonly i18n = inject(I18n);
   readonly setKey = input.required<string>();
   readonly closed = output<void>();
   readonly baseOnly = signal(false);
@@ -62,10 +66,10 @@ export class Missing {
     const s = this.set();
     const lines = this.groups().flatMap((g) => g.missing.map((v) => `1x ${v.code}${v.label !== 'Base' ? ` (${v.label})` : ''} ${v.name} [${v.rarity}]`));
     try {
-      await this.store.copyText(`Mi mancano (${s?.label}):\n` + lines.join('\n'));
-      this.store.notify('Copiato negli appunti.');
+      await this.store.copyText(this.i18n.t('Mi mancano ({set}):', { set: s?.label }) + '\n' + lines.join('\n'));
+      this.store.notify(this.i18n.t('Copiato negli appunti.'));
     } catch {
-      this.store.notify('Copia non riuscita: il browser non lo permette qui.', 'err');
+      this.store.notify(this.i18n.t('Copia non riuscita: il browser non lo permette qui.'), 'err');
     }
   }
 }

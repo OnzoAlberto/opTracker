@@ -40,7 +40,7 @@ public class ApiAuthMiddleware
         if (who == null)
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            await ctx.Response.WriteAsJsonAsync(new { title = "Non autorizzato", detail = "Accesso richiesto." });
+            await ctx.Response.WriteAsJsonAsync(new { title = "Unauthorized", detail = "Login required." });
             return;
         }
         ctx.SetIdentity(who);

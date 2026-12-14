@@ -27,10 +27,10 @@ public class Db
         _blob = new FileBlobStore(_dir);
         if (!string.IsNullOrWhiteSpace(cs))
         {
-            try { _blob = new PgBlobStore(cs, _dir); Console.WriteLine("[db] connesso a PostgreSQL"); }
+            try { _blob = new PgBlobStore(cs, _dir); Console.WriteLine("[db] connected to PostgreSQL"); }
             catch (Exception e)
             {
-                Console.WriteLine($"[db] ATTENZIONE: database non raggiungibile ({e.Message}). Uso i file JSON in api/data.");
+                Console.WriteLine($"[db] WARNING: database unreachable ({e.Message}). Using the JSON files in api/data.");
             }
         }
         _catalog = Read<List<CardRow>>(_blob, "catalog.json", Global)?

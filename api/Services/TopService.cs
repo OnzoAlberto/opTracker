@@ -154,7 +154,7 @@ public class TopService
                 using var r = await http.SendAsync(req);
                 r.EnsureSuccessStatusCode();
                 var text = await r.Content.ReadAsStringAsync();
-                var arr = JsonNode.Parse(text) as JsonArray ?? throw new Exception("risposta inattesa");
+                var arr = JsonNode.Parse(text) as JsonArray ?? throw new Exception("unexpected response");
                 File.WriteAllText(file, text);
                 _mem = arr; _memAt = DateTime.UtcNow;
                 return (_mem, _memAt, "");
@@ -166,7 +166,7 @@ public class TopService
                     _mem = JsonNode.Parse(File.ReadAllText(file)) as JsonArray; _memAt = File.GetLastWriteTimeUtc(file);
                     if (_mem != null) return (_mem, _memAt, "");
                 }
-                return (null, DateTime.UtcNow, $"Egman non raggiungibile: {ex.Message}");
+                return (null, DateTime.UtcNow, $"Egman unreachable: {ex.Message}");
             }
         }
         finally { Gate.Release(); }

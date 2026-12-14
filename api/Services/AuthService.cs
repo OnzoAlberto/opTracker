@@ -31,7 +31,7 @@ public class AuthService
         if (!string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(key))
         {
             if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Supabase:Url deve iniziare con https://");
+                throw new InvalidOperationException("Supabase:Url must start with https://");
             Enabled = true; Url = url; AnonKey = key;
         }
         OwnerEmail = cfg["Security:OwnerEmail"]?.Trim();

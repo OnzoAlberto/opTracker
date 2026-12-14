@@ -1,5 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { Auth } from './core/auth';
+import { I18n, LANGUAGES } from './core/i18n/i18n';
+import { TPipe } from './core/i18n/t.pipe';
 import { Store } from './core/store';
 import { Collection } from './features/collection/collection';
 import { Decks } from './features/decks/decks';
@@ -11,7 +13,7 @@ import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [Collection, Decks, Top, Wishlist, Portfolio, Login, Toasts],
+  imports: [Collection, Decks, Top, Wishlist, Portfolio, Login, Toasts, TPipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
@@ -20,7 +22,9 @@ export class App {
   readonly view = signal<'collection' | 'decks' | 'top' | 'wishlist' | 'portfolio'>('collection');
   readonly busy = signal(false);
 
-  constructor(readonly store: Store, readonly auth: Auth) {}
+  readonly languages = LANGUAGES;
+
+  constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n) {}
 
   readonly totalCopies = computed(() =>
     Object.values(this.store.collection()).reduce((a, b) => a + b, 0),
@@ -33,18 +37,23 @@ export class App {
 
   updated(): string {
     const u = this.store.meta().updatedAt;
-    return u ? new Date(u).toLocaleDateString('it-IT') : '';
+    return u ? new Date(u).toLocaleDateString(this.i18n.locale()) : '';
   }
 
   async importApi() {
     this.busy.set(true);
-    this.store.notify('Aggiorno il catalogo…', 'info', 'work');
+    this.store.notify(this.i18n.t('Aggiorno il catalogo…'), 'info', 'work');
     try {
       const r = await this.store.importFromApi();
       const det = Object.entries(r.counts ?? {}).map(([k, v]) => `${k.replace('all', '').replace('Cards', '')} ${v}`).join(', ');
-      this.store.notify(`Catalogo aggiornato: ${r.count} versioni (${det}).` + (r.errors?.length ? ` Errori: ${r.errors.join(' | ')}` : ''), 'ok', 'work');
+      this.store.notify(
+        this.i18n.t('Catalogo aggiornato: {n} versioni ({det}).', { n: r.count, det }) +
+          (r.errors?.length ? ' ' + this.i18n.t('Errori: {err}', { err: r.errors.join(' | ') }) : ''),
+        'ok',
+        'work',
+      );
     } catch (e) {
-      this.store.notify(`Import automatico non riuscito (${(e as Error).message}). Scarica i JSON da optcgapi.com e caricali con "Carica JSON".`, 'err', 'work');
+      this.store.notify(this.i18n.t('Import automatico non riuscito ({err}). Scarica i JSON da optcgapi.com e caricali con "Carica JSON".', { err: (e as Error).message }), 'err', 'work');
     } finally {
       this.busy.set(false);
     }
@@ -52,14 +61,20 @@ export class App {
 
   async syncPrices() {
     this.busy.set(true);
-    this.store.notify('Aggiorno i prezzi da CardTrader…', 'info', 'work');
+    this.store.notify(this.i18n.t('Aggiorno i prezzi da CardTrader…'), 'info', 'work');
     try {
       const r = await this.store.syncCardTrader();
-      this.store.notify(r.matched > 0
-          ? `Prezzi CardTrader aggiornati: ${r.matched} versioni con prezzo (${r.blueprints} carte lette${r.noCode ? `, ${r.noCode} senza codice riconosciuto` : ''}).`
-          : `Nessun prezzo abbinato (${r.blueprints} carte lette, ${r.noCode} senza codice riconosciuto).`, 'ok', 'work');
+      const p = { n: r.matched, cards: r.blueprints, none: r.noCode };
+      this.store.notify(
+        r.matched > 0
+          ? this.i18n.t('Prezzi CardTrader aggiornati: {n} versioni con prezzo ({cards} carte lette).', p) +
+              (r.noCode ? ' ' + this.i18n.t('{none} senza codice riconosciuto.', p) : '')
+          : this.i18n.t('Nessun prezzo abbinato ({cards} carte lette, {none} senza codice riconosciuto).', p),
+        'ok',
+        'work',
+      );
     } catch (e) {
-      this.store.notify(`Prezzi CardTrader non aggiornati: ${(e as Error).message}`, 'err', 'work');
+      this.store.notify(this.i18n.t('Prezzi CardTrader non aggiornati: {err}', { err: (e as Error).message }), 'err', 'work');
     } finally {
       this.busy.set(false);
     }
@@ -70,9 +85,9 @@ export class App {
     if (!input.files?.length) return;
     try {
       const n = await this.store.importFromFiles(input.files);
-      this.store.notify(`Catalogo aggiornato: ${n} versioni di carte.`);
+      this.store.notify(this.i18n.t('Catalogo aggiornato: {n} versioni di carte.', { n }));
     } catch (e) {
-      this.store.notify(`File non valido: ${(e as Error).message}`, 'err');
+      this.store.notify(this.i18n.t('File non valido: {err}', { err: (e as Error).message }), 'err');
     }
     input.value = '';
   }

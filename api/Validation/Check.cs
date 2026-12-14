@@ -24,24 +24,24 @@ public static partial class Check
 
     public static string? Holding(HoldingRow h)
     {
-        if (!Money(h.Buy)) return "Prezzo di acquisto non valido.";
-        if (h.Since != "" && !Date(h.Since)) return "Data non valida.";
+        if (!Money(h.Buy)) return "Invalid purchase price.";
+        if (h.Since != "" && !Date(h.Since)) return "Invalid date.";
         return null;
     }
 
     public static string? Snapshot(SnapshotRow s)
     {
-        if (!Date(s.Date)) return "Data non valida.";
-        if (!Money(s.Value) || !Money(s.Cost)) return "Valori non validi.";
-        if (s.Copies < 0 || s.Copies > 10_000_000) return "Numero di copie non valido.";
-        if (s.Currency.Length > 8) return "Valuta non valida.";
+        if (!Date(s.Date)) return "Invalid date.";
+        if (!Money(s.Value) || !Money(s.Cost)) return "Invalid values.";
+        if (s.Copies < 0 || s.Copies > 10_000_000) return "Invalid number of copies.";
+        if (s.Currency.Length > 8) return "Invalid currency.";
         return null;
     }
 
     public static string? Deck(DeckRow d)
     {
-        if (d.Name.Length > 120) return "Nome del mazzo troppo lungo (max 120 caratteri).";
-        if (d.List.Length > 20_000) return "Lista troppo lunga (max 20000 caratteri).";
+        if (d.Name.Length > 120) return "Deck name too long (max 120 characters).";
+        if (d.List.Length > 20_000) return "List too long (max 20000 characters).";
         return null;
     }
 

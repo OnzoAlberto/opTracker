@@ -8,31 +8,31 @@
             <option [value]="s">{{ s }}</option>
           }
         </select>
-        <select [value]="size()" (change)="change('size', $event)" aria-label="Dimensione eventi">
-          <option value="all">Tutti gli eventi</option>
-          <option value="large">Eventi grandi</option>
-          <option value="small">Eventi piccoli</option>
+        <select [value]="size()" (change)="change('size', $event)" [attr.aria-label]="'Dimensione eventi' | t">
+          <option value="all">{{ 'Tutti gli eventi' | t }}</option>
+          <option value="large">{{ 'Eventi grandi' | t }}</option>
+          <option value="small">{{ 'Eventi piccoli' | t }}</option>
         </select>
-        <button (click)="load(true)" [disabled]="loading()" title="Riscarica i dati">⟳</button>
+        <button (click)="load(true)" [disabled]="loading()" [title]="'Riscarica i dati' | t">⟳</button>
       </div>
     </div>
     <p class="hint">
-      Dati dei tornei da Egman Deck Builder@if (data()) { · {{ data()!.events }} tornei, {{ data()!.players }} giocatori · aggiornati il {{ when() }} (cache locale)}.
-      Quota = giocatori con quel leader; Top cut = quota dei top cut; Conv. = top cut ÷ quota.
+      {{ 'Dati dei tornei da Egman Deck Builder' | t }}@if (data()) { · {{ 'tornei: {events}, giocatori: {players} · aggiornati il {date} (cache locale)' | t: { events: data()!.events, players: data()!.players, date: when() } }}}.
+      {{ 'Quota = giocatori con quel leader; Top cut = quota dei top cut; Conv. = top cut ÷ quota.' | t }}
     </p>
 
     @if (error()) {
-      <p class="err">{{ error() }}</p>
+      <p class="err">{{ error() | t }}</p>
     }
     @if (loading() && rows().length === 0) {
-      <p class="hint">Carico…</p>
+      <p class="hint">{{ 'Carico…' | t }}</p>
     } @else if (!loading() && !error() && rows().length === 0) {
-      <p class="hint">Nessun torneo con questi filtri.</p>
+      <p class="hint">{{ 'Nessun torneo con questi filtri.' | t }}</p>
     }
 
     @if (rows().length) {
       <div class="row head-row">
-        <span></span><span></span><span>Leader</span><span></span><span class="r">Quota</span><span class="r">Top cut</span><span class="r">Conv.</span>
+        <span></span><span></span><span>{{ 'Leader' | t }}</span><span></span><span class="r">{{ 'Quota' | t }}</span><span class="r">{{ 'Top cut' | t }}</span><span class="r">{{ 'Conv.' | t }}</span>
       </div>
     }
     <div class="list">
@@ -55,25 +55,25 @@
 
   <section class="detail">
     @if (!selected()) {
-      <p class="hint big">Scegli un leader per vedere le carte più usate e le liste dei tornei.</p>
+      <p class="hint big">{{ 'Scegli un leader per vedere le carte più usate e le liste dei tornei.' | t }}</p>
     } @else {
       <div class="head">
         <span class="thumb big" [style.background-image]="'url(' + image(selected()!.code) + ')'"></span>
         <div>
           <h2>{{ name(selected()!.code) }}</h2>
-          <small>{{ selected()!.code }} · {{ selected()!.share.toFixed(1) }}% del meta · {{ selected()!.topCut }} top cut · {{ selected()!.wins }} vittorie</small>
+          <small>{{ selected()!.code }} · {{ 'del meta: {share}% · {cut} top cut · {wins} vittorie' | t: { share: selected()!.share.toFixed(1), cut: selected()!.topCut, wins: selected()!.wins } }}</small>
         </div>
-        <button class="x" (click)="close()" aria-label="Chiudi">✕</button>
+        <button class="x" (click)="close()" [attr.aria-label]="'Chiudi' | t">✕</button>
       </div>
       @if (detailLoading()) {
-        <p class="hint">Carico…</p>
+        <p class="hint">{{ 'Carico…' | t }}</p>
       }
 
       @if (detail(); as d) {
         @if (d.decks === 0) {
-          <p class="hint">Nessuna lista disponibile per questo leader con i filtri scelti.</p>
+          <p class="hint">{{ 'Nessuna lista disponibile per questo leader con i filtri scelti.' | t }}</p>
         } @else {
-          <h3>Carte più usate ({{ d.decks }} liste)</h3>
+          <h3>{{ 'Carte più usate ({n} liste)' | t: { n: d.decks } }}</h3>
           <div class="core">
             @for (c of d.core; track c.code) {
               <div class="cc" [class.none]="have(c.code) < c.qty" (mouseenter)="store.showPreview($event, image(c.code))" (mouseleave)="store.hidePreview()">
@@ -83,20 +83,20 @@
                   <div class="noimg">{{ c.code }}</div>
                 }
                 <span class="qty">{{ c.qty }} · {{ c.pct.toFixed(0) }}%</span>
-                <span class="own" [class.ok]="have(c.code) >= c.qty">{{ have(c.code) >= c.qty ? '✓' : 'hai ' + have(c.code) }}</span>
+                <span class="own" [class.ok]="have(c.code) >= c.qty">{{ have(c.code) >= c.qty ? '✓' : ('hai {n}' | t: { n: have(c.code) }) }}</span>
               </div>
             }
           </div>
 
-          <h3>Liste dei tornei</h3>
+          <h3>{{ 'Liste dei tornei' | t }}</h3>
           @for (r of d.results; track $index) {
             <div class="res">
-              <span class="place">{{ r.place ? r.place + '°' : '–' }}</span>
-              <span class="who">{{ r.player }}<small>{{ r.tournament }} · {{ r.date }} · {{ r.players }} giocatori</small></span>
-              <button (click)="importList(r.text, r.player, r.place)">Importa lista</button>
+              <span class="place">{{ r.place ? '#' + r.place : '–' }}</span>
+              <span class="who">{{ r.player }}<small>{{ r.tournament }} · {{ r.date }} · {{ '{n} giocatori' | t: { n: r.players } }}</small></span>
+              <button (click)="importList(r.text, r.player, r.place)">{{ 'Importa lista' | t }}</button>
             </div>
           }
-          <p class="hint">«Importa lista» salva il mazzo in <b>Mazzi</b>, dove puoi confrontarlo con la tua collezione.</p>
+          <p class="hint">{{ '«Importa lista» salva il mazzo in Mazzi, dove puoi confrontarlo con la tua collezione.' | t }}</p>
         }
       }
     }

@@ -1,7 +1,7 @@
 @if (store.sets().length === 0) {
 <div class="empty">
     <div class="big">🏴‍☠️</div>
-    <p>Nessun catalogo. Premi <b>Aggiorna catalogo</b> per scaricare set e carte.</p>
+    <p>{{ 'Nessun catalogo. Premi Aggiorna catalogo per scaricare set e carte.' | t }}</p>
 </div>
 } @else {
 <div class="layout">
@@ -20,13 +20,13 @@
                 <h2>{{ selectedSet()?.label }}</h2>
                 <p>{{ selectedSet()?.name }}</p>
                 @if (value().total > 0) {
-                <p class="val">Valore posseduto <b>{{ store.money(value().owned) }}</b> · set completo {{ store.money(value().total) }}</p>
+                <p class="val">{{ 'Valore posseduto' | t }} <b>{{ store.money(value().owned) }}</b> · {{ 'set completo' | t }} {{ store.money(value().total) }}</p>
                 }
-            <button class="miss-btn" (click)="missingOpen.set(true)">📋 Carte mancanti</button>
+            <button class="miss-btn" (click)="missingOpen.set(true)">{{ '📋 Carte mancanti' | t }}</button>
             </div>
             <div class="stat">
                 <b>{{ progress().owned }}<small>/{{ progress().total }}</small></b>
-                <span>versioni
+                <span>{{ 'versioni' | t }}
             @if (progress().total) { · {{ (progress().owned / progress().total) * 100 | number: '1.0-0' }}% }
           </span>
                 <div class="bar big"><i [style.width.%]="progress().total ? (progress().owned / progress().total) * 100 : 0"></i></div>
@@ -34,45 +34,45 @@
         </section>
 
         <div class="toolbar">
-            <input type="search" placeholder="🔍 Cerca nome o codice" [value]="search()" (input)="onSearch($event)" />
+            <input type="search" [placeholder]="'🔍 Cerca nome o codice' | t" [value]="search()" (input)="onSearch($event)" />
             <div class="seg">
-                <button [class.on]="filter() === 'all'" (click)="filter.set('all')">Tutte</button>
-                <button [class.on]="filter() === 'owned'" (click)="filter.set('owned')">Possedute</button>
-                <button [class.on]="filter() === 'missing'" (click)="filter.set('missing')">Mancanti</button>
+                <button [class.on]="filter() === 'all'" (click)="filter.set('all')">{{ 'Tutte' | t }}</button>
+                <button [class.on]="filter() === 'owned'" (click)="filter.set('owned')">{{ 'Possedute' | t }}</button>
+                <button [class.on]="filter() === 'missing'" (click)="filter.set('missing')">{{ 'Mancanti' | t }}</button>
             </div>
         </div>
 
         <div class="filters">
-            <select (change)="fType.set(val($event))" aria-label="Tipo">
-          <option value="" [selected]="!fType()">Tipo: tutti</option>
+            <select (change)="fType.set(val($event))" [attr.aria-label]="'Tipo' | t">
+          <option value="" [selected]="!fType()">{{ 'Tipo: tutti' | t }}</option>
           @for (o of options().types; track o) {<option [value]="o" [selected]="o === fType()">{{ o }}</option>}
         </select>
-            <select (change)="fColor.set(val($event))" aria-label="Colore">
-          <option value="" [selected]="!fColor()">Colore: tutti</option>
+            <select (change)="fColor.set(val($event))" [attr.aria-label]="'Colore' | t">
+          <option value="" [selected]="!fColor()">{{ 'Colore: tutti' | t }}</option>
           @for (o of options().colors; track o) {<option [value]="o" [selected]="o === fColor()">{{ o }}</option>}
         </select>
-            <select (change)="fCost.set(val($event))" aria-label="Costo">
-          <option value="" [selected]="!fCost()">Costo: tutti</option>
+            <select (change)="fCost.set(val($event))" [attr.aria-label]="'Costo' | t">
+          <option value="" [selected]="!fCost()">{{ 'Costo: tutti' | t }}</option>
           @for (o of options().costs; track o) {<option [value]="o" [selected]="o === fCost()">{{ o }}</option>}
         </select>
-            <select (change)="fAttr.set(val($event))" aria-label="Attributo">
-          <option value="" [selected]="!fAttr()">Attributo: tutti</option>
+            <select (change)="fAttr.set(val($event))" [attr.aria-label]="'Attributo' | t">
+          <option value="" [selected]="!fAttr()">{{ 'Attributo: tutti' | t }}</option>
           @for (o of options().attrs; track o) {<option [value]="o" [selected]="o === fAttr()">{{ o }}</option>}
         </select>
-            <select (change)="fCounter.set(val($event))" aria-label="Counter">
-          <option value="" [selected]="!fCounter()">Counter: tutti</option>
+            <select (change)="fCounter.set(val($event))" [attr.aria-label]="'Counter' | t">
+          <option value="" [selected]="!fCounter()">{{ 'Counter: tutti' | t }}</option>
           @for (o of options().counters; track o) {<option [value]="o" [selected]="o === fCounter()">{{ o }}</option>}
         </select>
-            <select (change)="fRarity.set(val($event))" aria-label="Rarità">
-          <option value="" [selected]="!fRarity()">Rarità: tutte</option>
+            <select (change)="fRarity.set(val($event))" [attr.aria-label]="'Rarità' | t">
+          <option value="" [selected]="!fRarity()">{{ 'Rarità: tutte' | t }}</option>
           @for (o of options().rarities; track o) {<option [value]="o" [selected]="o === fRarity()">{{ o }}</option>}
         </select>
-            <input list="archs" type="search" placeholder="Archetipo" [value]="fArch()" (input)="fArch.set(val($event))" />
+            <input list="archs" type="search" [placeholder]="'Archetipo' | t" [value]="fArch()" (input)="fArch.set(val($event))" />
             <datalist id="archs">
           @for (o of options().archs; track o) {<option [value]="o"></option>}
         </datalist> @if (filtersActive()) {
-            <button class="reset" (click)="resetFilters()">✕ Azzera filtri</button> }
-            <span class="res">{{ cards().length }} carte</span>
+            <button class="reset" (click)="resetFilters()">{{ '✕ Azzera filtri' | t }}</button> }
+            <span class="res">{{ '{n} carte' | t: { n: cards().length } }}</span>
         </div>
 
         <div class="grid">
@@ -83,10 +83,10 @@
                     <span class="rarity r-{{ v.rarity.toLowerCase() }}">{{ v.rarity }}</span> @if (v.label !== 'Base') {
                     <span class="alt">{{ v.label }}</span> } @if (store.qty(v.imageId) > 0) {
                     <span class="badge">×{{ store.qty(v.imageId) }}</span> }
-                    <button class="wish" [class.on]="store.wanted(v.imageId) > 0" (click)="store.setWanted(v.imageId, store.wanted(v.imageId) ? 0 : 1)" title="Wishlist" aria-label="Wishlist">{{ store.wanted(v.imageId) > 0 ? '★' : '☆' }}</button>
+                    <button class="wish" [class.on]="store.wanted(v.imageId) > 0" (click)="store.setWanted(v.imageId, store.wanted(v.imageId) ? 0 : 1)" [title]="'Wishlist' | t" [attr.aria-label]="'Wishlist' | t">{{ store.wanted(v.imageId) > 0 ? '★' : '☆' }}</button>
                     <div class="qty">
-                        <button (click)="store.setQty(v.imageId, store.qty(v.imageId) - 1)" [disabled]="store.qty(v.imageId) === 0" aria-label="Meno">−</button>
-                        <button class="plus" (click)="store.setQty(v.imageId, store.qty(v.imageId) + 1)" aria-label="Più">+</button>
+                        <button (click)="store.setQty(v.imageId, store.qty(v.imageId) - 1)" [disabled]="store.qty(v.imageId) === 0" [attr.aria-label]="'Meno' | t">−</button>
+                        <button class="plus" (click)="store.setQty(v.imageId, store.qty(v.imageId) + 1)" [attr.aria-label]="'Più' | t">+</button>
                     </div>
                 </div>
                 <div class="meta">
@@ -97,7 +97,7 @@
                   </span>
                     </div>
                     <span class="name">{{ c.name }}</span> @if (v.price > 0) {
-                    <span class="price" [title]="v.est ? 'Stima da optcgapi ($ convertito)' : ''">{{ v.est ? '~' : '' }}{{ store.money(v.price) }}</span> }
+                    <span class="price" [title]="v.est ? ('Stima da optcgapi ($ convertito)' | t) : ''">{{ v.est ? '~' : '' }}{{ store.money(v.price) }}</span> }
                 </div>
             </article>
             } }
