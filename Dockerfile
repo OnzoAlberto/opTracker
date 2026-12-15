@@ -22,5 +22,7 @@ WORKDIR /app
 COPY --from=api /out .
 COPY --from=web /src/dist/optcg-collection/browser ./wwwroot
 ENV Security__BehindProxy=true
+# l'app gira senza privilegi: /app/data deve essere scrivibile (il Db la crea sempre all'avvio)
+RUN mkdir -p /app/data && chown app /app/data
 USER app
 ENTRYPOINT ["dotnet", "OpTracker.Api.dll"]
