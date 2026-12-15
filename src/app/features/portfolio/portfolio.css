@@ -47,3 +47,13 @@ svg { width: 100%; height: auto; display: block; margin-top: 8px; }
 .tipbox { display: none; position: absolute; top: 24px; left: -8px; z-index: 20; width: 300px; padding: 10px 12px; background: #141833; border: 1px solid #3a4170; border-radius: 8px; color: #cfd4ee; font: 400 .82rem/1.4 system-ui, sans-serif; text-align: left; box-shadow: 0 6px 20px #0008; }
 .tipbox b { color: #f5c542; }
 .tip:hover .tipbox, .tip:focus .tipbox { display: block; }
+
+/* telefono: riquadri 2x2, grafico leggibile */
+@media (max-width: 720px) {
+  .page { padding: 12px 12px 40px; }
+  .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { padding: 10px 12px; }
+  .tile b { font-size: 1.2rem; }
+  .tick { font-size: 18px; }
+  .chart { padding: 12px; }
+}

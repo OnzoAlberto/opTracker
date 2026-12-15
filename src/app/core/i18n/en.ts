@@ -113,7 +113,7 @@ export const EN: Record<string, string> = {
   "Nome": "Name",
   "Hai": "Have",
   "Prezzo": "Price",
-  "Seleziona un mazzo a sinistra, oppure creane uno nuovo.": "Select a deck on the left, or create a new one.",
+  "Seleziona un mazzo, oppure creane uno nuovo.": "Select a deck, or create a new one.",
   "Valore attuale": "Current value",
   "Speso (prezzo di acquisto)": "Spent (purchase price)",
   "Guadagno / perdita": "Gain / loss",

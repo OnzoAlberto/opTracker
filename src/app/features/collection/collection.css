@@ -177,3 +177,19 @@ main { padding: 20px 24px 40px; min-width: 0; }
 @media (hover: none) { .wish { opacity: 1; } }
 
 .miss-btn { margin-top: 10px; }
+
+/* telefono: due carte per riga, filtri in griglia, intestazione compatta */
+@media (max-width: 760px) {
+  main { padding: 12px 12px 24px; }
+  .hero { padding: 14px 16px; gap: 10px; }
+  .hero h2 { font-size: 1.5rem; }
+  .stat { min-width: 0; width: 100%; }
+  .stat b { font-size: 1.5rem; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .toolbar input { width: 100%; box-sizing: border-box; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filters select, .filters input { width: 100%; box-sizing: border-box; min-height: 38px; }
+  .filters input { grid-column: 1 / -1; }
+  .filters .reset { grid-column: 1 / -1; }
+  .filters .res { grid-column: 1 / -1; margin: 0; text-align: right; }
+}

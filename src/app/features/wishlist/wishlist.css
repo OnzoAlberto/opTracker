@@ -20,3 +20,16 @@ input[type=number] { width: 56px; font: inherit; color: #e8eaf6; background: #1e
 .price { color: #8e96b8; font-variant-numeric: tabular-nums; }
 .stepper { display: inline-flex; align-items: center; gap: 8px; min-width: 60px; justify-content: flex-end; }
 .stepper button, .x { padding: 2px 9px; }
+
+/* telefono: nome a capo, prezzo e quantità sotto */
+@media (max-width: 640px) {
+  .page { padding: 12px 12px 40px; }
+  .line { grid-template-columns: 46px 1fr 40px; grid-template-rows: auto auto; gap: 4px 10px; align-items: start; }
+  .thumb { grid-row: 1 / 3; }
+  .who { white-space: normal; }
+  .x { grid-column: 3; grid-row: 1; justify-self: end; min-width: 40px; min-height: 40px; }
+  .price { grid-column: 2; grid-row: 2; align-self: center; }
+  .stepper { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+  .stepper button { min-width: 40px; min-height: 40px; }
+  .bar { gap: 8px; }
+}

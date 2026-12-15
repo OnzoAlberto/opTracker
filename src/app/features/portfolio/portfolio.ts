@@ -40,7 +40,7 @@ export class Portfolio {
   // --- grafico ---
   readonly W = 760;
   readonly H = 240;
-  private readonly pad = { l: 56, r: 16, t: 14, b: 28 };
+  private readonly pad = { l: 84, r: 16, t: 14, b: 28 };
 
   readonly chart = computed(() => {
     const s: Snapshot[] = this.store.snapshots();

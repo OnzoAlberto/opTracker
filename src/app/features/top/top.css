@@ -66,3 +66,7 @@ h3 { margin: 20px 0 10px; font-size: 1rem; color: #cfd4ee; }
 .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #ffffff44; }
 .who small { display: block; color: #8e96b8; font-size: .75rem; overflow: hidden; text-overflow: ellipsis; }
 .res { grid-template-columns: 44px 1fr auto; }
+
+@media (max-width: 760px) {
+  .meta, .detail { padding: 12px 12px 24px; }
+}
