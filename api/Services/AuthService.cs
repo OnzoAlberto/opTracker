@@ -12,6 +12,7 @@ namespace OpTracker.Api.Services;
 /// Verifica dei token di Supabase Auth: il token viene controllato chiamando Supabase (GET /auth/v1/user),
 /// quindi funziona con qualsiasi tipo di chiave e non serve nessun segreto sul server.
 /// Il risultato resta in cache per pochi minuti.
+/// Per eliminare un account da Supabase serve in più la chiave di servizio (Supabase:ServiceRoleKey, solo variabile d'ambiente).
 /// </summary>
 public class AuthService
 {
@@ -19,6 +20,7 @@ public class AuthService
     public string Url { get; } = "";
     public string AnonKey { get; } = "";
     public string? OwnerEmail { get; }
+    private readonly string? _serviceKey;
     private readonly IHttpClientFactory _f;
     private readonly ConcurrentDictionary<string, (Identity id, DateTime exp)> _cache = new();
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
@@ -34,6 +36,7 @@ public class AuthService
                 throw new InvalidOperationException("Supabase:Url must start with https://");
             Enabled = true; Url = url; AnonKey = key;
         }
+        _serviceKey = cfg["Supabase:ServiceRoleKey"]?.Trim();
         OwnerEmail = cfg["Security:OwnerEmail"]?.Trim();
     }
 
@@ -65,6 +68,32 @@ public class AuthService
         catch
         {
             return null;
+        }
+    }
+
+    /// <summary>dimentica i token già verificati di un utente (dopo l'eliminazione dell'account)</summary>
+    public void Forget(string uid)
+    {
+        foreach (var kv in _cache)
+            if (kv.Value.id.Uid == uid) _cache.TryRemove(kv.Key, out _);
+    }
+
+    /// <summary>elimina l'utente da Supabase Auth. Serve la chiave di servizio (Supabase:ServiceRoleKey); senza, restituisce false.</summary>
+    public async Task<bool> DeleteUser(string uid, CancellationToken ct)
+    {
+        if (!Enabled || string.IsNullOrEmpty(_serviceKey) || !Check.DeckId(uid)) return false;
+        try
+        {
+            var http = _f.CreateClient();
+            using var req = new HttpRequestMessage(HttpMethod.Delete, Url + "/auth/v1/admin/users/" + uid);
+            req.Headers.TryAddWithoutValidation("apikey", _serviceKey);
+            req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _serviceKey);
+            using var res = await http.SendAsync(req, ct);
+            return res.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
         }
     }
 

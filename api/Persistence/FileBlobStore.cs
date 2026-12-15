@@ -20,6 +20,12 @@ public class FileBlobStore : IBlobStore
         return File.Exists(p) ? File.ReadAllText(p) : null;
     }
     public void Save(string key, string json, string user) => File.WriteAllText(PathOf(key, user), json);
+    public void DeleteUser(string user)
+    {
+        if (user is Db.Local or Db.Global) return;
+        var d = Path.Combine(_dir, "users", user);
+        if (Directory.Exists(d)) Directory.Delete(d, true);
+    }
     public DateTime? Updated(string key, string user)
     {
         var p = PathOf(key, user);

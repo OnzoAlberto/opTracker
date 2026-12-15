@@ -30,6 +30,9 @@
             @if (store.me().authEnabled) {
             <div class="info">{{ store.me().email }}</div>
             <button (click)="store.logout(); menuOpen.set(false)">{{ '⎋ Esci' | t }}</button>
+            @if (!store.me().owner) {
+            <button class="danger" (click)="deleteOpen.set(true); menuOpen.set(false)">{{ '🗑 Elimina account' | t }}</button>
+            }
             }
             <div class="info">{{ '{n} carte possedute' | t: { n: totalCopies() } }}@if (store.meta().count) { · {{ 'catalogo {n} versioni, aggiornato il {date}' | t: { n: store.meta().count, date: updated() } }} · {{ 'prezzi {source}' | t: { source: store.priceSource() } }} }</div>
             <label class="lang">{{ 'Lingua' | t }}
@@ -54,6 +57,10 @@
 }
 
 <app-footer />
+
+@if (deleteOpen()) {
+<app-delete-account (closed)="deleteOpen.set(false)" />
+}
 
 @if (store.preview(); as p) {
 <img class="preview" [src]="p.src" [style.left.px]="p.left" [style.top.px]="p.top" alt="" />

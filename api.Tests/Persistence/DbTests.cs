@@ -70,6 +70,31 @@ public class DbTests
     }
 
     [Fact]
+    public void DeleteUser_erases_the_data_of_that_user_only()
+    {
+        using var dir = new TempDir();
+        var db = TestConfig.NewDb(dir);
+        db.User("u1", false).SetQty("A", 1);
+        db.User("u2", false).SetQty("B", 2);
+
+        db.DeleteUser("u1");
+
+        Assert.Empty(db.User("u1", false).Collection());
+        Assert.Equal(2, db.User("u2", false).Collection()["B"]);
+        Assert.Empty(TestConfig.NewDb(dir).User("u1", false).Collection());
+    }
+
+    [Theory]
+    [InlineData(Db.Local)]
+    [InlineData(Db.Global)]
+    public void DeleteUser_refuses_the_shared_data(string uid)
+    {
+        using var dir = new TempDir();
+
+        Assert.Throws<ArgumentException>(() => TestConfig.NewDb(dir).DeleteUser(uid));
+    }
+
+    [Fact]
     public void Owner_is_seeded_from_the_local_files_only_for_missing_keys()
     {
         using var dir = new TempDir();

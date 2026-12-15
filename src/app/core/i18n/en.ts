@@ -231,4 +231,13 @@ export const EN: Record<string, string> = {
   "Condizioni d'uso": "Terms of use",
   "Tutti i diritti riservati.": "All rights reserved.",
   "Progetto non ufficiale, non affiliato a Bandai né a Toei Animation. One Piece e i relativi marchi appartengono ai rispettivi proprietari.": "Unofficial project, not affiliated with Bandai or Toei Animation. One Piece and related trademarks belong to their respective owners.",
+  "🗑 Elimina account": "🗑 Delete account",
+  "Elimina account": "Delete account",
+  "Verranno eliminati per sempre collezione, mazzi, wishlist e acquisti. L'operazione non si può annullare: se vuoi, esporta prima la collezione dal menu.": "Your collection, decks, wishlist and purchases will be permanently deleted. This cannot be undone: if you like, export your collection from the menu first.",
+  "Per confermare, scrivi la tua email: {email}": "To confirm, type your email: {email}",
+  "Elimina definitivamente": "Delete permanently",
+  "Elimino…": "Deleting…",
+  "Account eliminato.": "Account deleted.",
+  "Dati eliminati. Per rimuovere anche l'accesso scrivi a {mail}.": "Data deleted. To remove your login too, write to {mail}.",
+  "Eliminazione non riuscita: {err}": "Deletion failed: {err}",
 };

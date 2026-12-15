@@ -1,0 +1,11 @@
+:host { --bg: #0f1220; --panel2: #1e2340; --line: #2a3050; --text: #e8eaf6; --muted: #8e96b8; --danger: #ff6b6b; }
+.overlay { position: fixed; inset: 0; background: #000a; z-index: 60; }
+.modal { position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 24px)); box-sizing: border-box; padding: 18px 20px 20px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px #000c; }
+h2 { margin: 0 0 8px; font-size: 1.2rem; color: var(--danger); }
+p { margin: 6px 0 14px; color: #cfd4ee; font-size: .92rem; line-height: 1.5; }
+label { display: block; font-size: .85rem; color: var(--muted); word-break: break-all; }
+input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.actions button { font: inherit; padding: 10px 14px; min-height: 40px; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.actions button:disabled { opacity: .5; cursor: default; }
+.actions .danger { color: #fff; background: #b3261e; border-color: #b3261e; }

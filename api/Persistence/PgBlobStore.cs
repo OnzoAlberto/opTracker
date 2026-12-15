@@ -85,6 +85,16 @@ public class PgBlobStore : IBlobStore
         return cmd.ExecuteScalar() is DateTime d ? d.ToUniversalTime() : null;
     }
 
+    public void DeleteUser(string user)
+    {
+        if (user is Db.Local or Db.Global) return;
+        using var c = new NpgsqlConnection(_cs);
+        c.Open();
+        using var cmd = new NpgsqlCommand("delete from app_data where user_id = @u", c);
+        cmd.Parameters.AddWithValue("u", user);
+        cmd.ExecuteNonQuery();
+    }
+
     private static string Q(string v) => v.IndexOfAny(new[] { ';', '"', '\'' }) >= 0 ? "\"" + v.Replace("\"", "\"\"") + "\"" : v;
 
     private static void Exec(NpgsqlConnection c, string sql)

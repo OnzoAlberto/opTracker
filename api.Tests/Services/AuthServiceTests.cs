@@ -131,6 +131,60 @@ public class AuthServiceTests
     }
 
     [Fact]
+    public async Task Forget_drops_the_cached_tokens_of_that_user()
+    {
+        var handler = new StubHandler(_ => StubHandler.Json($"{{\"id\":\"{Uid}\"}}"));
+        var auth = Create(handler, Enabled);
+        await auth.Validate(Token, CancellationToken.None);
+
+        auth.Forget(Uid);
+        await auth.Validate(Token, CancellationToken.None);
+
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
+    public async Task DeleteUser_calls_the_admin_endpoint_with_the_service_key()
+    {
+        var handler = new StubHandler(_ => StubHandler.Json("{}"));
+        var auth = Create(handler, Enabled.Append(("Supabase:ServiceRoleKey", "service")).ToArray());
+
+        Assert.True(await auth.DeleteUser(Uid, CancellationToken.None));
+
+        Assert.Equal(HttpMethod.Delete, handler.LastRequest!.Method);
+        Assert.Equal("https://project.supabase.co/auth/v1/admin/users/" + Uid, handler.LastRequest.RequestUri!.ToString());
+        Assert.Equal("Bearer service", handler.LastRequest.Headers.GetValues("Authorization").Single());
+    }
+
+    [Fact]
+    public async Task DeleteUser_does_nothing_without_the_service_key()
+    {
+        var handler = new StubHandler(_ => StubHandler.Json("{}"));
+
+        Assert.False(await Create(handler, Enabled).DeleteUser(Uid, CancellationToken.None));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    public async Task DeleteUser_returns_false_when_supabase_refuses_or_is_down()
+    {
+        var key = Enabled.Append(("Supabase:ServiceRoleKey", "service")).ToArray();
+
+        Assert.False(await Create(new StubHandler(_ => StubHandler.Json("{}", HttpStatusCode.Forbidden)), key).DeleteUser(Uid, CancellationToken.None));
+        Assert.False(await Create(new StubHandler(_ => throw new HttpRequestException("down")), key).DeleteUser(Uid, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task DeleteUser_rejects_an_unexpected_user_id()
+    {
+        var handler = new StubHandler(_ => StubHandler.Json("{}"));
+        var auth = Create(handler, Enabled.Append(("Supabase:ServiceRoleKey", "service")).ToArray());
+
+        Assert.False(await auth.DeleteUser("../users", CancellationToken.None));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
     public async Task Validate_returns_null_when_the_network_fails()
     {
         var handler = new StubHandler(_ => throw new HttpRequestException("down"));

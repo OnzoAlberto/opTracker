@@ -14,6 +14,22 @@ public class AuthController : ApiControllerBase
     [HttpGet("auth/config")]
     public IActionResult Config() => Ok(new { enabled = Auth.Enabled, url = Auth.Url, anonKey = Auth.AnonKey });
 
+    /// <summary>
+    /// elimina l'account di chi chiama: prima i suoi dati, poi (se c'è la chiave di servizio) l'utente su Supabase.
+    /// L'amministratore non può eliminarsi da qui.
+    /// </summary>
+    [HttpDelete("me")]
+    public async Task<IActionResult> DeleteMe(CancellationToken ct)
+    {
+        if (!Auth.Enabled) return Bad("Account deletion needs the login to be enabled.");
+        if (IsOwner) return Problem("The administrator account cannot be deleted here.", statusCode: StatusCodes.Status403Forbidden);
+        var uid = HttpContext.Who().Uid;
+        Db.DeleteUser(uid);
+        var accountDeleted = await Auth.DeleteUser(uid, ct);
+        Auth.Forget(uid);
+        return Ok(new { dataDeleted = true, accountDeleted });
+    }
+
     [HttpGet("me")]
     public IActionResult MeInfo() => Ok(new { email = HttpContext.Who().Email, owner = IsOwner, authEnabled = Auth.Enabled });
 }

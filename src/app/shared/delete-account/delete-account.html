@@ -1,0 +1,13 @@
+<div class="overlay" (click)="close()"></div>
+<div class="modal" role="alertdialog" aria-modal="true" [attr.aria-label]="'Elimina account' | t">
+  <h2>{{ 'Elimina account' | t }}</h2>
+  <p>{{ "Verranno eliminati per sempre collezione, mazzi, wishlist e acquisti. L'operazione non si può annullare: se vuoi, esporta prima la collezione dal menu." | t }}</p>
+  <label>
+    {{ 'Per confermare, scrivi la tua email: {email}' | t: { email: email() } }}
+    <input type="email" autocomplete="off" [value]="typed()" (input)="typed.set($any($event.target).value)" (keydown.enter)="confirm()" [disabled]="busy()" />
+  </label>
+  <div class="actions">
+    <button type="button" (click)="close()" [disabled]="busy()">{{ 'Annulla' | t }}</button>
+    <button type="button" class="danger" (click)="confirm()" [disabled]="!confirmed() || busy()">{{ busy() ? ('Elimino…' | t) : ('Elimina definitivamente' | t) }}</button>
+  </div>
+</div>

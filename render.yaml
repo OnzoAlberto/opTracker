@@ -14,6 +14,8 @@ services:
         sync: false
       - key: Supabase__AnonKey
         sync: false
+      - key: Supabase__ServiceRoleKey
+        sync: false   # facoltativa: serve a eliminare anche l'utente da Supabase (Elimina account)
       - key: Db__ConnectionString
         sync: false
       - key: CardTrader__Token

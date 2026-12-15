@@ -189,6 +189,13 @@ export class Store {
     await this.auth.signOut();
   }
 
+  /** elimina l'account (dati sul server e, se possibile, l'utente su Supabase) ed esce */
+  async deleteAccount(): Promise<{ accountDeleted: boolean }> {
+    const r = await call<{ dataDeleted: boolean; accountDeleted: boolean }>('me', { method: 'DELETE' });
+    await this.auth.signOut();
+    return r;
+  }
+
   async reload() {
     const [cat, col, wish, hold, snaps, decks, meta, prices, me] = await Promise.all([
       call<RawCard[]>('catalog'),

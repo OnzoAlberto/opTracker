@@ -9,17 +9,19 @@ import { Landing } from './features/landing/landing';
 import { Portfolio } from './features/portfolio/portfolio';
 import { Top } from './features/top/top';
 import { Wishlist } from './features/wishlist/wishlist';
+import { DeleteAccount } from './shared/delete-account/delete-account';
 import { Footer } from './shared/footer/footer';
 import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, Footer, TPipe],
+  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, Footer, DeleteAccount, TPipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   readonly menuOpen = signal(false);
+  readonly deleteOpen = signal(false);
   readonly view = signal<'collection' | 'decks' | 'top' | 'wishlist' | 'portfolio'>('collection');
   readonly busy = signal(false);
 

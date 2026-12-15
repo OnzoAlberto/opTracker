@@ -38,7 +38,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
             `I fornitori possono trattare i dati anche fuori dallo Spazio economico europeo, con le garanzie che adottano (per esempio le clausole contrattuali standard).`,
           ],
         },
-        { h: 'Per quanto tempo', p: [`Finché mantieni l'account. Puoi chiederne la cancellazione, con tutti i tuoi dati, scrivendo a ${mail}.`] },
+        { h: 'Per quanto tempo', p: [`Finché mantieni l'account. Puoi eliminarlo, con tutti i tuoi dati, in qualsiasi momento dal menu ⚙ → «Elimina account», oppure chiederlo scrivendo a ${mail}.`] },
         {
           h: 'I tuoi diritti',
           p: [
@@ -102,7 +102,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
             `Providers may process data outside the European Economic Area, under the safeguards they adopt (for example standard contractual clauses).`,
           ],
         },
-        { h: 'How long we keep it', p: [`As long as you keep your account. You can ask for it to be deleted, with all your data, by writing to ${mail}.`] },
+        { h: 'How long we keep it', p: [`As long as you keep your account. You can delete it, with all your data, at any time from the ⚙ menu → “Delete account”, or ask for it by writing to ${mail}.`] },
         {
           h: 'Your rights',
           p: [

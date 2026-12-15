@@ -61,6 +61,14 @@ public class Db
         }, LazyThreadSafetyMode.ExecutionAndPublication)).Value;
     }
 
+    /// <summary>elimina collezione, wishlist, acquisti, snapshot e mazzi di un utente</summary>
+    public void DeleteUser(string uid)
+    {
+        if (uid is Local or Global) throw new ArgumentException("Shared data cannot be deleted.", nameof(uid));
+        _users.TryRemove(uid, out _);
+        _blob.DeleteUser(uid);
+    }
+
     // ---- catalogo (condiviso) ----
     public List<CardRow> Catalog() { lock (_lock) return _catalog.Values.ToList(); }
 

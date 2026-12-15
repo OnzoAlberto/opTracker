@@ -56,6 +56,8 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 
 .dropdown button:hover:not(:disabled), .dropdown .btn:hover { background: var(--panel2); }
 
+.dropdown button.danger { color: #ff8a8a; }
+
 .mainnav { display: flex; gap: 4px; margin: 0 auto 0 28px; }
 
 .mainnav button {

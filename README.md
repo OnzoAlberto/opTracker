@@ -16,6 +16,7 @@ Su Windows basta `Avvia.bat`.
 |---|---|
 | `Db__ConnectionString` | connessione PostgreSQL (se manca: file JSON in `api/data`) |
 | `Supabase__Url`, `Supabase__AnonKey` | attiva il login (se mancano: modalità locale a utente singolo) |
+| `Supabase__ServiceRoleKey` | facoltativa, solo come variabile d'ambiente (mai nel repo): permette a "Elimina account" di rimuovere anche l'utente da Supabase Auth |
 | `Security__OwnerEmail` | email dell'amministratore (import catalogo, prezzi) |
 | `Security__AllowedHosts` | host ammessi, default `localhost;127.0.0.1` |
 | `Security__BehindProxy` | `true` dietro un proxy (Render): usa l'IP reale e riconosce https; il Dockerfile lo imposta |
