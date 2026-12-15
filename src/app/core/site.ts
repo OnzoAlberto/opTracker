@@ -2,7 +2,7 @@
 export const SITE = {
   name: 'One Piece Collection',
   /** nome mostrato come titolare del sito e del trattamento dei dati */
-  owner: 'Alberto',
+  owner: 'Norberto',
   /** indirizzo per richieste sulla privacy e contatti */
   contactEmail: 'contatto@esempio.it',
   /** pagina Ko-fi */
