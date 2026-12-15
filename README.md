@@ -38,9 +38,10 @@ Esempio in `api/appsettings.example.json`. `api/appsettings.json`, `api/data/` e
     api.Tests/                 test xUnit, stesse cartelle di api/ (Validation, Persistence, Services, Controllers, Middleware, Models, Support)
     src/app/
       app.*                    shell: intestazione, menu, scelta della vista
-      core/                    auth, api, modelli, store, regole di gioco, utilità
-      shared/                  componenti riusabili (notifiche)
-      features/                collection, decks, top, wishlist, portfolio, missing, login
+      core/                    auth, api, modelli, store, regole di gioco, utilità, site.ts (dati del sito)
+      shared/                  componenti riusabili: notifiche, footer (diritti, Ko-fi), finestre legali (privacy, cookie, condizioni)
+      features/                landing, login, collection, decks, top, wishlist, portfolio, missing
+    docs/                      documentazione (SEO.md)
 
 ## Test
 
@@ -59,3 +60,7 @@ Il `Dockerfile` compila Angular e .NET in un'unica immagine: il backend serve an
 3. Supabase → Authentication → URL Configuration: imposta Site URL e Redirect URLs sull'indirizzo pubblico (e aggiungilo agli origins autorizzati di Google).
 
 Prova locale: `docker build -t optracker .` e `docker run -p 8080:8080 -e PORT=8080 -e Security__AllowedHosts=localhost optracker`.
+
+## Dati del sito da personalizzare
+
+In `src/app/core/site.ts`: nome del titolare, email di contatto per la privacy, link Ko-fi e indirizzo pubblico. I testi legali (`src/app/shared/legal/legal.content.ts`) sono un modello generico: rileggili e adattali. La strategia SEO è in `docs/SEO.md`.

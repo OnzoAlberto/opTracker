@@ -9,11 +9,12 @@ import { Landing } from './features/landing/landing';
 import { Portfolio } from './features/portfolio/portfolio';
 import { Top } from './features/top/top';
 import { Wishlist } from './features/wishlist/wishlist';
+import { Footer } from './shared/footer/footer';
 import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, TPipe],
+  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, Footer, TPipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

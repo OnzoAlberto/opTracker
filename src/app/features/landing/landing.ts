@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { Footer } from '../../shared/footer/footer';
 import { Login } from '../login/login';
 
 /** Pagina iniziale pubblica: presentazione a sinistra, accesso a destra (su telefono prima l'accesso). */
 @Component({
   selector: 'app-landing',
-  imports: [Login, TPipe],
+  imports: [Login, Footer, TPipe],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })

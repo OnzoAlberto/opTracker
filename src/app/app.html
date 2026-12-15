@@ -53,6 +53,8 @@
 <app-top (opened)="go('decks')" /> } @else { <app-collection />
 }
 
+<app-footer />
+
 @if (store.preview(); as p) {
 <img class="preview" [src]="p.src" [style.left.px]="p.left" [style.top.px]="p.top" alt="" />
 }

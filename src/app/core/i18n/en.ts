@@ -225,4 +225,10 @@ export const EN: Record<string, string> = {
   "Il valore della tua collezione nel tempo, prezzi CardTrader, wishlist e lista scambi.": "Your collection's value over time, CardTrader prices, wishlist and trade list.",
   "Top deck": "Top decks",
   "Confronta i mazzi dei tornei con le tue carte e vedi quanto ti manca per costruirli.": "Compare tournament decks with your cards and see how much you need to build them.",
+  "Ti piace One Piece Collection? Il sito è gratuito: se vuoi, offrimi un caffè.": "Enjoying One Piece Collection? It's free: if you like, buy me a coffee.",
+  "Offrimi un caffè su Ko-fi": "Buy me a coffee on Ko-fi",
+  "Informazioni legali": "Legal information",
+  "Condizioni d'uso": "Terms of use",
+  "Tutti i diritti riservati.": "All rights reserved.",
+  "Progetto non ufficiale, non affiliato a Bandai né a Toei Animation. One Piece e i relativi marchi appartengono ai rispettivi proprietari.": "Unofficial project, not affiliated with Bandai or Toei Animation. One Piece and related trademarks belong to their respective owners.",
 };

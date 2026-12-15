@@ -1,0 +1,12 @@
+:host { --bg: #0f1220; --panel: #171b2e; --panel2: #1e2340; --line: #2a3050; --text: #e8eaf6; --muted: #8e96b8; --gold: #f5b942; }
+.overlay { position: fixed; inset: 0; background: #000a; z-index: 60; }
+.modal { position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 24px); display: flex; flex-direction: column; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px #000c; }
+.tabs { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tabs button { font: inherit; color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.tabs button.on { background: var(--panel2); color: var(--gold); }
+.tabs .x { margin-left: auto; min-width: 40px; }
+.body { overflow-y: auto; padding: 4px 20px 22px; line-height: 1.55; }
+h2 { margin: 16px 0 8px; font-size: 1.25rem; color: var(--gold); }
+h3 { margin: 18px 0 4px; font-size: 1rem; }
+p { margin: 6px 0; color: #cfd4ee; font-size: .92rem; }
+@media (max-width: 760px) { .tabs button { padding: 8px 8px; font-size: .85rem; } .body { padding: 4px 14px 18px; } }

@@ -1,4 +1,4 @@
-.page { min-height: 100vh; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 48px; max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+.page { min-height: calc(100vh - 150px); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 48px; max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
 .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; font-weight: 700; color: var(--gold); }
 .brand img { border-radius: 10px; }
 h1 { margin: 0 0 14px; font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.15; color: var(--text); }

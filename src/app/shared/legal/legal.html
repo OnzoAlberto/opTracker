@@ -1,0 +1,16 @@
+<div class="overlay" (click)="close()"></div>
+<div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="content().title">
+  <div class="tabs" role="tablist">
+    @for (t of tabs; track t.key) {
+      <button type="button" role="tab" [class.on]="doc() === t.key" (click)="switched.emit(t.key)">{{ t.label | t }}</button>
+    }
+    <button type="button" class="x" (click)="close()" [attr.aria-label]="'Chiudi' | t">✕</button>
+  </div>
+  <div class="body">
+    <h2>{{ content().title }}</h2>
+    @for (s of content().sections; track $index) {
+      @if (s.h) { <h3>{{ s.h }}</h3> }
+      @for (p of s.p; track $index) { <p>{{ p }}</p> }
+    }
+  </div>
+</div>

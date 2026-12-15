@@ -1,0 +1,17 @@
+<footer>
+  <p class="kofi">
+    <span>{{ 'Ti piace One Piece Collection? Il sito è gratuito: se vuoi, offrimi un caffè.' | t }}</span>
+    <a class="kofi-btn" [href]="site.kofiUrl" target="_blank" rel="noopener noreferrer">☕ {{ 'Offrimi un caffè su Ko-fi' | t }}</a>
+  </p>
+  <nav class="links" [attr.aria-label]="'Informazioni legali' | t">
+    <button type="button" (click)="open.set('privacy')">Privacy</button>
+    <button type="button" (click)="open.set('cookies')">Cookie</button>
+    <button type="button" (click)="open.set('terms')">{{ "Condizioni d'uso" | t }}</button>
+  </nav>
+  <p class="legal">© {{ year }} {{ site.owner }}. {{ 'Tutti i diritti riservati.' | t }}</p>
+  <p class="legal">{{ 'Progetto non ufficiale, non affiliato a Bandai né a Toei Animation. One Piece e i relativi marchi appartengono ai rispettivi proprietari.' | t }}</p>
+</footer>
+
+@if (open(); as d) {
+  <app-legal [doc]="d" (closed)="open.set(null)" (switched)="open.set($event)" />
+}
