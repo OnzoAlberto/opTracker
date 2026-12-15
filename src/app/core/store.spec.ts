@@ -1,0 +1,172 @@
+import { TestBed } from '@angular/core/testing';
+import { RawCard } from './models';
+import { Store } from './store';
+
+const card = (over: Partial<RawCard>): RawCard =>
+  ({ card_set_id: 'OP01-001', card_image_id: 'OP01-001', card_name: 'Zoro', set_name: 'Romance Dawn', rarity: 'SR', market_price: '2.00', ...over }) as RawCard;
+
+function stubFetch() {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      const body = url.includes('auth/config') ? { enabled: false, url: '', anonKey: '' } : url.endsWith('catalog') || url.endsWith('decks') || url.endsWith('snapshots') ? [] : {};
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    }),
+  );
+}
+
+describe('Store', () => {
+  let store: Store;
+
+  beforeEach(() => {
+    localStorage.clear();
+    stubFetch();
+    TestBed.configureTestingModule({});
+    store = TestBed.inject(Store);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  describe('parseDeck', () => {
+    it('legge righe nei formati "4xOP01-001", "4 OP01-001" e "4×OP01-001"', () => {
+      expect(store.parseDeck('4xOP01-001\n3 OP01-002\n2×OP01-003')).toEqual([
+        { code: 'OP01-001', qty: 4 },
+        { code: 'OP01-002', qty: 3 },
+        { code: 'OP01-003', qty: 2 },
+      ]);
+    });
+
+    it('somma le righe ripetute e mette i codici in maiuscolo', () => {
+      expect(store.parseDeck('2xop01-001\n1xOP01-001')).toEqual([{ code: 'OP01-001', qty: 3 }]);
+    });
+
+    it('ignora righe senza codice e accetta CRLF', () => {
+      expect(store.parseDeck('Leader\r\n1xST01-001\r\n\r\ntesto libero')).toEqual([{ code: 'ST01-001', qty: 1 }]);
+    });
+
+    it('un testo vuoto dà un mazzo vuoto', () => {
+      expect(store.parseDeck('')).toEqual([]);
+    });
+  });
+
+  describe('prezzi', () => {
+    it('senza CardTrader usa il prezzo optcgapi in dollari', () => {
+      expect(store.ctActive()).toBe(false);
+      expect(store.priceOf('OP01-001', '2.50')).toBe(2.5);
+      expect(store.money(2.5)).toBe('$2.50');
+    });
+
+    it('con CardTrader usa il prezzo in euro e stima quello mancante', () => {
+      store.ct.set({ updatedAt: null, currency: 'EUR', prices: { 'OP01-001': 1.2 } });
+      expect(store.priceOf('OP01-001', '2.50')).toBe(1.2);
+      expect(store.priceOf('OP01-002', '10')).toBeCloseTo(8.6);
+      expect(store.priceEst('OP01-002')).toBe(true);
+      expect(store.priceEst('OP01-001')).toBe(false);
+      expect(store.money(1234.5)).toBe('€1,234.50');
+    });
+
+    it('un prezzo non valido vale zero', () => {
+      expect(store.priceOf('X', null)).toBe(0);
+      expect(store.priceOf('X', 'abc')).toBe(0);
+    });
+  });
+
+  describe('collezione', () => {
+    beforeEach(() => {
+      store.catalog.set([card({}), card({ card_image_id: 'OP01-001_p1', market_price: '9.00' }), card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002', card_name: 'Nami' })]);
+    });
+
+    it('setQty aggiunge, aggiorna e rimuove le copie', () => {
+      store.setQty('OP01-001', 2);
+      expect(store.qty('OP01-001')).toBe(2);
+      store.setQty('OP01-001', 3);
+      expect(store.qty('OP01-001')).toBe(3);
+      store.setQty('OP01-001', 0);
+      expect(store.qty('OP01-001')).toBe(0);
+      expect(store.collection()).toEqual({});
+    });
+
+    it('setQty registra il prezzo d’acquisto alla prima copia e lo toglie a zero copie', () => {
+      store.setQty('OP01-001', 1);
+      expect(store.holdings()['OP01-001']).toBeDefined();
+      store.setQty('OP01-001', 0);
+      expect(store.holdings()['OP01-001']).toBeUndefined();
+    });
+
+    it('ownedByCode somma le copie di tutte le versioni dello stesso codice', () => {
+      store.setQty('OP01-001', 2);
+      store.setQty('OP01-001_p1', 1);
+      expect(store.ownedByCode().get('OP01-001')).toBe(3);
+    });
+
+    it('setWanted gestisce la wishlist', () => {
+      store.setWanted('OP01-002', 2);
+      expect(store.wanted('OP01-002')).toBe(2);
+      store.setWanted('OP01-002', 0);
+      expect(store.wishlist()).toEqual({});
+    });
+
+    it('ogni modifica viene inviata al backend', async () => {
+      store.setQty('OP01-001', 2);
+      await new Promise((r) => setTimeout(r));
+      const calls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0] as string);
+      expect(calls).toContain('/api/collection/OP01-001');
+    });
+  });
+
+  describe('compare', () => {
+    beforeEach(() => {
+      store.catalog.set([card({}), card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002', card_name: 'Nami', market_price: '1.00' })]);
+      store.collection.set({ 'OP01-001': 3 });
+    });
+
+    it('calcola copie mancanti e costo', () => {
+      const r = store.compare('4xOP01-001\n2xOP01-002');
+      expect(r.need).toBe(6);
+      expect(r.have).toBe(3);
+      expect(r.missing).toBe(3);
+      expect(r.cost).toBeCloseTo(1 * 2 + 2 * 1);
+      expect(r.rows[0]).toMatchObject({ code: 'OP01-001', owned: 3, missing: 1, known: true, name: 'Zoro' });
+    });
+
+    it('segnala i codici sconosciuti', () => {
+      const r = store.compare('1xZZ99-999');
+      expect(r.rows[0]).toMatchObject({ known: false, owned: 0, missing: 1, price: 0 });
+    });
+  });
+
+  describe('sets', () => {
+    it('raggruppa le carte per set e ordina codici e versioni', () => {
+      store.catalog.set([
+        card({ card_set_id: 'OP01-010', card_image_id: 'OP01-010' }),
+        card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002' }),
+        card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002_p1' }),
+      ]);
+      const [set] = store.sets();
+      expect(set.key).toBe('OP01');
+      expect(set.label).toBe('OP-01');
+      expect(set.cards.map((c) => c.code)).toEqual(['OP01-002', 'OP01-010']);
+      expect(set.cards[0].versions.map((v) => v.imageId)).toEqual(['OP01-002', 'OP01-002_p1']);
+    });
+
+    it('toglie il suffisso "(Parallel)" dal nome della carta', () => {
+      store.catalog.set([card({ card_name: 'Zoro (Parallel)' })]);
+      expect(store.nameByCode().get('OP01-001')).toBe('Zoro');
+    });
+
+    it('priceByCode prende il prezzo più basso', () => {
+      store.catalog.set([card({ market_price: '5' }), card({ card_image_id: 'OP01-001_p1', market_price: '2' })]);
+      expect(store.priceByCode().get('OP01-001')).toBe(2);
+    });
+  });
+
+  it('setKeep limita il valore tra 0 e 10 e lo salva', () => {
+    store.setKeep(99);
+    expect(store.keep()).toBe(10);
+    store.setKeep(-3);
+    expect(store.keep()).toBe(0);
+    store.setKeep(2.6);
+    expect(store.keep()).toBe(3);
+    expect(localStorage.getItem('optcg.keep')).toBe('3');
+  });
+});

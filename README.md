@@ -33,8 +33,17 @@ Esempio in `api/appsettings.example.json`. `api/appsettings.json`, `api/data/` e
       Validation/              controlli sugli input
       Middleware/              autenticazione, intestazioni di sicurezza
       Extensions/              registrazione servizi e pipeline
+    api.Tests/                 test xUnit, stesse cartelle di api/ (Validation, Persistence, Services, Controllers, Middleware, Models, Support)
     src/app/
       app.*                    shell: intestazione, menu, scelta della vista
       core/                    auth, api, modelli, store, regole di gioco, utilità
       shared/                  componenti riusabili (notifiche)
       features/                collection, decks, top, wishlist, portfolio, missing, login
+
+## Test
+
+    dotnet test api.Tests         # backend (xUnit): validazione, persistenza su file, auth, controller, middleware
+    npm test                      # frontend (Vitest): store, regole, utilità catalogo, traduzioni
+
+I test del backend usano cartelle temporanee e chiamate HTTP simulate (Supabase): niente rete, niente database.
+I test del frontend stanno accanto al codice (`*.spec.ts`); lo spec delle traduzioni controlla che tutte le lingue abbiano le stesse chiavi e gli stessi segnaposto.

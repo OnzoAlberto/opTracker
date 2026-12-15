@@ -52,3 +52,5 @@ Thumbs.db
 /api/obj/
 /collezione.html
 /collezione-*.json
+/api.Tests/bin/
+/api.Tests/obj/
