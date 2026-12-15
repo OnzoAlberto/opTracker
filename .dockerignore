@@ -1,0 +1,13 @@
+**/bin
+**/obj
+node_modules
+dist
+.angular
+.git
+api.Tests
+api/data
+api/appsettings.json
+api/appsettings.*.json
+!api/appsettings.example.json
+collezione*
+Avvia.bat

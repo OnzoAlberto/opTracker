@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using OpTracker.Api.Persistence;
 using OpTracker.Api.Middleware;
@@ -25,6 +26,15 @@ public static class ServiceCollectionExtensions
             o.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
         });
 
+        // dietro un proxy (Render): usa l'IP reale per i limiti e riconosce https; solo se Security:BehindProxy=true
+        if (config.GetValue<bool>("Security:BehindProxy"))
+            services.Configure<ForwardedHeadersOptions>(o =>
+            {
+                o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                o.KnownNetworks.Clear();
+                o.KnownProxies.Clear();
+            });
+
         services.AddControllers(o => o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
         services.AddHttpClient();
         services.ConfigureHttpClientDefaults(b => b.ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(30)));
@@ -49,6 +59,7 @@ public static class ServiceCollectionExtensions
     /// <summary>ordine dei middleware: errori → limiti → intestazioni → autenticazione</summary>
     public static WebApplication UseOpTracker(this WebApplication app)
     {
+        if (app.Configuration.GetValue<bool>("Security:BehindProxy")) app.UseForwardedHeaders();
         app.UseExceptionHandler(e => e.Run(async ctx =>
         {
             // richieste non valide del client (es. corpo troppo grande: 413) mantengono il loro codice; il resto è un errore interno

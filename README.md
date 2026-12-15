@@ -18,6 +18,8 @@ Su Windows basta `Avvia.bat`.
 | `Supabase__Url`, `Supabase__AnonKey` | attiva il login (se mancano: modalità locale a utente singolo) |
 | `Security__OwnerEmail` | email dell'amministratore (import catalogo, prezzi) |
 | `Security__AllowedHosts` | host ammessi, default `localhost;127.0.0.1` |
+| `Security__BehindProxy` | `true` dietro un proxy (Render): usa l'IP reale e riconosce https; il Dockerfile lo imposta |
+| `PORT` | porta di ascolto (la imposta l'hosting; in locale resta 5080) |
 | `CardTrader__Token` | token API CardTrader |
 
 Esempio in `api/appsettings.example.json`. `api/appsettings.json`, `api/data/` e `collezione*` sono esclusi da git.
@@ -47,3 +49,13 @@ Esempio in `api/appsettings.example.json`. `api/appsettings.json`, `api/data/` e
 
 I test del backend usano cartelle temporanee e chiamate HTTP simulate (Supabase): niente rete, niente database.
 I test del frontend stanno accanto al codice (`*.spec.ts`); lo spec delle traduzioni controlla che tutte le lingue abbiano le stesse chiavi e gli stessi segnaposto.
+
+## Pubblicazione (Render, un solo servizio)
+
+Il `Dockerfile` compila Angular e .NET in un'unica immagine: il backend serve anche il frontend (`wwwroot`), quindi un solo indirizzo e niente CORS.
+
+1. Render → New → Blueprint → scegli questo repository (legge `render.yaml`).
+2. Inserisci le variabili d'ambiente della tabella sopra dal pannello di Render (mai nel repository). `Security__AllowedHosts` è l'host pubblico, es. `optracker.onrender.com`.
+3. Supabase → Authentication → URL Configuration: imposta Site URL e Redirect URLs sull'indirizzo pubblico (e aggiungilo agli origins autorizzati di Google).
+
+Prova locale: `docker build -t optracker .` e `docker run -p 8080:8080 -e PORT=8080 -e Security__AllowedHosts=localhost optracker`.

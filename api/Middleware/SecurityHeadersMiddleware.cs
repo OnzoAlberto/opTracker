@@ -1,8 +1,15 @@
 namespace OpTracker.Api.Middleware;
 
-/// <summary>intestazioni di sicurezza su ogni risposta</summary>
+/// <summary>intestazioni di sicurezza su ogni risposta; l'API è chiusa del tutto, il frontend può caricare solo i propri script</summary>
 public class SecurityHeadersMiddleware
 {
+    public const string ApiPolicy = "default-src 'none'; frame-ancestors 'none'";
+
+    /// <summary>il frontend: script solo propri, stili inline (Angular), immagini delle carte da https, login Supabase</summary>
+    public const string AppPolicy =
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; " +
+        "connect-src 'self' https://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
     private readonly RequestDelegate _next;
     public SecurityHeadersMiddleware(RequestDelegate next) => _next = next;
 
@@ -13,8 +20,10 @@ public class SecurityHeadersMiddleware
         h["X-Frame-Options"] = "DENY";
         h["Referrer-Policy"] = "no-referrer";
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-        h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
-        h["Cache-Control"] = "no-store";
+        h["Content-Security-Policy"] = ctx.Request.Path.StartsWithSegments("/api") ? ApiPolicy : AppPolicy;
+        if (ctx.Request.IsHttps) h["Strict-Transport-Security"] = "max-age=31536000";
+        // l'API non va mai messa in cache; per i file del frontend decide FrontendExtensions
+        if (ctx.Request.Path.StartsWithSegments("/api")) h["Cache-Control"] = "no-store";
         return _next(ctx);
     }
 }

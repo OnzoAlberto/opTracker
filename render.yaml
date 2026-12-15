@@ -1,0 +1,20 @@
+# Render Blueprint: un solo servizio (API + frontend). I segreti si inseriscono dal pannello di Render, mai qui.
+services:
+  - type: web
+    name: optracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/auth/config
+    envVars:
+      - key: Security__AllowedHosts
+        sync: false   # l'host pubblico, es. optracker.onrender.com
+      - key: Security__OwnerEmail
+        sync: false
+      - key: Supabase__Url
+        sync: false
+      - key: Supabase__AnonKey
+        sync: false
+      - key: Db__ConnectionString
+        sync: false
+      - key: CardTrader__Token
+        sync: false

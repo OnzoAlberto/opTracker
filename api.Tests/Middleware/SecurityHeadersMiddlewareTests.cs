@@ -6,19 +6,43 @@ namespace OpTracker.Api.Tests.Middleware;
 
 public class SecurityHeadersMiddlewareTests
 {
-    [Fact]
-    public async Task Adds_the_security_headers_and_calls_the_next_middleware()
+    private static async Task<DefaultHttpContext> Run(string path, bool https = false)
     {
-        var called = false;
-        var mw = new SecurityHeadersMiddleware(_ => { called = true; return Task.CompletedTask; });
+        var mw = new SecurityHeadersMiddleware(_ => Task.CompletedTask);
         var ctx = new DefaultHttpContext();
-
+        ctx.Request.Path = path;
+        ctx.Request.IsHttps = https;
         await mw.InvokeAsync(ctx);
+        return ctx;
+    }
 
-        Assert.True(called);
+    [Fact]
+    public async Task Api_responses_get_the_strict_policy_and_no_cache()
+    {
+        var ctx = await Run("/api/collection");
+
         Assert.Equal("nosniff", ctx.Response.Headers["X-Content-Type-Options"].ToString());
         Assert.Equal("DENY", ctx.Response.Headers["X-Frame-Options"].ToString());
         Assert.Equal("no-store", ctx.Response.Headers["Cache-Control"].ToString());
-        Assert.Contains("default-src 'none'", ctx.Response.Headers["Content-Security-Policy"].ToString());
+        Assert.Equal(SecurityHeadersMiddleware.ApiPolicy, ctx.Response.Headers["Content-Security-Policy"].ToString());
+    }
+
+    [Fact]
+    public async Task Frontend_responses_allow_only_own_scripts_and_do_not_force_no_store()
+    {
+        var ctx = await Run("/index.html");
+
+        var csp = ctx.Response.Headers["Content-Security-Policy"].ToString();
+        Assert.Contains("script-src 'self';", csp);
+        Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
+        Assert.Contains("frame-ancestors 'none'", csp);
+        Assert.False(ctx.Response.Headers.ContainsKey("Cache-Control"));
+    }
+
+    [Fact]
+    public async Task Hsts_is_sent_only_over_https()
+    {
+        Assert.False((await Run("/api/x")).Response.Headers.ContainsKey("Strict-Transport-Security"));
+        Assert.True((await Run("/api/x", https: true)).Response.Headers.ContainsKey("Strict-Transport-Security"));
     }
 }
