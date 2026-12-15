@@ -1,7 +1,7 @@
 # Render Blueprint: un solo servizio (API + frontend). I segreti si inseriscono dal pannello di Render, mai qui.
 services:
   - type: web
-    name: optracker
+    name: onepiece-collection
     runtime: docker
     plan: free
     healthCheckPath: /api/auth/config
