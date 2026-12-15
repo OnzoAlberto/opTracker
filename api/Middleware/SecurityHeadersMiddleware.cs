@@ -5,10 +5,10 @@ public class SecurityHeadersMiddleware
 {
     public const string ApiPolicy = "default-src 'none'; frame-ancestors 'none'";
 
-    /// <summary>il frontend: script solo propri, stili inline (Angular), immagini delle carte da https, login Supabase</summary>
+    /// <summary>il frontend: script propri più le statistiche Cloudflare, stili inline (Angular), immagini delle carte da https, login Supabase</summary>
     public const string AppPolicy =
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; " +
-        "connect-src 'self' https://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; " +
+        "connect-src 'self' https://*.supabase.co https://cloudflareinsights.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     private readonly RequestDelegate _next;
     public SecurityHeadersMiddleware(RequestDelegate next) => _next = next;

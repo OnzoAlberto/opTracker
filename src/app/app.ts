@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { loadAnalytics } from './core/analytics';
 import { Auth } from './core/auth';
 import { I18n, LANGUAGES } from './core/i18n/i18n';
 import { TPipe } from './core/i18n/t.pipe';
@@ -27,7 +28,9 @@ export class App {
 
   readonly languages = LANGUAGES;
 
-  constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n) {}
+  constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n) {
+    loadAnalytics();
+  }
 
   readonly totalCopies = computed(() =>
     Object.values(this.store.collection()).reduce((a, b) => a + b, 0),

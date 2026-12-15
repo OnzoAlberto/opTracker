@@ -28,12 +28,13 @@ public class SecurityHeadersMiddlewareTests
     }
 
     [Fact]
-    public async Task Frontend_responses_allow_only_own_scripts_and_do_not_force_no_store()
+    public async Task Frontend_responses_allow_only_own_and_cloudflare_analytics_scripts_and_do_not_force_no_store()
     {
         var ctx = await Run("/index.html");
 
         var csp = ctx.Response.Headers["Content-Security-Policy"].ToString();
-        Assert.Contains("script-src 'self';", csp);
+        Assert.Contains("script-src 'self' https://static.cloudflareinsights.com;", csp);
+        Assert.Contains("https://cloudflareinsights.com;", csp);
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.False(ctx.Response.Headers.ContainsKey("Cache-Control"));

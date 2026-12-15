@@ -36,3 +36,7 @@ Tutto ciò che sta dietro il login non è indicizzabile, ed è corretto: sono da
 ## Cosa non serve
 
 Tag `keywords`, ripetizione di parole chiave, pagine per ogni lingua con testo tradotto automaticamente senza revisione.
+
+## Statistiche di traffico
+
+Cloudflare Web Analytics (gratuito, senza cookie, non serve spostare il dominio): crea un sito su dash.cloudflare.com → *Analytics & Logs → Web Analytics*, copia il token e mettilo in `analyticsToken` di `src/app/core/site.ts`. Lo script parte solo sull'indirizzo pubblico (`SITE.url`), non in locale. La CSP consente solo `static.cloudflareinsights.com` e `cloudflareinsights.com`. Se aggiungi altri strumenti (Google Analytics, pubblicità) vanno aggiornati CSP e testi cookie/privacy, e serve un banner di consenso.

@@ -34,7 +34,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
         {
           h: 'Con chi li condividiamo',
           p: [
-            `Con i fornitori che fanno funzionare il sito, in qualità di responsabili del trattamento: Supabase (accesso e database), Render (hosting) e, solo se scegli l'accesso con Google, Google. I dati non vengono venduti né usati per pubblicità.`,
+            `Con i fornitori che fanno funzionare il sito, in qualità di responsabili del trattamento: Supabase (accesso e database), Render (hosting), Cloudflare (statistiche aggregate di visita, senza cookie) e, solo se scegli l'accesso con Google, Google. I dati non vengono venduti né usati per pubblicità.`,
             `I fornitori possono trattare i dati anche fuori dallo Spazio economico europeo, con le garanzie che adottano (per esempio le clausole contrattuali standard).`,
           ],
         },
@@ -53,9 +53,9 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
       sections: [
         {
           p: [
-            `Questo sito non usa cookie di profilazione né di pubblicità e non include strumenti di analisi del traffico.`,
+            `Questo sito non usa cookie di profilazione né di pubblicità. Per conoscere in forma aggregata quante persone lo visitano usa Cloudflare Web Analytics, che non usa cookie, non registra dati personali identificabili e non ti segue tra siti diversi.`,
             `Usa solo l'archiviazione locale del browser (localStorage), necessaria al funzionamento: la sessione di accesso, la lingua scelta e le tue preferenze (per esempio quante copie tenere per gli scambi). Non servono a tracciarti e non richiedono consenso.`,
-            `Se in futuro verranno aggiunti strumenti di analisi o pubblicità, questa pagina sarà aggiornata e ti verrà chiesto il consenso prima di attivarli.`,
+            `Se in futuro verranno aggiunti strumenti di profilazione o pubblicità, questa pagina sarà aggiornata e ti verrà chiesto il consenso prima di attivarli.`,
             `Puoi cancellare questi dati dalle impostazioni del browser: dovrai accedere di nuovo.`,
           ],
         },
@@ -98,7 +98,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
         {
           h: 'Who we share it with',
           p: [
-            `With the providers that run the site, acting as processors: Supabase (sign-in and database), Render (hosting) and, only if you choose Google sign-in, Google. Data is not sold or used for advertising.`,
+            `With the providers that run the site, acting as processors: Supabase (sign-in and database), Render (hosting), Cloudflare (aggregate visit statistics, no cookies) and, only if you choose Google sign-in, Google. Data is not sold or used for advertising.`,
             `Providers may process data outside the European Economic Area, under the safeguards they adopt (for example standard contractual clauses).`,
           ],
         },
@@ -117,9 +117,9 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
       sections: [
         {
           p: [
-            `This site does not use profiling or advertising cookies and does not include traffic analytics tools.`,
+            `This site does not use profiling or advertising cookies. To learn in aggregate how many people visit it, it uses Cloudflare Web Analytics, which does not use cookies, does not record personally identifiable data and does not follow you across sites.`,
             `It only uses the browser's local storage (localStorage), which is necessary for it to work: your sign-in session, the language you chose and your preferences (for example how many copies to keep for trades). It is not used to track you and does not require consent.`,
-            `If analytics or advertising tools are added in the future, this page will be updated and your consent will be requested before they are enabled.`,
+            `If profiling or advertising tools are added in the future, this page will be updated and your consent will be requested before they are enabled.`,
             `You can clear this data from your browser settings: you will need to sign in again.`,
           ],
         },

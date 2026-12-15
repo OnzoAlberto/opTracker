@@ -7,6 +7,8 @@ export const SITE = {
   contactEmail: 'contatto@esempio.it',
   /** pagina Ko-fi */
   kofiUrl: 'https://ko-fi.com/C6R82CHY2P',
+  /** token pubblico di Cloudflare Web Analytics (vuoto = statistiche spente) */
+  analyticsToken: '',
   /** indirizzo pubblico del sito */
   url: 'https://onepiece-collection.onrender.com',
 } as const;
