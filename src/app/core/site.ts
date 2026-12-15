@@ -5,8 +5,8 @@ export const SITE = {
   owner: 'Alberto',
   /** indirizzo per richieste sulla privacy e contatti */
   contactEmail: 'contatto@esempio.it',
-  /** pagina Ko-fi (da sostituire con quella vera) */
-  kofiUrl: 'https://ko-fi.com/tuonome',
+  /** pagina Ko-fi */
+  kofiUrl: 'https://ko-fi.com/C6R82CHY2P',
   /** indirizzo pubblico del sito */
   url: 'https://onepiece-collection.onrender.com',
 } as const;

@@ -1,7 +1,8 @@
 :host { display: block; --line: #2a3050; --muted: #8e96b8; --gold: #f5b942; }
 footer { max-width: 1100px; margin: 24px auto 0; padding: 20px 24px 28px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: .8rem; line-height: 1.5; }
 .kofi { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: center; margin: 0 0 14px; font-size: .88rem; }
-.kofi-btn { display: inline-block; padding: 8px 14px; border-radius: 999px; background: #29abe0; color: #fff; font-weight: 700; text-decoration: none; }
+.kofi-btn { display: inline-block; line-height: 0; }
+.kofi-btn img { display: block; height: 36px; border: 0; }
 .kofi-btn:hover { filter: brightness(1.1); }
 .links { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin-bottom: 10px; }
 .links button { font: inherit; background: none; border: 0; padding: 6px 2px; color: var(--muted); text-decoration: underline; cursor: pointer; }
