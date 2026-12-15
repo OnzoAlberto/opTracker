@@ -1,8 +1,4 @@
-<div class="wrap">
   <form class="card" (submit)="submit($event)" novalidate>
-    <img class="logo" src="logo.png" alt="" />
-    <h1>One Piece Collection</h1>
-
     @if (resetting()) {
       <h2>{{ 'Scegli una nuova password' | t }}</h2>
     } @else {
@@ -62,4 +58,3 @@
     </select>
   </label>
   </form>
-</div>

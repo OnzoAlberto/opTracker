@@ -1,0 +1,22 @@
+<main class="page">
+  <section class="intro">
+    <div class="brand">
+      <img src="logo.png" alt="" width="44" height="44" />
+      <span>One Piece Collection</span>
+    </div>
+    <h1>{{ 'Il tracker della tua collezione One Piece TCG' | t }}</h1>
+    <p class="lead">{{ 'Tieni traccia delle carte che possiedi, costruisci i mazzi e scopri quanto vale la tua collezione. Gratuito.' | t }}</p>
+    <ul class="features">
+      @for (f of features; track f.title) {
+        <li>
+          <h2>{{ f.title | t }}</h2>
+          <p>{{ f.text | t }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="access" [attr.aria-label]="'Accedi' | t">
+    <app-login />
+  </section>
+</main>
