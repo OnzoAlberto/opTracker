@@ -264,4 +264,5 @@ export const EN: Record<string, string> = {
   "Carte più usate nei {n} mazzi dei tornei con questo leader che non hai nel mazzo.": "Most-used cards in the {n} tournament decks with this leader that are not in your deck.",
   "Pochi dati": "Few data",
   "Nessun leader con questi filtri.": "No leader matches these filters.",
+  "Salva mazzo": "Save deck",
 };

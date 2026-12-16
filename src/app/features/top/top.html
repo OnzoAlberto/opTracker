@@ -20,10 +20,6 @@
       <app-multi-select [label]="'Colore' | t" [empty]="'Colore: tutti' | t" [options]="colorOptions" [(value)]="fColor" />
       <input type="search" [placeholder]="'Leader' | t" [attr.aria-label]="'Leader' | t" [value]="fLeader()" (input)="fLeader.set($any($event.target).value)" />
     </div>
-    <p class="hint">
-      {{ 'Dati dei tornei da Egman Deck Builder' | t }}@if (data()) { · {{ 'tornei: {events}, giocatori: {players} · aggiornati il {date} (cache locale)' | t: { events: data()!.events, players: data()!.players, date: when() } }}}.
-      {{ 'Quota = giocatori con quel leader; Top cut = quota dei top cut; Conv. = top cut ÷ quota.' | t }}
-    </p>
 
     @if (error()) {
       <p class="err">{{ error() | t }}</p>
@@ -94,15 +90,41 @@
 
           <h3>{{ 'Liste dei tornei' | t }}</h3>
           @for (r of d.results; track $index) {
-            <div class="res">
+            <button class="res" (click)="openDeck(r)">
               <span class="place">{{ r.place ? '#' + r.place : '–' }}</span>
               <span class="who">{{ r.player }}<small>{{ r.tournament }} · {{ r.date }}@if (r.players) { · {{ '{n} giocatori' | t: { n: r.players } }}}@if (r.source === 'topdecks') { · onepiecetopdecks.com}</small></span>
-              <button (click)="importList(r.text, r.player, r.place)">{{ 'Importa lista' | t }}</button>
-            </div>
+            </button>
           }
-          <p class="hint">{{ '«Importa lista» salva il mazzo in Mazzi, dove puoi confrontarlo con la tua collezione.' | t }}</p>
         }
       }
     }
   </section>
 </div>
+
+@if (deck(); as d) {
+  <div class="backdrop" (click)="closeDeck()"></div>
+  <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="d.title">
+    <div class="mh">
+      <div>
+        <h3>{{ d.title }}</h3>
+        <small>{{ d.sub }}</small>
+      </div>
+      <button class="x" (click)="closeDeck()" [attr.aria-label]="'Chiudi' | t">✕</button>
+    </div>
+    <div class="mcards">
+      @for (c of d.cards; track c.code) {
+        <div class="cc" [class.none]="!c.leader && have(c.code) < c.qty" (mouseenter)="store.showPreview($event, image(c.code))" (mouseleave)="store.hidePreview()">
+          @if (image(c.code)) {
+            <img [src]="image(c.code)" [alt]="c.code" loading="lazy" />
+          } @else {
+            <div class="noimg">{{ c.code }}</div>
+          }
+          <span class="qty">×{{ c.qty }}</span>
+        </div>
+      }
+    </div>
+    <div class="mf">
+      <button class="primary" (click)="saveDeck()">{{ 'Salva mazzo' | t }}</button>
+    </div>
+  </div>
+}

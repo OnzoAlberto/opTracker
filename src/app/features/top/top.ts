@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
 import { Store } from '../../core/store';
@@ -105,6 +105,40 @@ export class Top {
   close() {
     this.selected.set(null);
     this.detail.set(null);
+  }
+
+  readonly deck = signal<{ title: string; sub: string; text: string; who: string; place: number; cards: { code: string; qty: number; leader: boolean }[] } | null>(null);
+
+  /** apre la lista di un mazzo con le immagini delle carte (leader per primo) */
+  openDeck(r: TopDetail['results'][number]) {
+    const type = this.store.typeByCode();
+    const cards = this.store
+      .parseDeck(r.text)
+      .map((l) => ({ code: l.code, qty: l.qty, leader: /leader/i.test(type.get(l.code) ?? '') }))
+      .sort((a, b) => Number(b.leader) - Number(a.leader) || a.code.localeCompare(b.code, undefined, { numeric: true }));
+    const leader = this.selected()?.code ?? '';
+    this.deck.set({
+      title: `${this.name(leader)} – ${r.player}${r.place ? ` (#${r.place})` : ''}`,
+      sub: [r.tournament, r.date].filter(Boolean).join(' · '),
+      text: r.text,
+      who: r.player,
+      place: r.place,
+      cards,
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  closeDeck() {
+    this.deck.set(null);
+    this.store.hidePreview();
+  }
+
+  async saveDeck() {
+    const d = this.deck();
+    if (!d) return;
+    this.deck.set(null);
+    this.store.hidePreview();
+    await this.importList(d.text, d.who, d.place);
   }
 
   async importList(text: string, who: string, place: number) {
