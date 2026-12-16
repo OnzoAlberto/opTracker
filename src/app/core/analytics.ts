@@ -14,7 +14,7 @@ export function loadAnalytics(
 ): boolean {
   if (!token || host !== new URL(siteUrl).hostname || doc.querySelector(`script[src="${BEACON_SRC}"]`)) return false;
   const s = doc.createElement('script');
-  s.defer = true;
+  s.type = 'module';
   s.src = BEACON_SRC;
   s.setAttribute('data-cf-beacon', JSON.stringify({ token }));
   doc.head.appendChild(s);
