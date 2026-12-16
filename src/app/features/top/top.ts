@@ -3,12 +3,14 @@ import { Router } from '@angular/router';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
 import { Store } from '../../core/store';
 import { isLeaderCode } from '../../core/tiers';
+import { COLORS } from '../../core/catalog.utils';
+import { MultiSelect } from '../../shared/multi-select/multi-select';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-top',
-  imports: [TPipe],
+  imports: [MultiSelect, TPipe],
   templateUrl: './top.html',
   styleUrl: './top.css',
 })
@@ -27,7 +29,22 @@ export class Top {
   readonly detailLoading = signal(false);
 
   /** senza la voce "Other" (leader non identificati): non ha liste da mostrare */
-  readonly rows = computed(() => (this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code)));
+  readonly allRows = computed(() => (this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code)));
+
+  // filtri: colore (uno o più, basta che il leader ne abbia uno) e leader (nome o codice)
+  readonly colorOptions = COLORS.map((c) => c.charAt(0).toUpperCase() + c.slice(1));
+  readonly fColor = signal<string[]>([]);
+  readonly fLeader = signal('');
+  readonly rows = computed(() => {
+    const colors = this.fColor().map((c) => c.toLowerCase());
+    const q = this.fLeader().trim().toLowerCase();
+    return this.allRows().filter(
+      (r) =>
+        (!colors.length || r.colors.some((c) => colors.includes(c.toLowerCase()))) &&
+        (!q || r.code.toLowerCase().includes(q) || this.name(r.code).toLowerCase().includes(q)),
+    );
+  });
+  readonly filtered = computed(() => this.fColor().length > 0 || this.fLeader().trim() !== '');
   readonly maxShare = computed(() => Math.max(1, ...this.rows().map((r) => r.share)));
 
   /** leader da aprire appena arrivano i dati (link dalla tier list: /top?set=OP18&size=all&leader=OP09-042) */

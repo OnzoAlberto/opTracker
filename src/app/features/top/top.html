@@ -16,6 +16,10 @@
         <button (click)="load(true)" [disabled]="loading()" [title]="'Riscarica i dati' | t">⟳</button>
       </div>
     </div>
+    <div class="filters sub">
+      <app-multi-select [label]="'Colore' | t" [empty]="'Colore: tutti' | t" [options]="colorOptions" [(value)]="fColor" />
+      <input type="search" [placeholder]="'Leader' | t" [attr.aria-label]="'Leader' | t" [value]="fLeader()" (input)="fLeader.set($any($event.target).value)" />
+    </div>
     <p class="hint">
       {{ 'Dati dei tornei da Egman Deck Builder' | t }}@if (data()) { · {{ 'tornei: {events}, giocatori: {players} · aggiornati il {date} (cache locale)' | t: { events: data()!.events, players: data()!.players, date: when() } }}}.
       {{ 'Quota = giocatori con quel leader; Top cut = quota dei top cut; Conv. = top cut ÷ quota.' | t }}
@@ -27,7 +31,7 @@
     @if (loading() && rows().length === 0) {
       <p class="hint">{{ 'Carico…' | t }}</p>
     } @else if (!loading() && !error() && rows().length === 0) {
-      <p class="hint">{{ 'Nessun torneo con questi filtri.' | t }}</p>
+      <p class="hint">{{ (filtered() ? 'Nessun leader con questi filtri.' : 'Nessun torneo con questi filtri.') | t }}</p>
     }
 
     @if (rows().length) {

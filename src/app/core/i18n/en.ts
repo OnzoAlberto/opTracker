@@ -263,4 +263,5 @@ export const EN: Record<string, string> = {
   "✓ Hai già tutte le carte più usate nei mazzi top di questo leader.": "✓ You already have all the most-used cards in this leader's top decks.",
   "Carte più usate nei {n} mazzi dei tornei con questo leader che non hai nel mazzo.": "Most-used cards in the {n} tournament decks with this leader that are not in your deck.",
   "Pochi dati": "Few data",
+  "Nessun leader con questi filtri.": "No leader matches these filters.",
 };
