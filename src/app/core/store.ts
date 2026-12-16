@@ -381,7 +381,7 @@ export class Store {
           cards,
         };
       })
-      .sort((a, b) => prefixRank(a.key) - prefixRank(b.key) || natural(a.key, b.key));
+      .sort((a, b) => prefixRank(a.key) - prefixRank(b.key) || natural(b.key, a.key)); // dal più recente (es. OP18) a scendere
   });
 
   qty(imageId: string): number {

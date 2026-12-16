@@ -177,6 +177,12 @@ describe('Store', () => {
   });
 
   describe('sets', () => {
+    it('ordina i set dal più recente: prima gli OP (OP18, OP17…), poi EB, PRB, ST', () => {
+      store.catalog.set(['OP01', 'OP10', 'OP02', 'ST01', 'EB01', 'ST10'].map((k) => card({ card_set_id: `${k}-001`, card_image_id: `${k}-001` })));
+      expect(store.sets().map((s) => s.key)).toEqual(['OP10', 'OP02', 'OP01', 'EB01', 'ST10', 'ST01']);
+    });
+
+
     it('raggruppa le carte per set e ordina codici e versioni', () => {
       store.catalog.set([
         card({ card_set_id: 'OP01-010', card_image_id: 'OP01-010' }),
