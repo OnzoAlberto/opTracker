@@ -104,6 +104,13 @@ export class Portfolio {
     return r.buy > 0 ? ((r.now - r.buy) / r.buy) * 100 : 0;
   }
 
+  /** percentuale con segno, arrotondata: 1 decimale sotto il 100%, intera fino al 1000%, poi abbreviata (es. +1,7M%) */
+  pctText(n: number): string {
+    const a = Math.abs(n);
+    const opts: Intl.NumberFormatOptions = a >= 1000 ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: a >= 100 ? 0 : 1 };
+    return (n > 0 ? '+' : n < 0 ? '−' : '') + new Intl.NumberFormat(this.i18n.locale(), opts).format(a) + '%';
+  }
+
   signed(n: number): string {
     return (n > 0 ? '+' : n < 0 ? '−' : '') + this.store.money(Math.abs(n));
   }

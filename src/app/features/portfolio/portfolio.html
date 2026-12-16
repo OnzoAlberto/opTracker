@@ -5,7 +5,7 @@
     <div class="tile" [class.up]="gain() > 0" [class.down]="gain() < 0">
       <span>{{ 'Guadagno / perdita' | t }}</span>
       <b>{{ signed(gain()) }}</b>
-      @if (p().cost > 0) {<small>{{ gainPct() > 0 ? '+' : '' }}{{ gainPct().toFixed(1) }}%</small>}
+      @if (p().cost > 0) {<small>{{ pctText(gainPct()) }}</small>}
     </div>
     <div class="tile"><span>{{ 'Carte' | t }}</span><b>{{ p().copies }}</b></div>
   </div>
@@ -54,7 +54,7 @@
       <span class="who"><b>{{ r.code }}</b> {{ r.name }}<small>{{ r.label }} · {{ r.rarity }} · ×{{ r.qty }} · {{ 'dal {date}' | t: { date: d(r.since) } }}</small></span>
       <span class="num"><small>{{ 'acquisto' | t }}</small>@if (r.buy > 0) {{{ store.money(r.buy) }}} @else {<i class="add">{{ 'aggiungi' | t }}</i>}</span>
       <span class="num"><small>{{ 'ora' | t }}</small>{{ r.est ? '~' : '' }}{{ store.money(r.now) }}</span>
-      <span class="num gain" [class.up]="r.gain > 0.004" [class.down]="r.gain < -0.004">{{ signed(r.gain) }}<small>@if (r.buy > 0) {{{ pct(r) > 0 ? '+' : '' }}{{ pct(r).toFixed(0) }}%}</small></span>
+      <span class="num gain" [class.up]="r.gain > 0.004" [class.down]="r.gain < -0.004">{{ signed(r.gain) }}<small>@if (r.buy > 0) {{{ pctText(pct(r)) }}}</small></span>
     </button>
   } @empty {
     <p class="hint big">{{ 'Nessuna carta.' | t }}</p>
