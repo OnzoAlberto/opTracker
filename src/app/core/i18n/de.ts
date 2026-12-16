@@ -245,4 +245,5 @@ export const DE: Record<string, string> = {
   "Accedi per usare questa sezione": "Melde dich an, um diesen Bereich zu nutzen",
   "Qui servono la tua collezione e i tuoi dati: accedi o registrati, è gratis.": "Dieser Bereich braucht deine Sammlung und deine Daten: Melde dich an oder registriere dich, es ist kostenlos.",
   "Accedi o registrati per salvare le modifiche.": "Melde dich an oder registriere dich, um deine Änderungen zu speichern.",
+  "📲 Installa app": "📲 App installieren",
 };

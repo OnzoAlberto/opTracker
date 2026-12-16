@@ -69,3 +69,5 @@ In `src/app/core/site.ts`: nome del titolare, email di contatto per la privacy, 
 ## Modalità ospite e pagine pubbliche
 
 Senza account si sfogliano catalogo (senza prezzi) e top deck in sola lettura; ogni sezione ha la sua route (`/`, `/decks`, `/top`, `/wishlist`, `/portfolio`); mazzi, wishlist, portafoglio e ogni modifica chiedono l'accesso. Il backend pubblica anche `/sets` e `/sets/<codice>` (HTML per i motori di ricerca) e `/sitemap-sets.xml`. Dettagli in `docs/SEO.md`.
+
+L'app è installabile (PWA): manifest e icone in `public/`, service worker in `public/sw.js`. Dettagli in `docs/SEO.md`.

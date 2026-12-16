@@ -44,3 +44,10 @@ Tag `keywords`, ripetizione di parole chiave, pagine per ogni lingua con testo t
 ## Statistiche di traffico
 
 Cloudflare Web Analytics (gratuito, senza cookie, non serve spostare il dominio): crea un sito su dash.cloudflare.com → *Analytics & Logs → Web Analytics*, copia il token e mettilo in `analyticsToken` di `src/app/core/site.ts`. Lo script parte solo sull'indirizzo pubblico (`SITE.url`), non in locale. La CSP consente solo `static.cloudflareinsights.com` e `cloudflareinsights.com`. Se aggiungi altri strumenti (Google Analytics, pubblicità) vanno aggiornati CSP e testi cookie/privacy, e serve un banner di consenso.
+
+## App installabile (PWA)
+
+- `public/manifest.webmanifest` + `public/icons/` (generate dal logo) rendono il sito installabile; `public/sw.js` è un service worker scritto a mano, senza dipendenze.
+- Mette in cache solo file del sito: js/css con hash (immutabili), logo e icone (aggiornati in background) e l'ultima `index.html` come ripiego senza rete. `/api`, `/sets` e i siti esterni (immagini delle carte, Supabase) non passano dal service worker.
+- Per cambiare strategia basta aggiornare `CACHE` in `sw.js` (la vecchia cache viene cancellata). Il browser ricontrolla `sw.js` a ogni visita, quindi un deploy si propaga da solo.
+- Il pulsante "Installa app" nel menu compare solo quando il browser propone l'installazione (`core/pwa.ts`).

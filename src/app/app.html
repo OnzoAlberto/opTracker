@@ -29,6 +29,9 @@
           <input type="file" accept=".json" multiple hidden (change)="importFiles($event); menuOpen.set(false)" />
         </label>
             }
+            @if (pwa.canInstall()) {
+            <button (click)="pwa.install(); menuOpen.set(false)">{{ '📲 Installa app' | t }}</button>
+            }
             @if (!auth.isGuest()) {
             <button (click)="exportCollection(); menuOpen.set(false)">{{ '⭳ Esporta collezione' | t }}</button>
             }

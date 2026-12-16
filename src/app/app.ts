@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { filter, map } from 'rxjs';
 import { loadAnalytics } from './core/analytics';
 import { Auth } from './core/auth';
+import { Pwa, registerServiceWorker } from './core/pwa';
 import { I18n, LANGUAGES } from './core/i18n/i18n';
 import { TPipe } from './core/i18n/t.pipe';
 import { Store } from './core/store';
@@ -39,8 +40,9 @@ export class App {
   /** da ospite si vedono catalogo e top deck; le sezioni personali chiedono l'accesso */
   readonly locked = computed(() => this.auth.isGuest() && !['collection', 'top'].includes(this.view()));
 
-  constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n) {
+  constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n, readonly pwa: Pwa) {
     loadAnalytics();
+    registerServiceWorker();
   }
 
   readonly totalCopies = computed(() =>
