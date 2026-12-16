@@ -246,4 +246,5 @@ export const ES: Record<string, string> = {
   "Qui servono la tua collezione e i tuoi dati: accedi o registrati, è gratis.": "Esta sección necesita tu colección y tus datos: inicia sesión o regístrate, es gratis.",
   "Accedi o registrati per salvare le modifiche.": "Inicia sesión o regístrate para guardar tus cambios.",
   "📲 Installa app": "📲 Instalar la app",
+  "✕ Azzera": "✕ Borrar",
 };

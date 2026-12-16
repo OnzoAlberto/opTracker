@@ -1,0 +1,14 @@
+<button type="button" class="ms-btn" [class.active]="value().length > 0" [attr.aria-expanded]="open()" aria-haspopup="true" [attr.aria-label]="label()" (click)="open.set(!open())" (keydown.escape)="open.set(false)">
+  <span class="txt">{{ summary() }}</span><span class="caret" aria-hidden="true">▾</span>
+</button>
+@if (open()) {
+<div class="ms-backdrop" (click)="open.set(false)"></div>
+<div class="ms-panel" role="group" [attr.aria-label]="label()" (keydown.escape)="open.set(false)">
+  @for (o of options(); track o) {
+  <label class="ms-opt"><input type="checkbox" [checked]="value().includes(o)" (change)="toggle(o)" /> <span>{{ o }}</span></label>
+  } @empty {
+  <span class="ms-none">–</span>
+  } @if (value().length) {
+  <button type="button" class="ms-clear" (click)="clear()">{{ '✕ Azzera' | t }}</button> }
+</div>
+}

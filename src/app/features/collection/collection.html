@@ -45,30 +45,12 @@
         </div>
 
         <div class="filters">
-            <select (change)="fType.set(val($event))" [attr.aria-label]="'Tipo' | t">
-          <option value="" [selected]="!fType()">{{ 'Tipo: tutti' | t }}</option>
-          @for (o of options().types; track o) {<option [value]="o" [selected]="o === fType()">{{ o }}</option>}
-        </select>
-            <select (change)="fColor.set(val($event))" [attr.aria-label]="'Colore' | t">
-          <option value="" [selected]="!fColor()">{{ 'Colore: tutti' | t }}</option>
-          @for (o of options().colors; track o) {<option [value]="o" [selected]="o === fColor()">{{ o }}</option>}
-        </select>
-            <select (change)="fCost.set(val($event))" [attr.aria-label]="'Costo' | t">
-          <option value="" [selected]="!fCost()">{{ 'Costo: tutti' | t }}</option>
-          @for (o of options().costs; track o) {<option [value]="o" [selected]="o === fCost()">{{ o }}</option>}
-        </select>
-            <select (change)="fAttr.set(val($event))" [attr.aria-label]="'Attributo' | t">
-          <option value="" [selected]="!fAttr()">{{ 'Attributo: tutti' | t }}</option>
-          @for (o of options().attrs; track o) {<option [value]="o" [selected]="o === fAttr()">{{ o }}</option>}
-        </select>
-            <select (change)="fCounter.set(val($event))" [attr.aria-label]="'Counter' | t">
-          <option value="" [selected]="!fCounter()">{{ 'Counter: tutti' | t }}</option>
-          @for (o of options().counters; track o) {<option [value]="o" [selected]="o === fCounter()">{{ o }}</option>}
-        </select>
-            <select (change)="fRarity.set(val($event))" [attr.aria-label]="'Rarità' | t">
-          <option value="" [selected]="!fRarity()">{{ 'Rarità: tutte' | t }}</option>
-          @for (o of options().rarities; track o) {<option [value]="o" [selected]="o === fRarity()">{{ o }}</option>}
-        </select>
+            <app-multi-select [label]="'Tipo' | t" [empty]="'Tipo: tutti' | t" [options]="options().types" [(value)]="fType" />
+            <app-multi-select [label]="'Colore' | t" [empty]="'Colore: tutti' | t" [options]="options().colors" [(value)]="fColor" />
+            <app-multi-select [label]="'Costo' | t" [empty]="'Costo: tutti' | t" [options]="options().costs" [(value)]="fCost" />
+            <app-multi-select [label]="'Attributo' | t" [empty]="'Attributo: tutti' | t" [options]="options().attrs" [(value)]="fAttr" />
+            <app-multi-select [label]="'Counter' | t" [empty]="'Counter: tutti' | t" [options]="options().counters" [(value)]="fCounter" />
+            <app-multi-select [label]="'Rarità' | t" [empty]="'Rarità: tutte' | t" [options]="options().rarities" [(value)]="fRarity" />
             <input list="archs" type="search" [placeholder]="'Archetipo' | t" [value]="fArch()" (input)="fArch.set(val($event))" />
             <datalist id="archs">
           @for (o of options().archs; track o) {<option [value]="o"></option>}

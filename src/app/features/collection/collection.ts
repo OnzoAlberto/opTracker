@@ -3,12 +3,13 @@ import { Component, computed, signal } from '@angular/core';
 import { Card } from '../../core/models';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { Store } from '../../core/store';
+import { MultiSelect } from '../../shared/multi-select/multi-select';
 import { Missing } from '../missing/missing';
 
 /** Vista "Collezione": set, filtri e griglia delle carte con le quantità possedute. */
 @Component({
   selector: 'app-collection',
-  imports: [DecimalPipe, Missing, TPipe],
+  imports: [DecimalPipe, Missing, MultiSelect, TPipe],
   styleUrl: './collection.css',
   templateUrl: './collection.html',
 })
@@ -29,12 +30,12 @@ export class Collection {
     return sets.find((s) => s.key === this.selectedKey()) ?? sets[0] ?? null;
   });
 
-  readonly fType = signal('');
-  readonly fColor = signal('');
-  readonly fCost = signal('');
-  readonly fAttr = signal('');
-  readonly fCounter = signal('');
-  readonly fRarity = signal('');
+  readonly fType = signal<string[]>([]);
+  readonly fColor = signal<string[]>([]);
+  readonly fCost = signal<string[]>([]);
+  readonly fAttr = signal<string[]>([]);
+  readonly fCounter = signal<string[]>([]);
+  readonly fRarity = signal<string[]>([]);
   readonly fArch = signal('');
 
   private uniq(values: string[], numeric = false): string[] {
@@ -57,11 +58,12 @@ export class Collection {
 
   readonly filtersActive = computed(
     () =>
-      !!(this.fType() || this.fColor() || this.fCost() || this.fAttr() || this.fCounter() || this.fRarity() || this.fArch()),
+      !!(this.fType().length || this.fColor().length || this.fCost().length || this.fAttr().length || this.fCounter().length || this.fRarity().length || this.fArch()),
   );
 
   resetFilters() {
-    [this.fType, this.fColor, this.fCost, this.fAttr, this.fCounter, this.fRarity, this.fArch].forEach((f) => f.set(''));
+    [this.fType, this.fColor, this.fCost, this.fAttr, this.fCounter, this.fRarity].forEach((f) => f.set([]));
+    this.fArch.set('');
   }
 
   readonly cards = computed<Card[]>(() => {
@@ -70,8 +72,9 @@ export class Collection {
     const q = this.search().trim().toLowerCase();
     const f = this.filter();
     const col = this.store.collection();
+    // più scelte nello stesso filtro si sommano (es. rosso o verde); filtri diversi si combinano
     const type = this.fType();
-    const color = this.fColor().toLowerCase();
+    const color = this.fColor().map((c) => c.toLowerCase());
     const cost = this.fCost();
     const attr = this.fAttr();
     const counter = this.fCounter();
@@ -80,11 +83,11 @@ export class Collection {
     return set.cards
       .filter(
         (c) =>
-          (!type || c.type === type) &&
-          (!color || this.colors(c.color).includes(color)) &&
-          (!cost || c.cost === cost) &&
-          (!attr || c.attribute.split('/').map((a) => a.trim()).includes(attr)) &&
-          (!counter || c.counter === counter) &&
+          (!type.length || type.includes(c.type)) &&
+          (!color.length || this.colors(c.color).some((x) => color.includes(x))) &&
+          (!cost.length || cost.includes(c.cost)) &&
+          (!attr.length || c.attribute.split('/').some((a) => attr.includes(a.trim()))) &&
+          (!counter.length || counter.includes(c.counter)) &&
           (!arch || c.subTypes.toLowerCase().includes(arch)),
       )
       .map((c) => ({
@@ -92,7 +95,7 @@ export class Collection {
         versions: c.versions.filter((v) => {
           const n = col[v.imageId] ?? 0;
           return (
-            (f === 'all' || (f === 'owned' ? n > 0 : n === 0)) && (!rarity || v.rarity === rarity)
+            (f === 'all' || (f === 'owned' ? n > 0 : n === 0)) && (!rarity.length || rarity.includes(v.rarity))
           );
         }),
       }))
