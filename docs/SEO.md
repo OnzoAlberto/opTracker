@@ -56,4 +56,5 @@ Cloudflare Web Analytics (gratuito, senza cookie, non serve spostare il dominio)
 
 - La home (`/`) è la tier list dei leader, calcolata nel browser da `/api/top/meta` (dati Egman, pubblici anche per gli ospiti): `src/app/core/tiers.ts`.
 - Punteggio 0–100 = 60 punti dalla conversione al top cut rispetto alla media (correzione bayesiana) + 40 dalla quota di giocatori (massimo al 12%). Soglie: S ≥ 75, A ≥ 58, B ≥ 40, il resto C; sotto 20 giocatori il leader resta senza tier. I valori sono costanti in `tiers.ts`.
+- Tier **spicy** (🌶, dopo la C): per chi sarebbe in C o senza tier ma ha quota < 3%, almeno 10 giocatori, almeno 2 top cut e una conversione al top cut sopra la media del campo. Costante `SPICY` in `tiers.ts`.
 - Cliccando un leader si apre `/top?set=…&size=…&leader=…`.

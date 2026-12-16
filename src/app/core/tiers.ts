@@ -1,7 +1,8 @@
 import { TopRow } from './models';
 
-export type Tier = 'S' | 'A' | 'B' | 'C';
-export const TIERS: Tier[] = ['S', 'A', 'B', 'C'];
+/** 'spicy' = mazzi di nicchia che comunque danno buoni risultati */
+export type Tier = 'S' | 'A' | 'B' | 'C' | 'spicy';
+export const TIERS: Tier[] = ['S', 'A', 'B', 'C', 'spicy'];
 
 /** giocatori minimi per assegnare un tier: sotto questa soglia i dati non bastano */
 export const MIN_PLAYERS = 20;
@@ -11,6 +12,8 @@ const PRIOR = 40;
 export const SHARE_CAP = 12;
 /** punteggio minimo per tier (il resto è C) */
 export const THRESHOLDS = { S: 75, A: 58, B: 40 };
+/** regola dei mazzi spicy: poco giocati ma con risultati sopra la media (solo per chi sarebbe in C o senza tier) */
+export const SPICY = { maxShare: 3, minPlayers: 10, minCut: 2 };
 
 export interface TierEntry {
   row: TopRow;
@@ -36,6 +39,8 @@ export function tierOf(score: number): Tier {
  * - 60 punti dalla conversione al top cut rispetto alla media (max a 2×), corretta con una media bayesiana per chi ha pochi giocatori;
  * - 40 punti dalla quota di giocatori con quel leader (max al SHARE_CAP %).
  * Risultato ordinato per punteggio; i leader con meno di MIN_PLAYERS giocatori restano senza tier.
+ * Tier spicy: chi sarebbe in C (o senza tier) ma ha quota sotto SPICY.maxShare %, almeno SPICY.minPlayers giocatori,
+ * almeno SPICY.minCut top cut e una conversione al top cut (senza correzione) sopra la media.
  */
 export function rateTiers(rows: TopRow[]): TierEntry[] {
   const leaders = rows.filter((r) => isLeaderCode(r.code) && r.players > 0);
@@ -49,7 +54,14 @@ export function rateTiers(rows: TopRow[]): TierEntry[] {
       const share = (100 * row.players) / players;
       const perf = (cut + PRIOR * avg) / (row.players + PRIOR) / avg;
       const score = 30 * Math.min(perf, 2) + 40 * Math.min(share / SHARE_CAP, 1);
-      return { row, share, perf, score, tier: row.players >= MIN_PLAYERS ? tierOf(score) : null };
+      const base = row.players >= MIN_PLAYERS ? tierOf(score) : null;
+      const spicy =
+        (base === null || base === 'C') &&
+        share < SPICY.maxShare &&
+        row.players >= SPICY.minPlayers &&
+        cut >= SPICY.minCut &&
+        cut / row.players > avg;
+      return { row, share, perf, score, tier: spicy ? ('spicy' as Tier) : base };
     })
     .sort((a, b) => b.score - a.score);
 }

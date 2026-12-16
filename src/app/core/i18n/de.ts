@@ -255,4 +255,6 @@ export const DE: Record<string, string> = {
   "Punteggio da 0 a 100: 60 punti dalla conversione al top cut rispetto alla media (corretta per chi ha pochi giocatori) e 40 dalla quota di giocatori che usano il leader (massimo al 12%). Tier S da {s} punti, A da {a}, B da {b}, il resto è C.": "Punktzahl von 0 bis 100: 60 Punkte für die Top-Cut-Quote im Vergleich zum Durchschnitt (bei wenigen Spielern angepasst) und 40 für den Anteil der Spieler mit dem Leader (maximal bei 12 %). Tier S ab {s} Punkten, A ab {a}, B ab {b}, der Rest ist C.",
   "{players} giocatori · {cut} top cut · ×{perf}": "{players} Spieler · {cut} Top Cuts · ×{perf}",
   "Torna alla home": "Zurück zur Startseite",
+  "Spicy": "Spicy",
+  "Spicy: leader poco giocati (meno del {share}% dei giocatori) con almeno {players} giocatori e {cut} top cut e una conversione sopra la media, che altrimenti sarebbero in C o senza tier.": "Spicy: wenig gespielte Leader (unter {share} % der Spieler) mit mindestens {players} Spielern und {cut} Top Cuts und einer Top-Cut-Quote über dem Durchschnitt, die sonst in C oder ohne Tier wären.",
 };

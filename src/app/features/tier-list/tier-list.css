@@ -18,6 +18,7 @@ h2 { margin: 0; font-size: 1.5rem; color: #f5b942; }
 .tier[data-tier='A'] .badge { background: #f5b942; }
 .tier[data-tier='B'] .badge { background: #34c273; }
 .tier[data-tier='C'] .badge { background: #5a8fd6; }
+.tier[data-tier='spicy'] .badge { background: linear-gradient(160deg, #ff7a3d, #d6336c); font-size: 1.8rem; }
 
 .items { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 12px 12px 0; min-width: 0; flex: 1; }
 .item { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 112px; padding: 6px; text-align: left; background: #1e2340; }

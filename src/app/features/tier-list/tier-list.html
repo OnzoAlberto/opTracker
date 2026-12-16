@@ -30,8 +30,8 @@
 
   @for (g of tiers(); track g.tier) {
     <section class="tier" [attr.data-tier]="g.tier">
-      <div class="badge" aria-hidden="true">{{ g.tier }}</div>
-      <div class="items" role="list" [attr.aria-label]="'Tier ' + g.tier">
+      <div class="badge" aria-hidden="true">{{ g.tier === 'spicy' ? '🌶' : g.tier }}</div>
+      <div class="items" role="list" [attr.aria-label]="g.tier === 'spicy' ? ('Spicy' | t) : 'Tier ' + g.tier">
         @for (e of g.items; track e.row.code) {
           <button class="item" role="listitem" (click)="open(e)" [title]="title(e)">
             <span class="art" [style.background-image]="'url(' + image(e.row.code) + ')'"></span>
@@ -61,6 +61,7 @@
   <details class="how">
     <summary>{{ 'Come si calcola' | t }}</summary>
     <p class="hint">{{ 'Punteggio da 0 a 100: 60 punti dalla conversione al top cut rispetto alla media (corretta per chi ha pochi giocatori) e 40 dalla quota di giocatori che usano il leader (massimo al 12%). Tier S da {s} punti, A da {a}, B da {b}, il resto è C.' | t: { s: thresholds.S, a: thresholds.A, b: thresholds.B } }}</p>
+    <p class="hint">{{ 'Spicy: leader poco giocati (meno del {share}% dei giocatori) con almeno {players} giocatori e {cut} top cut e una conversione sopra la media, che altrimenti sarebbero in C o senza tier.' | t: { share: spicy.maxShare, players: spicy.minPlayers, cut: spicy.minCut } }}</p>
     <p class="hint">
       {{ 'Dati dei tornei da Egman Deck Builder' | t }}@if (data()) { · {{ 'tornei: {events}, giocatori: {players} · aggiornati il {date} (cache locale)' | t: { events: data()!.events, players: data()!.players, date: when() } }}}.
     </p>

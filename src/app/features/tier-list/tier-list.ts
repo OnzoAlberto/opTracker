@@ -4,7 +4,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { TopMeta } from '../../core/models';
 import { Store } from '../../core/store';
-import { MIN_PLAYERS, THRESHOLDS, TIERS, Tier, TierEntry, rateTiers } from '../../core/tiers';
+import { MIN_PLAYERS, SPICY, THRESHOLDS, TIERS, Tier, TierEntry, rateTiers } from '../../core/tiers';
 
 /** Pagina iniziale: tier list dei leader calcolata sui risultati dei tornei. */
 @Component({
@@ -25,6 +25,7 @@ export class TierList {
 
   readonly minPlayers = MIN_PLAYERS;
   readonly thresholds = THRESHOLDS;
+  readonly spicy = SPICY;
 
   readonly entries = computed(() => rateTiers(this.data()?.rows ?? []));
   readonly tiers = computed(() =>

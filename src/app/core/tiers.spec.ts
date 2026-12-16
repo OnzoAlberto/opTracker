@@ -1,5 +1,5 @@
 import { TopRow } from './models';
-import { MIN_PLAYERS, TIERS, rateTiers, tierOf } from './tiers';
+import { MIN_PLAYERS, SPICY, TIERS, rateTiers, tierOf } from './tiers';
 
 const row = (code: string, players: number, topCut: number): TopRow => ({
   code,
@@ -62,6 +62,41 @@ describe('rateTiers', () => {
   });
 });
 
+describe('tier spicy', () => {
+  // media del campo: 3 leader grandi con conversione 20% (top cut/giocatori)
+  const field = [row('OP01-001', 400, 80), row('OP02-001', 300, 60), row('OP03-001', 300, 60)];
+  const tierFor = (r: TopRow) => rateTiers([...field, r]).find((e) => e.row.code === r.code)!.tier;
+
+  it('un leader di nicchia con buoni risultati è spicy', () => {
+    expect(tierFor(row('OP09-001', 20, 5))).toBe('spicy');
+  });
+
+  it('vale anche per chi ha pochi dati (da 10 giocatori), ma non sotto', () => {
+    expect(tierFor(row('OP09-001', SPICY.minPlayers, 4))).toBe('spicy');
+    expect(tierFor(row('OP09-001', SPICY.minPlayers - 1, 4))).toBeNull();
+  });
+
+  it('servono almeno due top cut: un colpo di fortuna non basta', () => {
+    expect(tierFor(row('OP09-001', 10, SPICY.minCut - 1))).toBeNull();
+  });
+
+  it('la conversione deve essere sopra la media, non uguale o sotto', () => {
+    expect(tierFor(row('OP09-001', 20, 4))).toBe('C');
+    expect(tierFor(row('OP09-001', 20, 3))).toBe('C');
+  });
+
+  it('non è spicy chi ha una quota alta', () => {
+    const big = rateTiers([row('OP01-001', 1000, 100), row('OP09-001', 100, 15)]).find((e) => e.row.code === 'OP09-001')!;
+    expect(big.share).toBeGreaterThan(SPICY.maxShare);
+    expect(big.tier).not.toBe('spicy');
+  });
+
+  it('chi ha già un tier S, A o B lo mantiene', () => {
+    const r = rateTiers([...field, row('OP09-001', 25, 20)]).find((e) => e.row.code === 'OP09-001')!;
+    expect(['S', 'A', 'B']).toContain(r.tier);
+  });
+});
+
 describe('tierOf', () => {
   it.each([
     [100, 'S'],
@@ -76,7 +111,7 @@ describe('tierOf', () => {
     expect(tierOf(score)).toBe(tier);
   });
 
-  it('i tier sono quattro, dal migliore', () => {
-    expect(TIERS).toEqual(['S', 'A', 'B', 'C']);
+  it('i tier sono cinque, dal migliore, con gli spicy in fondo', () => {
+    expect(TIERS).toEqual(['S', 'A', 'B', 'C', 'spicy']);
   });
 });
