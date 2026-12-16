@@ -71,6 +71,33 @@ describe('Store', () => {
     });
   });
 
+  describe('dati delle carte con versioni incomplete', () => {
+    it('colore e tipo si prendono dalla prima versione che li ha, anche se non è la prima', () => {
+      store.catalog.set([
+        card({ card_image_id: 'OP01-001_p1', card_color: '', card_type: '' }),
+        card({ card_color: 'Green Red', card_type: 'Leader' }),
+      ]);
+      const c = store.sets()[0].cards[0];
+      expect(c.color).toBe('Green Red');
+      expect(c.type).toBe('Leader');
+    });
+
+    it('una versione promo in un altro set eredita il colore dalla carta originale', () => {
+      store.catalog.set([
+        card({ card_set_id: 'ST13-003', card_image_id: 'ST13-003', set_name: 'Ultra Deck', card_color: 'Yellow', card_type: 'Character' }),
+        card({ card_set_id: 'ST13-003', card_image_id: 'ST13-003_p1', set_name: 'Promotion Pack', card_color: '', card_type: '' }),
+      ]);
+      const cards = store.sets().flatMap((s) => s.cards).filter((c) => c.code === 'ST13-003');
+      expect(cards.length).toBeGreaterThan(0);
+      expect(cards.every((c) => c.color === 'Yellow' && c.type === 'Character')).toBe(true);
+    });
+
+    it('un colore non valido nel catalogo non viene usato', () => {
+      store.catalog.set([card({ card_color: 'Character' })]);
+      expect(store.sets()[0].cards[0].color).toBe('');
+    });
+  });
+
   describe('collezione', () => {
     beforeEach(() => {
       store.catalog.set([card({}), card({ card_image_id: 'OP01-001_p1', market_price: '9.00' }), card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002', card_name: 'Nami' })]);

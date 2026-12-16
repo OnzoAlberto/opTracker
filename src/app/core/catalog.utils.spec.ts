@@ -1,5 +1,5 @@
 import { RawCard } from './models';
-import { natural, prefixRank, rarityRank, releaseKeyer, versionLabel } from './catalog.utils';
+import { natural, parseColors, prefixRank, rarityRank, releaseKeyer, versionLabel } from './catalog.utils';
 
 const card = (id: string, set: string, name = 'Zoro'): RawCard =>
   ({ card_set_id: id.split('_')[0], card_image_id: id, set_name: set, card_name: name }) as RawCard;
@@ -74,5 +74,25 @@ describe('catalog.utils', () => {
       expect(keyOf(rows[1])).toBe('P');
       expect(keyOf(rows[2])).toBe('ST03');
     });
+  });
+});
+
+describe('parseColors', () => {
+  it.each([
+    ['Red', ['red']],
+    ['Green Red', ['green', 'red']],
+    ['Red/Green', ['red', 'green']],
+    ['blue,  purple', ['blue', 'purple']],
+    ['Red Red', ['red']],
+    ['', []],
+    ['Character', []],
+    ['Red Character', ['red']],
+  ])('%j → %j', (input, out) => {
+    expect(parseColors(input)).toEqual(out);
+  });
+
+  it('null e undefined non hanno colori', () => {
+    expect(parseColors(null)).toEqual([]);
+    expect(parseColors(undefined)).toEqual([]);
   });
 });

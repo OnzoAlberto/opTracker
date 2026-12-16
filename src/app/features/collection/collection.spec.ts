@@ -30,17 +30,28 @@ describe('filtri della collezione (scelta multipla)', () => {
     card('A', { color: 'Red', type: 'LEADER', cost: '5' }),
     card('B', { color: 'Green', type: 'CHARACTER', cost: '2' }),
     card('C', { color: 'Blue', type: 'EVENT', cost: '2', attribute: 'Strike' }),
-    card('D', { color: 'Red/Green', type: 'CHARACTER', cost: '4', attribute: 'Slash/Strike' }),
+    card('D', { color: 'Green Red', type: 'CHARACTER', cost: '4', attribute: 'Slash/Strike' }),
   ];
 
   it('senza filtri mostra tutto', () => {
     expect(codes(make(cards))).toEqual(['A', 'B', 'C', 'D']);
   });
 
+  it('le opzioni colore sono solo i sei colori, anche con doppi colori scritti con lo spazio', () => {
+    const c = make([...cards, card('E', { color: 'Character' }), card('F', { color: '' })]);
+    expect(c.options().colors).toEqual(['Red', 'Green', 'Blue']);
+  });
+
   it('più colori nello stesso filtro si sommano (rosso e verde)', () => {
     const c = make(cards);
     c.fColor.set(['Red', 'Green']);
     expect(codes(c)).toEqual(['A', 'B', 'D']);
+  });
+
+  it('un solo colore include anche le carte bicolore', () => {
+    const c = make(cards);
+    c.fColor.set(['Green']);
+    expect(codes(c)).toEqual(['B', 'D']);
   });
 
   it('filtri diversi si combinano tra loro', () => {

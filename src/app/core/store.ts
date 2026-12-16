@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Auth } from './auth';
 import { call, json } from './api';
-import { USD_EUR, natural, prefixRank, releaseKeyer, rarityRank, versionLabel } from './catalog.utils';
+import { USD_EUR, natural, parseColors, prefixRank, releaseKeyer, rarityRank, versionLabel } from './catalog.utils';
 import {
   Card, CardSet, CompareRow, Deck, DeckLine, Holding, PortfolioRow, RawCard, Snapshot, TopDetail, TopMeta, Version, VersionRef,
 } from './models';
@@ -311,6 +311,14 @@ export class Store {
     const bySet = new Map<string, { name: string; cards: Map<string, Card> }>();
     const rows = this.catalog();
     const { keyOf, nameOf } = releaseKeyer(rows);
+    // tipo e colore stanno spesso solo su alcune versioni (le promo e le parallele li hanno vuoti): si cercano in tutto il catalogo per codice
+    const base = new Map<string, { type: string; color: string }>();
+    for (const r of rows) {
+      if (!r.card_set_id) continue;
+      const b = base.get(r.card_set_id) ?? base.set(r.card_set_id, { type: '', color: '' }).get(r.card_set_id)!;
+      b.type ||= r.card_type ?? '';
+      if (!b.color && parseColors(r.card_color).length) b.color = r.card_color ?? '';
+    }
     for (const r of rows) {
       if (!r.card_set_id || !r.card_image_id) continue;
       const key = keyOf(r);
@@ -323,8 +331,8 @@ export class Store {
           (c = {
             code: r.card_set_id,
             name: (r.card_name ?? '').replace(/\s*\((Parallel|Alternate Art|Alt Art|Promo)[^)]*\)\s*$/i, ''),
-            type: r.card_type ?? '',
-            color: r.card_color ?? '',
+            type: base.get(r.card_set_id)?.type ?? '',
+            color: base.get(r.card_set_id)?.color ?? '',
             cost: '',
             power: '',
             counter: '',

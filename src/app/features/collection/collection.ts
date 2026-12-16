@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
+import { COLORS, parseColors } from '../../core/catalog.utils';
 import { Card } from '../../core/models';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { Store } from '../../core/store';
@@ -47,7 +48,7 @@ export class Collection {
     const cs = this.selectedSet()?.cards ?? [];
     return {
       types: this.uniq(cs.map((c) => c.type)),
-      colors: this.uniq(cs.flatMap((c) => this.colors(c.color))).map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
+      colors: COLORS.filter((k) => cs.some((c) => this.colors(c.color).includes(k))).map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
       costs: this.uniq(cs.map((c) => c.cost), true),
       attrs: this.uniq(cs.flatMap((c) => c.attribute.split('/'))),
       counters: this.uniq(cs.map((c) => c.counter), true),
@@ -119,7 +120,7 @@ export class Collection {
   });
 
   colors(c: string): string[] {
-    return (c || '').split('/').map((x) => x.trim().toLowerCase()).filter(Boolean);
+    return parseColors(c);
   }
 
   onSearch(ev: Event) {

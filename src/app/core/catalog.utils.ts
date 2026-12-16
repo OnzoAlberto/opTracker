@@ -7,6 +7,13 @@ export const rarityRank = (r: string) => {
 };
 
 export const USD_EUR = 0.86;
+
+/** i sei colori del gioco, nell'ordine usato nelle carte */
+export const COLORS = ['red', 'green', 'blue', 'purple', 'black', 'yellow'];
+
+/** colori di una carta: il catalogo scrive i doppi colori con lo spazio ("Green Red") o con la barra; valori non validi o vuoti vengono ignorati */
+export const parseColors = (s: string | null | undefined): string[] =>
+  [...new Set((s ?? '').toLowerCase().split(/[\s/,]+/))].filter((c) => COLORS.includes(c));
 export const natural = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
 const setOrder = ['OP', 'EB', 'PRB', 'ST', 'P'];
 export const prefixRank = (key: string) => {
