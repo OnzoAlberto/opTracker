@@ -25,7 +25,6 @@ h2 { margin: 0; font-size: 1.5rem; color: #f5b942; }
 .item { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100px; padding: 6px; text-align: left; background: #1e2340; }
 .frame { display: block; padding: 3px; border-radius: 10px; background: #5a6aa0; }
 .art { display: block; aspect-ratio: 1; border-radius: 8px; background-size: 165%; background-position: center 18%; background-color: #0f1220; }
-.st { display: block; text-align: center; font-size: .75rem; color: #8e96b8; font-variant-numeric: tabular-nums; }
 
 .how { margin-top: 16px; color: #cfd4ee; }
 summary { cursor: pointer; font-weight: 600; }
