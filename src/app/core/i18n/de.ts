@@ -257,4 +257,9 @@ export const DE: Record<string, string> = {
   "Torna alla home": "Zurück zur Startseite",
   "Spicy": "Spicy",
   "Spicy: leader poco giocati (meno del {share}% dei giocatori) con almeno {players} giocatori e {cut} top cut e una conversione sopra la media, che altrimenti sarebbero in C o senza tier.": "Spicy: wenig gespielte Leader (unter {share} % der Spieler) mit mindestens {players} Spielern und {cut} Top Cuts und einer Top-Cut-Quote über dem Durchschnitt, die sonst in C oder ohne Tier wären.",
+  "💡 Carte consigliate": "💡 Empfohlene Karten",
+  "Carte consigliate": "Empfohlene Karten",
+  "Nessuna lista dei tornei disponibile per questo leader.": "Keine Turnierlisten für diesen Leader verfügbar.",
+  "✓ Hai già tutte le carte più usate nei mazzi top di questo leader.": "✓ Du hast bereits alle meistgespielten Karten der Top-Decks dieses Leaders.",
+  "Carte più usate nei {n} mazzi dei tornei con questo leader che non hai nel mazzo.": "Meistgespielte Karten in den {n} Turnierdecks mit diesem Leader, die nicht in deinem Deck sind.",
 };

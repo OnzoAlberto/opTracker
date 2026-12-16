@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Deck } from '../../core/models';
+import { Deck, TopDetail } from '../../core/models';
 import { Store } from '../../core/store';
 import { BANNED, BANNED_PAIRS, RULES_DATE, UNLIMITED, copyLimit } from '../../core/rules';
 import { I18n } from '../../core/i18n/i18n';
@@ -103,6 +103,40 @@ export class Decks {
     return out;
   });
 
+  // --- carte consigliate (dai mazzi top con lo stesso leader) ---
+  readonly recOpen = signal(false);
+  readonly recLoading = signal(false);
+  readonly recData = signal<TopDetail | null>(null);
+  readonly recLeader = signal('');
+
+  readonly recs = computed(() => {
+    const d = this.recData();
+    if (!d) return [];
+    const have = new Map(this.store.parseDeck(this.list()).map((l) => [l.code, l.qty]));
+    const type = this.store.typeByCode();
+    return d.core
+      .filter((c) => !this.isBanned(c.code) && !/leader/i.test(type.get(c.code) ?? '') && (have.get(c.code) ?? 0) < Math.min(c.qty, copyLimit(c.code)))
+      .map((c) => ({ ...c, add: Math.min(c.qty, copyLimit(c.code)) - (have.get(c.code) ?? 0) }))
+      .slice(0, 12);
+  });
+
+  async toggleRecs() {
+    if (this.recOpen()) return this.recOpen.set(false);
+    this.recOpen.set(true);
+    const leader = this.leaderCode();
+    if (!leader || (leader === this.recLeader() && this.recData())) return;
+    this.recLoading.set(true);
+    this.recData.set(null);
+    try {
+      this.recData.set(await this.store.topDecks('', 'all', leader));
+      this.recLeader.set(leader);
+    } catch {
+      this.recData.set(null);
+    } finally {
+      this.recLoading.set(false);
+    }
+  }
+
   // --- stampa proxy ---
   printProxies() {
     const imgs: string[] = [];
@@ -203,6 +237,9 @@ export class Decks {
 
   select(d: Deck) {
     this.handOpen.set(false);
+    this.recOpen.set(false);
+    this.recData.set(null);
+    this.recLeader.set('');
     this.q.set('');
     this.selectedId.set(d.id);
     this.name.set(d.name);

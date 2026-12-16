@@ -90,7 +90,7 @@ tr.full td:last-child { color: #7be3a6; }
 .ctl button { flex: 1; padding: 3px 0; font-size: 1.1rem; font-weight: 700; background: #000a; }
 .ctl .plus { background: #34c273; border-color: #34c273; color: #04210f; }
 @media (hover: none) { .ctl { opacity: 1; } }
-.hand { margin: 12px 0; padding: 14px; background: #171b2e; border: 1px solid #2a3050; border-radius: 12px; }
+.hand, .recs { margin: 12px 0; padding: 14px; background: #171b2e; border: 1px solid #2a3050; border-radius: 12px; }
 .hh { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
 .hh h3 { margin: 0; margin-right: auto; font-size: 1.05rem; color: #f5b942; }
 .card.lead { border-color: #f5b942; }
@@ -105,3 +105,5 @@ tr.full td:last-child { color: #7be3a6; }
   .editor { padding: 12px 12px 32px; }
   .hint.big { padding: 24px 0; }
 }
+
+.recs .card > button { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-weight: 700; background: #34c273; border-color: #34c273; color: #04210f; }
