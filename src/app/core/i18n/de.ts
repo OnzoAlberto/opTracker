@@ -247,4 +247,12 @@ export const DE: Record<string, string> = {
   "Accedi o registrati per salvare le modifiche.": "Melde dich an oder registriere dich, um deine Änderungen zu speichern.",
   "📲 Installa app": "📲 App installieren",
   "✕ Azzera": "✕ Zurücksetzen",
+  "Tier list": "Tier-Liste",
+  "Tier calcolati da noi sui risultati dei tornei: contano quanto il leader è giocato e quanto spesso arriva al top cut.": "Von uns aus Turnierergebnissen berechnete Tiers: Entscheidend sind, wie oft ein Leader gespielt wird und wie oft er den Top Cut erreicht.",
+  "Pochi dati ({n})": "Wenig Daten ({n})",
+  "Leader con meno di {n} giocatori: pochi dati per assegnare un tier.": "Leader mit weniger als {n} Spielern: zu wenig Daten für ein Tier.",
+  "Come si calcola": "So wird es berechnet",
+  "Punteggio da 0 a 100: 60 punti dalla conversione al top cut rispetto alla media (corretta per chi ha pochi giocatori) e 40 dalla quota di giocatori che usano il leader (massimo al 12%). Tier S da {s} punti, A da {a}, B da {b}, il resto è C.": "Punktzahl von 0 bis 100: 60 Punkte für die Top-Cut-Quote im Vergleich zum Durchschnitt (bei wenigen Spielern angepasst) und 40 für den Anteil der Spieler mit dem Leader (maximal bei 12 %). Tier S ab {s} Punkten, A ab {a}, B ab {b}, der Rest ist C.",
+  "{players} giocatori · {cut} top cut · ×{perf}": "{players} Spieler · {cut} Top Cuts · ×{perf}",
+  "Torna alla home": "Zurück zur Startseite",
 };

@@ -247,4 +247,12 @@ export const EN: Record<string, string> = {
   "Accedi o registrati per salvare le modifiche.": "Log in or sign up to save your changes.",
   "📲 Installa app": "📲 Install app",
   "✕ Azzera": "✕ Clear",
+  "Tier list": "Tier list",
+  "Tier calcolati da noi sui risultati dei tornei: contano quanto il leader è giocato e quanto spesso arriva al top cut.": "Tiers calculated by us from tournament results: they depend on how much a leader is played and how often it makes the top cut.",
+  "Pochi dati ({n})": "Little data ({n})",
+  "Leader con meno di {n} giocatori: pochi dati per assegnare un tier.": "Leaders with fewer than {n} players: not enough data to assign a tier.",
+  "Come si calcola": "How it is calculated",
+  "Punteggio da 0 a 100: 60 punti dalla conversione al top cut rispetto alla media (corretta per chi ha pochi giocatori) e 40 dalla quota di giocatori che usano il leader (massimo al 12%). Tier S da {s} punti, A da {a}, B da {b}, il resto è C.": "Score from 0 to 100: 60 points from top cut conversion versus the average (adjusted for leaders with few players) and 40 from the share of players using the leader (maxing out at 12%). Tier S from {s} points, A from {a}, B from {b}, the rest is C.",
+  "{players} giocatori · {cut} top cut · ×{perf}": "{players} players · {cut} top cuts · ×{perf}",
+  "Torna alla home": "Back to home",
 };

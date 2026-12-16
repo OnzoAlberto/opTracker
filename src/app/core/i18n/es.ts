@@ -247,4 +247,12 @@ export const ES: Record<string, string> = {
   "Accedi o registrati per salvare le modifiche.": "Inicia sesión o regístrate para guardar tus cambios.",
   "📲 Installa app": "📲 Instalar la app",
   "✕ Azzera": "✕ Borrar",
+  "Tier list": "Tier list",
+  "Tier calcolati da noi sui risultati dei tornei: contano quanto il leader è giocato e quanto spesso arriva al top cut.": "Tiers calculados por nosotros con los resultados de torneos: cuentan lo mucho que se juega el líder y lo a menudo que llega al top cut.",
+  "Pochi dati ({n})": "Pocos datos ({n})",
+  "Leader con meno di {n} giocatori: pochi dati per assegnare un tier.": "Líderes con menos de {n} jugadores: pocos datos para asignar un tier.",
+  "Come si calcola": "Cómo se calcula",
+  "Punteggio da 0 a 100: 60 punti dalla conversione al top cut rispetto alla media (corretta per chi ha pochi giocatori) e 40 dalla quota di giocatori che usano il leader (massimo al 12%). Tier S da {s} punti, A da {a}, B da {b}, il resto è C.": "Puntuación de 0 a 100: 60 puntos por la conversión al top cut frente a la media (ajustada para líderes con pocos jugadores) y 40 por la cuota de jugadores que usan el líder (máximo al 12 %). Tier S desde {s} puntos, A desde {a}, B desde {b}, el resto es C.",
+  "{players} giocatori · {cut} top cut · ×{perf}": "{players} jugadores · {cut} top cuts · ×{perf}",
+  "Torna alla home": "Volver al inicio",
 };

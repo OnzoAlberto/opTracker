@@ -77,7 +77,7 @@ public class SetPagesTests
         Assert.Contains("<h1>Romance Dawn (OP-02)</h1>", html);
         Assert.Contains("href=\"/sets/op01\"", html);
         Assert.Contains("href=\"/sets/op03\"", html);
-        Assert.Contains("href=\"/?set=OP02\"", html);
+        Assert.Contains("href=\"/collection?set=OP02\"", html);
         Assert.DoesNotContain("<script>", first);
         Assert.Contains("&lt;script&gt;", first);
     }

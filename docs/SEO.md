@@ -25,7 +25,7 @@ Usale in modo naturale nei titoli e nei testi delle pagine pubbliche, senza ripe
 
 - **Modalità ospite**: senza account si sfogliano catalogo e top deck in sola lettura (`/api/catalog`, `/api/meta`, `/api/top/*` in GET, senza `refresh`). I prezzi non sono pubblici: `/api/prices` richiede l'accesso, il catalogo per gli ospiti arriva senza `market_price` e le pagine dei set non li mostrano. Le sezioni personali (mazzi, wishlist, portafoglio) e ogni modifica rimandano all'accesso. Le regole stanno in `ApiAuthMiddleware`.
 - **Pagine dei set per Google**: `/sets` (elenco) e `/sets/op01`, `/sets/st01`… sono HTML generato dal backend (`SetPages`, `PagesController`) con titolo, descrizione, indirizzo canonico e tabella delle carte (codice, nome, rarità, tipo, colore): Google le legge senza eseguire JavaScript. Ogni pagina rimanda all'app con `/?set=OP01`.
-- **Route**: una per sezione (`/` collezione, `/decks`, `/top`, `/wishlist`, `/portfolio`), definite in `src/app/app.routes.ts`; il backend riporta ogni indirizzo sconosciuto a `index.html` (`MapFrontendFallback`). Cloudflare Web Analytics conta così le visite per sezione.
+- **Route**: una per sezione (`/` tier list, `/collection`, `/decks`, `/top`, `/wishlist`, `/portfolio`), definite in `src/app/app.routes.ts`; il backend riporta ogni indirizzo sconosciuto a `index.html` (`MapFrontendFallback`). Cloudflare Web Analytics conta così le visite per sezione.
 - **Sitemap**: `sitemap.xml` è un indice che rimanda a `sitemap-main.xml` (home, statica) e a `/sitemap-sets.xml` (generata dal catalogo). In Search Console basta aver inviato `sitemap.xml`; se la sitemap risulta "Impossibile recuperare", reinviala.
 - I set sono raggruppati per prefisso del codice (OP01, ST01, EB01, PRB01, P…) e contano solo le carte base, non le alt art.
 
@@ -51,3 +51,9 @@ Cloudflare Web Analytics (gratuito, senza cookie, non serve spostare il dominio)
 - Mette in cache solo file del sito: js/css con hash (immutabili), logo e icone (aggiornati in background) e l'ultima `index.html` come ripiego senza rete. `/api`, `/sets` e i siti esterni (immagini delle carte, Supabase) non passano dal service worker.
 - Per cambiare strategia basta aggiornare `CACHE` in `sw.js` (la vecchia cache viene cancellata). Il browser ricontrolla `sw.js` a ogni visita, quindi un deploy si propaga da solo.
 - Il pulsante "Installa app" nel menu compare solo quando il browser propone l'installazione (`core/pwa.ts`).
+
+## Tier list (home)
+
+- La home (`/`) è la tier list dei leader, calcolata nel browser da `/api/top/meta` (dati Egman, pubblici anche per gli ospiti): `src/app/core/tiers.ts`.
+- Punteggio 0–100 = 60 punti dalla conversione al top cut rispetto alla media (correzione bayesiana) + 40 dalla quota di giocatori (massimo al 12%). Soglie: S ≥ 75, A ≥ 58, B ≥ 40, il resto C; sotto 20 giocatori il leader resta senza tier. I valori sono costanti in `tiers.ts`.
+- Cliccando un leader si apre `/top?set=…&size=…&leader=…`.

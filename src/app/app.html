@@ -2,14 +2,15 @@
 <app-landing />
 } @else if (auth.ready()) {
 <header class="top">
-    <div class="brand">
+    <a class="brand" routerLink="/" [attr.aria-label]="'Torna alla home' | t" (click)="store.hidePreview()">
         <img class="logo" src="logo.png" alt="" />
         <div>
             <h1>One Piece Collection</h1>
         </div>
-    </div>
+    </a>
     <div class="mainnav" role="navigation">
-        <a [routerLink]="'/'" [class.on]="view() === 'collection'" (click)="store.hidePreview()">{{ 'Collezione' | t }}</a>
+        <a [routerLink]="'/'" [class.on]="view() === 'tiers'" (click)="store.hidePreview()">{{ 'Tier list' | t }}</a>
+        <a [routerLink]="'/collection'" [class.on]="view() === 'collection'" (click)="store.hidePreview()">{{ 'Collezione' | t }}</a>
         <a [routerLink]="'/decks'" [class.on]="view() === 'decks'" (click)="store.hidePreview()">{{ 'Mazzi' | t }}</a>
         <a [routerLink]="'/top'" [class.on]="view() === 'top'" (click)="store.hidePreview()">{{ 'Top decks' | t }}</a>
         <a [routerLink]="'/wishlist'" [class.on]="view() === 'wishlist'" (click)="store.hidePreview()">{{ 'Wishlist' | t }}</a>

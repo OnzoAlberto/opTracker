@@ -22,7 +22,7 @@ button:disabled { opacity: .4; cursor: default; }
   background: linear-gradient(90deg, #1a1030, #101a35); border-bottom: 1px solid var(--line);
 }
 
-.brand { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 
 .logo { height: 38px; width: 38px; object-fit: contain; }
 

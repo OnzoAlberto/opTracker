@@ -1,0 +1,68 @@
+<div class="wrap">
+  <div class="bar">
+    <div>
+      <h2>{{ 'Tier list' | t }}</h2>
+      <p class="hint">{{ 'Tier calcolati da noi sui risultati dei tornei: contano quanto il leader è giocato e quanto spesso arriva al top cut.' | t }}</p>
+    </div>
+    <div class="filters">
+      <select [value]="set()" (change)="change('set', $event)" aria-label="Set">
+        @for (s of data()?.sets ?? []; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+      <select [value]="size()" (change)="change('size', $event)" [attr.aria-label]="'Dimensione eventi' | t">
+        <option value="all">{{ 'Tutti gli eventi' | t }}</option>
+        <option value="large">{{ 'Eventi grandi' | t }}</option>
+        <option value="small">{{ 'Eventi piccoli' | t }}</option>
+      </select>
+      <button (click)="load(true)" [disabled]="loading()" [title]="'Riscarica i dati' | t">⟳</button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="err">{{ error() | t }}</p>
+  }
+  @if (loading() && entries().length === 0) {
+    <p class="hint">{{ 'Carico…' | t }}</p>
+  } @else if (!loading() && !error() && entries().length === 0) {
+    <p class="hint">{{ 'Nessun torneo con questi filtri.' | t }}</p>
+  }
+
+  @for (g of tiers(); track g.tier) {
+    <section class="tier" [attr.data-tier]="g.tier">
+      <div class="badge" aria-hidden="true">{{ g.tier }}</div>
+      <div class="items" role="list" [attr.aria-label]="'Tier ' + g.tier">
+        @for (e of g.items; track e.row.code) {
+          <button class="item" role="listitem" (click)="open(e)" [title]="title(e)">
+            <span class="art" [style.background-image]="'url(' + image(e.row.code) + ')'"></span>
+            <span class="nm">{{ name(e.row.code) }}</span>
+            <span class="st">
+              <span class="dots">@for (c of e.row.colors; track c) {<i [style.background]="dot(c)"></i>}</span>
+              {{ e.share.toFixed(1) }}%
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (fewData().length) {
+    <details class="low">
+      <summary>{{ 'Pochi dati ({n})' | t: { n: fewData().length } }}</summary>
+      <p class="hint">{{ 'Leader con meno di {n} giocatori: pochi dati per assegnare un tier.' | t: { n: minPlayers } }}</p>
+      <div class="chips">
+        @for (e of fewData(); track e.row.code) {
+          <button class="chip" (click)="open(e)" [title]="title(e)">{{ name(e.row.code) }} <small>{{ e.row.players }}</small></button>
+        }
+      </div>
+    </details>
+  }
+
+  <details class="how">
+    <summary>{{ 'Come si calcola' | t }}</summary>
+    <p class="hint">{{ 'Punteggio da 0 a 100: 60 punti dalla conversione al top cut rispetto alla media (corretta per chi ha pochi giocatori) e 40 dalla quota di giocatori che usano il leader (massimo al 12%). Tier S da {s} punti, A da {a}, B da {b}, il resto è C.' | t: { s: thresholds.S, a: thresholds.A, b: thresholds.B } }}</p>
+    <p class="hint">
+      {{ 'Dati dei tornei da Egman Deck Builder' | t }}@if (data()) { · {{ 'tornei: {events}, giocatori: {players} · aggiornati il {date} (cache locale)' | t: { events: data()!.events, players: data()!.players, date: when() } }}}.
+    </p>
+  </details>
+</div>

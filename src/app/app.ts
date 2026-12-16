@@ -38,7 +38,7 @@ export class App {
   readonly languages = LANGUAGES;
 
   /** da ospite si vedono catalogo e top deck; le sezioni personali chiedono l'accesso */
-  readonly locked = computed(() => this.auth.isGuest() && !['collection', 'top'].includes(this.view()));
+  readonly locked = computed(() => this.auth.isGuest() && !['tiers', 'collection', 'top'].includes(this.view()));
 
   constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n, readonly pwa: Pwa) {
     loadAnalytics();

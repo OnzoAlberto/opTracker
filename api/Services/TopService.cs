@@ -125,7 +125,7 @@ public class TopService
         return d;
     }
 
-    static string Str(JsonNode? n, string k) => n?[k]?.ToString() ?? "";
+    static string Str(JsonNode? n, string k) => n?[k]?.ToString().Trim() ?? "";
     static int Int(JsonNode? n, string k) => int.TryParse(n?[k]?.ToString(), out var v) ? v : 0;
     static IEnumerable<JsonNode> Arr(JsonNode n, string k) => n[k] is JsonArray a ? a.OfType<JsonNode>() : Enumerable.Empty<JsonNode>();
 

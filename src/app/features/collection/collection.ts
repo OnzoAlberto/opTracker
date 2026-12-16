@@ -21,7 +21,7 @@ export class Collection {
   readonly filter = signal<'all' | 'owned' | 'missing'>('all');
 
   constructor(readonly store: Store) {
-    // link dalle pagine pubbliche dei set: /?set=OP01
+    // link dalle pagine pubbliche dei set: /collection?set=OP01
     const set = new URLSearchParams(location.search).get('set');
     if (set) this.selectedKey.set(set.toUpperCase());
   }

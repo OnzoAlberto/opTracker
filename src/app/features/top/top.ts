@@ -28,7 +28,14 @@ export class Top {
   readonly rows = computed(() => this.data()?.rows ?? []);
   readonly maxShare = computed(() => Math.max(1, ...this.rows().map((r) => r.share)));
 
+  /** leader da aprire appena arrivano i dati (link dalla tier list: /top?set=OP18&size=all&leader=OP09-042) */
+  private pendingLeader = '';
+
   constructor(readonly store: Store) {
+    const q = new URLSearchParams(location.search);
+    this.set.set(q.get('set') ?? '');
+    if (['all', 'large', 'small'].includes(q.get('size') ?? '')) this.size.set(q.get('size')!);
+    this.pendingLeader = q.get('leader') ?? '';
     this.load();
   }
 
@@ -39,6 +46,11 @@ export class Top {
       const d = await this.store.topMeta(this.set(), this.size(), refresh);
       this.data.set(d);
       this.set.set(d.set);
+      if (this.pendingLeader) {
+        const r = d.rows.find((x) => x.code === this.pendingLeader);
+        this.pendingLeader = '';
+        if (r) this.open(r);
+      }
       const sel = this.selected();
       if (sel) {
         const again = d.rows.find((r) => r.code === sel.code);

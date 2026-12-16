@@ -2,18 +2,20 @@ import { Routes } from '@angular/router';
 import { Collection } from './features/collection/collection';
 import { Decks } from './features/decks/decks';
 import { Portfolio } from './features/portfolio/portfolio';
+import { TierList } from './features/tier-list/tier-list';
 import { Top } from './features/top/top';
 import { Wishlist } from './features/wishlist/wishlist';
 
-export const VIEWS = ['collection', 'decks', 'top', 'wishlist', 'portfolio'] as const;
+export const VIEWS = ['tiers', 'collection', 'decks', 'top', 'wishlist', 'portfolio'] as const;
 export type View = (typeof VIEWS)[number];
 
 const BRAND = 'One Piece Collection';
 
-/** una route per sezione: la collezione resta sulla home (/), così i link /?set=OP01 e il canonical non cambiano */
+/** una route per sezione; la home (/) è la tier list */
 export const routes: Routes = [
-  { path: '', component: Collection, title: BRAND },
-  { path: 'collection', redirectTo: '' },
+  { path: '', component: TierList, title: `Tier list | ${BRAND}` },
+  { path: 'tier-list', redirectTo: '' },
+  { path: 'collection', component: Collection, title: `Collection | ${BRAND}` },
   { path: 'decks', component: Decks, title: `Decks | ${BRAND}` },
   { path: 'top', component: Top, title: `Top decks | ${BRAND}` },
   { path: 'wishlist', component: Wishlist, title: `Wishlist | ${BRAND}` },
@@ -24,5 +26,5 @@ export const routes: Routes = [
 /** sezione attiva a partire dall'indirizzo corrente */
 export function viewOf(url: string): View {
   const first = url.split(/[?#]/)[0].split('/')[1] ?? '';
-  return (VIEWS as readonly string[]).includes(first) ? (first as View) : 'collection';
+  return (VIEWS as readonly string[]).includes(first) ? (first as View) : 'tiers';
 }

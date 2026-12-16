@@ -88,7 +88,7 @@ public static class SetPages
         sb.Append($"<nav><a href=\"/\">One Piece Collection</a> › <a href=\"/sets\">Sets</a> › {E(set.Label)}</nav>\n");
         sb.Append($"<h1>{E(set.Name)} ({E(set.Label)})</h1>\n");
         sb.Append($"<p>Complete card list of {E(set.Name)}: {set.Cards.Count} cards with rarity, type and colour. Mark the cards you own and see what you still need to complete the set, for free.</p>\n");
-        sb.Append($"<a class=\"cta\" href=\"/?set={E(set.Key)}\">Track this set in the app</a>\n");
+        sb.Append($"<a class=\"cta\" href=\"/collection?set={E(set.Key)}\">Track this set in the app</a>\n");
         sb.Append("<table>\n<thead><tr><th>Code</th><th>Name</th><th>Rarity</th><th class=\"hide\">Type</th><th class=\"hide\">Colour</th></tr></thead>\n<tbody>\n");
         foreach (var c in set.Cards)
             sb.Append($"<tr><td>{E(c.Code)}</td><td>{E(c.Name)}</td><td>{E(c.Rarity)}</td><td class=\"hide\">{E(c.Type)}</td><td class=\"hide\">{E(c.Color)}</td></tr>\n");
