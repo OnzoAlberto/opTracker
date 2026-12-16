@@ -12,7 +12,7 @@ namespace OpTracker.Api.Services;
 /// </summary>
 public static class SetPages
 {
-    public record CardInfo(string Code, string Name, string Rarity, string Type, string Color, string Price);
+    public record CardInfo(string Code, string Name, string Rarity, string Type, string Color);
 
     public record SetInfo(string Key, string Name, IReadOnlyList<CardInfo> Cards)
     {
@@ -25,7 +25,7 @@ public static class SetPages
     private static readonly Regex AltArt = new(@"_[a-z]+\d+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     /// <summary>raggruppa le carte base per prefisso del codice (OP01, ST01, EB01…)</summary>
-    public static List<SetInfo> Build(IEnumerable<CardRow> catalog, PricesFile prices)
+    public static List<SetInfo> Build(IEnumerable<CardRow> catalog)
     {
         var bySet = new Dictionary<string, (Dictionary<string, int> names, Dictionary<string, CardRow> cards)>();
         foreach (var r in catalog)
@@ -45,7 +45,7 @@ public static class SetPages
                 kv.Value.names.OrderByDescending(x => x.Value).Select(x => x.Key).FirstOrDefault() ?? kv.Key,
                 kv.Value.cards.Values
                     .OrderBy(c => c.CardSetId, NaturalComparer.Instance)
-                    .Select(c => new CardInfo(c.CardSetId!, Clean(c.CardName), Clean(c.Rarity), Clean(c.CardType), Clean(c.CardColor), PriceOf(c, prices)))
+                    .Select(c => new CardInfo(c.CardSetId!, Clean(c.CardName), Clean(c.Rarity), Clean(c.CardType), Clean(c.CardColor)))
                     .ToList()))
             .OrderBy(s => Regex.Match(s.Key, @"^[A-Z]+").Value, StringComparer.Ordinal)
             .ThenBy(s => s.Key, NaturalComparer.Instance)
@@ -53,15 +53,6 @@ public static class SetPages
     }
 
     private static string Clean(string? s) => (s ?? "").Trim();
-
-    private static string PriceOf(CardRow c, PricesFile prices)
-    {
-        if (prices.Prices.TryGetValue(c.CardImageId!, out var p) && p > 0)
-            return (prices.Currency == "EUR" ? "€" : prices.Currency + " ") + p.ToString("0.00", CultureInfo.InvariantCulture);
-        return double.TryParse(c.MarketPrice, NumberStyles.Float, CultureInfo.InvariantCulture, out var m) && m > 0
-            ? "$" + m.ToString("0.00", CultureInfo.InvariantCulture)
-            : "";
-    }
 
     private static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
 
@@ -81,13 +72,13 @@ public static class SetPages
     {
         var sb = new StringBuilder();
         sb.Append("<nav><a href=\"/\">One Piece Collection</a></nav>\n<h1>One Piece Card Game sets</h1>\n");
-        sb.Append($"<p>Card lists, rarities and market prices for every One Piece TCG set: {sets.Count} sets in total. Track the cards you own and build decks for free in the app.</p>\n");
+        sb.Append($"<p>Card lists and rarities for every One Piece TCG set: {sets.Count} sets in total. Track the cards you own and build decks for free in the app.</p>\n");
         sb.Append("<a class=\"cta\" href=\"/\">Open the app</a>\n<ul class=\"sets\">\n");
         foreach (var s in sets)
             sb.Append($"<li><a href=\"/sets/{E(s.Slug)}\">{E(s.Label)}</a> · {E(s.Name)} ({s.Cards.Count} cards)</li>\n");
         sb.Append("</ul>");
-        return Layout("One Piece Card Game sets: card lists and prices | One Piece Collection",
-            $"Card lists and market prices for all {sets.Count} One Piece Card Game sets. Track your collection and build decks for free.",
+        return Layout("One Piece Card Game sets: card lists | One Piece Collection",
+            $"Card lists for all {sets.Count} One Piece Card Game sets. Track your collection and build decks for free.",
             baseUrl + "/sets", sb.ToString());
     }
 
@@ -96,17 +87,17 @@ public static class SetPages
         var sb = new StringBuilder();
         sb.Append($"<nav><a href=\"/\">One Piece Collection</a> › <a href=\"/sets\">Sets</a> › {E(set.Label)}</nav>\n");
         sb.Append($"<h1>{E(set.Name)} ({E(set.Label)})</h1>\n");
-        sb.Append($"<p>Complete card list of {E(set.Name)}: {set.Cards.Count} cards with rarity, type, colour and market price. Mark the cards you own and see what you still need to complete the set, for free.</p>\n");
+        sb.Append($"<p>Complete card list of {E(set.Name)}: {set.Cards.Count} cards with rarity, type and colour. Mark the cards you own and see what you still need to complete the set, for free.</p>\n");
         sb.Append($"<a class=\"cta\" href=\"/?set={E(set.Key)}\">Track this set in the app</a>\n");
-        sb.Append("<table>\n<thead><tr><th>Code</th><th>Name</th><th>Rarity</th><th class=\"hide\">Type</th><th class=\"hide\">Colour</th><th>Price</th></tr></thead>\n<tbody>\n");
+        sb.Append("<table>\n<thead><tr><th>Code</th><th>Name</th><th>Rarity</th><th class=\"hide\">Type</th><th class=\"hide\">Colour</th></tr></thead>\n<tbody>\n");
         foreach (var c in set.Cards)
-            sb.Append($"<tr><td>{E(c.Code)}</td><td>{E(c.Name)}</td><td>{E(c.Rarity)}</td><td class=\"hide\">{E(c.Type)}</td><td class=\"hide\">{E(c.Color)}</td><td>{E(c.Price)}</td></tr>\n");
+            sb.Append($"<tr><td>{E(c.Code)}</td><td>{E(c.Name)}</td><td>{E(c.Rarity)}</td><td class=\"hide\">{E(c.Type)}</td><td class=\"hide\">{E(c.Color)}</td></tr>\n");
         sb.Append("</tbody>\n</table>\n<p>");
         if (prev != null) sb.Append($"← <a href=\"/sets/{E(prev.Slug)}\">{E(prev.Label)}</a> ");
         if (next != null) sb.Append($"<a href=\"/sets/{E(next.Slug)}\">{E(next.Label)}</a> →");
         sb.Append("</p>");
-        return Layout($"{set.Name} ({set.Label}) card list and prices | One Piece Collection",
-            $"All {set.Cards.Count} cards of {set.Name} ({set.Label}) for the One Piece Card Game: rarity, type, colour and market price. Track your collection for free.",
+        return Layout($"{set.Name} ({set.Label}) card list | One Piece Collection",
+            $"All {set.Cards.Count} cards of {set.Name} ({set.Label}) for the One Piece Card Game: rarity, type and colour. Track your collection for free.",
             $"{baseUrl}/sets/{set.Slug}", sb.ToString());
     }
 

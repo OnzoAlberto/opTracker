@@ -19,10 +19,12 @@
             <div>
                 <h2>{{ selectedSet()?.label }}</h2>
                 <p>{{ selectedSet()?.name }}</p>
-                @if (value().total > 0) {
+                @if (value().total > 0 && !store.guest()) {
                 <p class="val">{{ 'Valore posseduto' | t }} <b>{{ store.money(value().owned) }}</b> · {{ 'set completo' | t }} {{ store.money(value().total) }}</p>
                 }
+            @if (!store.guest()) {
             <button class="miss-btn" (click)="missingOpen.set(true)">{{ '📋 Carte mancanti' | t }}</button>
+            }
             </div>
             <div class="stat">
                 <b>{{ progress().owned }}<small>/{{ progress().total }}</small></b>

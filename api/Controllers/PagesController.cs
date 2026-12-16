@@ -13,7 +13,7 @@ public class PagesController : ControllerBase
 
     private string BaseUrl => $"{Request.Scheme}://{Request.Host}";
 
-    private List<SetPages.SetInfo> Sets() => SetPages.Build(_db.Catalog(), _db.Prices());
+    private List<SetPages.SetInfo> Sets() => SetPages.Build(_db.Catalog());
 
     private ContentResult Html(string html, int status = 200)
     {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using OpTracker.Api.Middleware;
 using OpTracker.Api.Persistence;
 using OpTracker.Api.Extensions;
 using OpTracker.Api.Services;
@@ -24,6 +25,9 @@ public abstract class ApiControllerBase : ControllerBase
     protected IActionResult Bad(string detail) => Problem(detail, statusCode: StatusCodes.Status400BadRequest);
 
     protected IActionResult AdminOnly() => Problem("This operation is restricted to the administrator.", statusCode: StatusCodes.Status403Forbidden);
+
+    /// <summary>ospite senza account: vede solo i dati condivisi, senza prezzi</summary>
+    protected bool IsGuest => HttpContext.Who().Uid == ApiAuthMiddleware.GuestUid;
 
     protected bool IsOwner => Auth.IsOwner(HttpContext.Who());
 }

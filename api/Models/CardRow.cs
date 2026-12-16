@@ -20,6 +20,14 @@ public class CardRow
     [JsonPropertyName("sub_types")] public string? SubTypes { get; set; }
     [JsonPropertyName("market_price")] public string? MarketPrice { get; set; }
 
+    /// <summary>copia senza prezzo, per chi non ha un account</summary>
+    public CardRow WithoutPrice()
+    {
+        var c = (CardRow)MemberwiseClone();
+        c.MarketPrice = null;
+        return c;
+    }
+
     private static string? S(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null
             ? (v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString())

@@ -133,6 +133,8 @@ export class Store {
 
   private readonly auth = inject(Auth);
   private gen = 0;
+  /** senza account: niente prezzi né sezioni personali */
+  readonly guest = computed(() => this.auth.isGuest());
   readonly me = signal<{ email: string | null; owner: boolean; authEnabled: boolean }>({ email: null, owner: true, authEnabled: false });
 
   constructor() {

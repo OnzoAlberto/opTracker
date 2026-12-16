@@ -23,8 +23,8 @@ Usale in modo naturale nei titoli e nei testi delle pagine pubbliche, senza ripe
 
 ## Pagine pubbliche
 
-- **Modalità ospite**: senza account si sfogliano catalogo, prezzi e top deck in sola lettura (`/api/catalog`, `/api/meta`, `/api/prices`, `/api/top/*` in GET, senza `refresh`). Le sezioni personali (mazzi, wishlist, portafoglio) e ogni modifica rimandano all'accesso. Le regole stanno in `ApiAuthMiddleware`.
-- **Pagine dei set per Google**: `/sets` (elenco) e `/sets/op01`, `/sets/st01`… sono HTML generato dal backend (`SetPages`, `PagesController`) con titolo, descrizione, indirizzo canonico e tabella delle carte: Google le legge senza eseguire JavaScript. Ogni pagina rimanda all'app con `/?set=OP01`.
+- **Modalità ospite**: senza account si sfogliano catalogo, prezzi e top deck in sola lettura (`/api/catalog`, `/api/meta`, `/api/prices`, `/api/top/*` in GET, senza `refresh`). I prezzi non sono pubblici: per gli ospiti `/api/prices` è vuoto e il catalogo arriva senza `market_price`, e le pagine dei set non li mostrano. Le sezioni personali (mazzi, wishlist, portafoglio) e ogni modifica rimandano all'accesso. Le regole stanno in `ApiAuthMiddleware`.
+- **Pagine dei set per Google**: `/sets` (elenco) e `/sets/op01`, `/sets/st01`… sono HTML generato dal backend (`SetPages`, `PagesController`) con titolo, descrizione, indirizzo canonico e tabella delle carte (codice, nome, rarità, tipo, colore): Google le legge senza eseguire JavaScript. Ogni pagina rimanda all'app con `/?set=OP01`.
 - **Sitemap**: `sitemap.xml` è un indice che rimanda a `sitemap-main.xml` (home, statica) e a `/sitemap-sets.xml` (generata dal catalogo). In Search Console basta aver inviato `sitemap.xml`; se la sitemap risulta "Impossibile recuperare", reinviala.
 - I set sono raggruppati per prefisso del codice (OP01, ST01, EB01, PRB01, P…) e contano solo le carte base, non le alt art.
 

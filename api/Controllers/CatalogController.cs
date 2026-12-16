@@ -17,7 +17,7 @@ public class CatalogController : ApiControllerBase
     public CatalogController(Db db, AuthService auth, CatalogImportService import) : base(db, auth) => _import = import;
 
     [HttpGet("catalog")]
-    public IActionResult Get() => Ok(Db.Catalog());
+    public IActionResult Get() => Ok(IsGuest ? Db.Catalog().Select(c => c.WithoutPrice()).ToList() : Db.Catalog());
 
     [HttpGet("meta")]
     public IActionResult Meta() => Ok(Db.Meta());
