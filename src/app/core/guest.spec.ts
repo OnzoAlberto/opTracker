@@ -49,10 +49,11 @@ describe('modalità ospite', () => {
     expect(auth.showLogin()).toBe(false);
   });
 
-  it('carica solo catalogo, meta e prezzi (mai dati personali)', () => {
+  it('carica solo catalogo e meta (mai prezzi né dati personali)', () => {
     const urls = calls.map((c) => c.url);
     expect(urls.some((u) => u.endsWith('/api/catalog'))).toBe(true);
     expect(urls.some((u) => /\/api\/(collection|wishlist|holdings|snapshots|decks|me)$/.test(u))).toBe(false);
+    expect(urls.some((u) => u.endsWith('/api/prices'))).toBe(false);
     expect(store.loaded()).toBe(true);
     expect(store.me().owner).toBe(false);
   });

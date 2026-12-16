@@ -1,4 +1,5 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
 import { Store } from '../../core/store';
 import { I18n } from '../../core/i18n/i18n';
@@ -12,7 +13,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
 })
 export class Top {
   private readonly i18n = inject(I18n);
-  readonly opened = output<void>();
+  private readonly router = inject(Router);
 
   readonly set = signal('');
   readonly size = signal('all');
@@ -80,7 +81,7 @@ export class Top {
     const label = `${this.name(this.selected()!.code)} – ${who}${place ? ` (#${place})` : ''}`;
     const d = await this.store.importTopList(text, label);
     this.store.focusDeck.set(d.id);
-    this.opened.emit();
+    this.router.navigateByUrl('/decks');
   }
 
   name(code: string): string {

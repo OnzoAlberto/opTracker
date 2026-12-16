@@ -6,14 +6,14 @@ namespace OpTracker.Api.Middleware;
 
 /// <summary>
 /// tutte le API richiedono un utente valido, tranne la configurazione pubblica del login e le letture dei dati condivisi
-/// (catalogo, prezzi, meta dei tornei), che gli ospiti senza account possono solo leggere.
+/// (catalogo senza prezzi, meta dei tornei), che gli ospiti senza account possono solo leggere.
 /// </summary>
 public class ApiAuthMiddleware
 {
     /// <summary>identità degli ospiti: solo lettura dei dati condivisi, mai dati personali</summary>
     public const string GuestUid = "guest";
 
-    private static readonly string[] PublicReads = { "/api/catalog", "/api/meta", "/api/prices", "/api/top/meta", "/api/top/decks" };
+    private static readonly string[] PublicReads = { "/api/catalog", "/api/meta", "/api/top/meta", "/api/top/decks" };
 
     /// <summary>lettura di dati condivisi consentita senza account (il parametro refresh, che interroga un sito esterno, no)</summary>
     public static bool IsPublicRead(HttpRequest r) =>

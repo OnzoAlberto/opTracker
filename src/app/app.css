@@ -64,14 +64,15 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 
 .mainnav { display: flex; gap: 4px; margin: 0 auto 0 28px; }
 
-.mainnav button {
+.mainnav a {
+  display: block; text-decoration: none; cursor: pointer;
   background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
   padding: 8px 14px; color: var(--muted); font-weight: 600; font-size: 1rem;
 }
 
-.mainnav button:hover { color: var(--text); border-color: transparent; border-bottom-color: #f5b94255; }
+.mainnav a:hover { color: var(--text); border-color: transparent; border-bottom-color: #f5b94255; }
 
-.mainnav button.on { color: var(--gold); border-bottom-color: var(--gold); }
+.mainnav a.on { color: var(--gold); border-bottom-color: var(--gold); }
 
 .preview {
   position: fixed; z-index: 50; width: 400px; border-radius: 16px; pointer-events: none;
@@ -94,12 +95,13 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
     padding-bottom: env(safe-area-inset-bottom);
     background: linear-gradient(90deg, #1a1030, #101a35); border-top: 1px solid var(--line);
   }
-  .mainnav button {
+  .mainnav a {
+  display: block; text-decoration: none; cursor: pointer;
     flex: 1; min-width: 0; padding: 12px 2px; font-size: .78rem; text-align: center; line-height: 1.15;
     border-bottom: 0; border-top: 3px solid transparent;
   }
-  .mainnav button:hover { border-bottom-color: transparent; }
-  .mainnav button.on { border-top-color: var(--gold); }
+  .mainnav a:hover { border-bottom-color: transparent; }
+  .mainnav a.on { border-top-color: var(--gold); }
   .dropdown { position: fixed; right: 8px; left: 8px; top: 56px; min-width: 0; max-height: calc(100vh - 130px); overflow: auto; }
   .dropdown .info { max-width: none; }
   .status { margin: 10px 12px 0; }

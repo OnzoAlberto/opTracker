@@ -43,19 +43,6 @@ public class GuestDataTests
     }
 
     [Fact]
-    public void Guests_get_no_prices_and_the_stored_catalog_is_untouched()
-    {
-        using var dir = new TempDir();
-        var db = NewDb(dir);
-
-        var prices = Value<PricesFile>(new PricesController(db, Auth(), null!).WithUser(Guest).Get());
-
-        Assert.Empty(prices.Prices);
-        Assert.Equal("2.50", Assert.Single(db.Catalog()).MarketPrice);
-        Assert.Equal(1.5, db.Prices().Prices["OP01-001"]);
-    }
-
-    [Fact]
     public void Logged_in_users_keep_prices()
     {
         using var dir = new TempDir();

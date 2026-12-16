@@ -212,13 +212,11 @@ export class Store {
 
   async reload(guest = false) {
     if (guest) {
-      const [cat, meta, prices] = await Promise.all([
+      const [cat, meta] = await Promise.all([
         call<RawCard[]>('catalog'),
         call<{ count: number; updatedAt: string | null }>('meta'),
-        call<{ updatedAt: string | null; currency: string; prices: Record<string, number> }>('prices'),
       ]);
       this.me.set({ email: null, owner: false, authEnabled: false });
-      this.ct.set(prices);
       this.meta.set(meta);
       this.catalog.set(cat);
       return;

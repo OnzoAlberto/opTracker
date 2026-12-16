@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using OpTracker.Api.Models;
 using OpTracker.Api.Persistence;
 using OpTracker.Api.Extensions;
 using OpTracker.Api.Services;
@@ -16,7 +15,7 @@ public class PricesController : ApiControllerBase
     public PricesController(Db db, AuthService auth, CardTraderService cardTrader) : base(db, auth) => _cardTrader = cardTrader;
 
     [HttpGet]
-    public IActionResult Get() => Ok(IsGuest ? new PricesFile { Currency = Db.Prices().Currency } : Db.Prices());
+    public IActionResult Get() => Ok(Db.Prices());
 
     [HttpPost("cardtrader")]
     [EnableRateLimiting(ServiceCollectionExtensions.HeavyPolicy)]

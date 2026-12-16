@@ -104,7 +104,6 @@ public class ApiAuthMiddlewareTests
     [Theory]
     [InlineData("/api/catalog")]
     [InlineData("/api/meta")]
-    [InlineData("/api/prices")]
     [InlineData("/api/top/meta")]
     [InlineData("/api/top/decks")]
     public async Task Guests_can_read_the_shared_data_without_a_token(string path)
@@ -135,6 +134,7 @@ public class ApiAuthMiddlewareTests
     [InlineData("/api/wishlist", "GET", "")]
     [InlineData("/api/decks", "GET", "")]
     [InlineData("/api/me", "GET", "")]
+    [InlineData("/api/prices", "GET", "")]
     [InlineData("/api/catalog/import", "POST", "")]
     [InlineData("/api/prices/cardtrader", "POST", "")]
     [InlineData("/api/catalog", "POST", "")]

@@ -24,7 +24,7 @@ public static class FrontendExtensions
         return app;
     }
 
-    /// <summary>qualsiasi indirizzo che non è un file né un'API riporta all'app (che non usa un router, quindi basta index.html)</summary>
+    /// <summary>qualsiasi indirizzo che non è un file né un'API riporta all'app (le route /decks, /top… le gestisce il router Angular nel browser, quindi basta index.html)</summary>
     public static WebApplication MapFrontendFallback(this WebApplication app)
     {
         if (HasFrontend(app)) app.MapFallbackToFile("index.html").Add(b => ((RouteEndpointBuilder)b).Order = int.MaxValue);

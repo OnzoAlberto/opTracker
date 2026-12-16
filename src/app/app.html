@@ -9,11 +9,11 @@
         </div>
     </div>
     <div class="mainnav" role="navigation">
-        <button [class.on]="view() === 'collection'" (click)="go('collection')">{{ 'Collezione' | t }}</button>
-        <button [class.on]="view() === 'decks'" (click)="go('decks')">{{ 'Mazzi' | t }}</button>
-        <button [class.on]="view() === 'top'" (click)="go('top')">{{ 'Top decks' | t }}</button>
-        <button [class.on]="view() === 'wishlist'" (click)="go('wishlist')">{{ 'Wishlist' | t }}</button>
-        <button [class.on]="view() === 'portfolio'" (click)="go('portfolio')">{{ 'Portafoglio' | t }}</button>
+        <a [routerLink]="'/'" [class.on]="view() === 'collection'" (click)="store.hidePreview()">{{ 'Collezione' | t }}</a>
+        <a [routerLink]="'/decks'" [class.on]="view() === 'decks'" (click)="store.hidePreview()">{{ 'Mazzi' | t }}</a>
+        <a [routerLink]="'/top'" [class.on]="view() === 'top'" (click)="store.hidePreview()">{{ 'Top decks' | t }}</a>
+        <a [routerLink]="'/wishlist'" [class.on]="view() === 'wishlist'" (click)="store.hidePreview()">{{ 'Wishlist' | t }}</a>
+        <a [routerLink]="'/portfolio'" [class.on]="view() === 'portfolio'" (click)="store.hidePreview()">{{ 'Portafoglio' | t }}</a>
     </div>
     @if (auth.isGuest()) {
     <button class="login" (click)="auth.openLogin()">{{ 'Accedi' | t }}</button>
@@ -61,13 +61,8 @@
 @if (store.offline()) {
 <p class="status warn">{{ 'Backend non raggiungibile: avvia dotnet run nella cartella api. Riprovo in automatico…' | t }}</p>
 } @if (!store.loaded()) { } @else if (locked()) {
-<app-login-required /> } @else if (view() === 'decks') {
-<app-decks /> } @else if (view() === 'portfolio') {
-<app-portfolio />
-} @else if (view() === 'wishlist') {
-<app-wishlist />
-} @else if (view() === 'top') {
-<app-top (opened)="go('decks')" /> } @else { <app-collection />
+<app-login-required /> } @else {
+<router-outlet />
 }
 
 <app-footer />

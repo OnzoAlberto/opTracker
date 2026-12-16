@@ -1,15 +1,14 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { loadAnalytics } from './core/analytics';
 import { Auth } from './core/auth';
 import { I18n, LANGUAGES } from './core/i18n/i18n';
 import { TPipe } from './core/i18n/t.pipe';
 import { Store } from './core/store';
-import { Collection } from './features/collection/collection';
-import { Decks } from './features/decks/decks';
+import { viewOf } from './app.routes';
 import { Landing } from './features/landing/landing';
-import { Portfolio } from './features/portfolio/portfolio';
-import { Top } from './features/top/top';
-import { Wishlist } from './features/wishlist/wishlist';
 import { DeleteAccount } from './shared/delete-account/delete-account';
 import { Footer } from './shared/footer/footer';
 import { LoginRequired } from './shared/login-required/login-required';
@@ -17,14 +16,22 @@ import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, Footer, DeleteAccount, LoginRequired, TPipe],
+  imports: [RouterOutlet, RouterLink, Landing, Toasts, Footer, DeleteAccount, LoginRequired, TPipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   readonly menuOpen = signal(false);
   readonly deleteOpen = signal(false);
-  readonly view = signal<'collection' | 'decks' | 'top' | 'wishlist' | 'portfolio'>('collection');
+  private readonly router = inject(Router);
+  /** sezione attiva, ricavata dalla route */
+  readonly view = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => viewOf(this.router.url)),
+    ),
+    { initialValue: viewOf(this.router.url) },
+  );
   readonly busy = signal(false);
 
   readonly languages = LANGUAGES;
@@ -39,11 +46,6 @@ export class App {
   readonly totalCopies = computed(() =>
     Object.values(this.store.collection()).reduce((a, b) => a + b, 0),
   );
-
-  go(v: 'collection' | 'decks' | 'top' | 'wishlist' | 'portfolio') {
-    this.store.hidePreview();
-    this.view.set(v);
-  }
 
   updated(): string {
     const u = this.store.meta().updatedAt;
