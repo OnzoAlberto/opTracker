@@ -82,6 +82,8 @@ export interface PortfolioRow extends VersionRef {
 export interface TopRow {
   code: string; colors: string[]; players: number; events: number; wins: number; topCut: number; last: string;
   share: number; topCutShare: number; conversion: number;
+  /** liste complete disponibili per il leader (assente nei dati di vecchi server) */
+  decks?: number;
 }
 export interface TopMeta { fetchedAt: string; sets: string[]; set: string; size: string; events: number; players: number; rows: TopRow[] }
 export interface TopDetail {

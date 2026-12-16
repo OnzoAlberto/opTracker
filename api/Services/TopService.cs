@@ -49,6 +49,7 @@ public class TopService
                     var code = Str(p, "deck_type"); if (code == "") continue;
                     var r = rows.TryGetValue(code, out var x) ? x : rows[code] = new Row { Code = code };
                     if (Int(p, "placement") == 1) r.Wins++;
+                    if (Cards(p).Count > 0) r.Decks++;
                     if (r.Colors.Count == 0 && p["deck_colors"] is JsonArray cs) r.Colors = cs.Select(v => v?.ToString() ?? "").ToList();
                 }
             }
@@ -57,7 +58,7 @@ public class TopService
             var list = rows.Values.Where(r => r.Players > 0 || r.TopCut > 0).OrderByDescending(r => r.Players).ThenByDescending(r => r.TopCut)
                 .Select(r => new
                 {
-                    code = r.Code, colors = r.Colors, players = r.Players, events = r.Events, wins = r.Wins, topCut = r.TopCut, last = r.Last,
+                    code = r.Code, colors = r.Colors, decks = r.Decks, players = r.Players, events = r.Events, wins = r.Wins, topCut = r.TopCut, last = r.Last,
                     share = players == 0 ? 0 : 100.0 * r.Players / players,
                     topCutShare = cut == 0 ? 0 : 100.0 * r.TopCut / cut,
                     conversion = r.Players == 0 || cut == 0 ? 0 : (100.0 * r.TopCut / cut) / (100.0 * r.Players / players),
@@ -97,7 +98,7 @@ public class TopService
         }
     }
 
-    class Row { public string Code = ""; public List<string> Colors = new(); public int Players, Events, Wins, TopCut; public string Last = ""; }
+    class Row { public string Code = ""; public List<string> Colors = new(); public int Players, Events, Wins, TopCut, Decks; public string Last = ""; }
 
     static string Size(string? s) => s is "large" or "small" ? s : "all";
 

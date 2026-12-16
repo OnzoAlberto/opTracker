@@ -29,7 +29,7 @@ export class Top {
   readonly detailLoading = signal(false);
 
   /** senza la voce "Other" (leader non identificati): non ha liste da mostrare */
-  readonly allRows = computed(() => mergeRows(this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code)));
+  readonly allRows = computed(() => mergeRows(this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code) && (r.decks ?? 1) > 0));
 
   // filtri: colore (uno o più, basta che il leader ne abbia uno) e leader (nome o codice)
   readonly colorOptions = COLORS.map((c) => c.charAt(0).toUpperCase() + c.slice(1));

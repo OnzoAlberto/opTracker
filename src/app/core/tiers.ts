@@ -43,6 +43,7 @@ export function mergeRows(rows: TopRow[]): TopRow[] {
     cur.players += r.players;
     cur.events += r.events;
     cur.wins += r.wins;
+    if (r.decks !== undefined) cur.decks = (cur.decks ?? 0) + r.decks;
     cur.topCut += r.topCut;
     cur.share += r.share;
     cur.topCutShare += r.topCutShare;
