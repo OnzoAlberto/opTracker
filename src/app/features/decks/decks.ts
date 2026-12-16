@@ -116,7 +116,7 @@ export class Decks {
     const type = this.store.typeByCode();
     return d.core
       .filter((c) => !this.isBanned(c.code) && !/leader/i.test(type.get(c.code) ?? '') && (have.get(c.code) ?? 0) < Math.min(c.qty, copyLimit(c.code)))
-      .map((c) => ({ ...c, add: Math.min(c.qty, copyLimit(c.code)) - (have.get(c.code) ?? 0) }))
+      .map((c) => ({ ...c, pct: Math.round(c.pct * 10) / 10, add: Math.min(c.qty, copyLimit(c.code)) - (have.get(c.code) ?? 0) }))
       .slice(0, 12);
   });
 
