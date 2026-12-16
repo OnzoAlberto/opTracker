@@ -33,13 +33,11 @@
       <div class="badge" aria-hidden="true">{{ g.tier === 'spicy' ? '🌶' : g.tier }}</div>
       <div class="items" role="list" [attr.aria-label]="g.tier === 'spicy' ? ('Spicy' | t) : 'Tier ' + g.tier">
         @for (e of g.items; track e.row.code) {
-          <button class="item" role="listitem" (click)="open(e)" [title]="title(e)">
-            <span class="art" [style.background-image]="'url(' + image(e.row.code) + ')'"></span>
-            <span class="nm">{{ name(e.row.code) }}</span>
-            <span class="st">
-              <span class="dots">@for (c of e.row.colors; track c) {<i [style.background]="dot(c)"></i>}</span>
-              {{ e.share.toFixed(1) }}%
+          <button class="item" role="listitem" (click)="open(e)" [title]="name(e.row.code)" [attr.aria-label]="name(e.row.code)">
+            <span class="frame" [style.background]="frame(e.row.colors)">
+              <span class="art" [style.background-image]="'url(' + image(e.row.code) + ')'"></span>
             </span>
+            <span class="st">{{ e.share.toFixed(1) }}%</span>
           </button>
         }
       </div>

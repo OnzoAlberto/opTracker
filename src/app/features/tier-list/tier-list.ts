@@ -6,6 +6,8 @@ import { TopMeta } from '../../core/models';
 import { Store } from '../../core/store';
 import { MIN_PLAYERS, SPICY, THRESHOLDS, TIERS, Tier, TierEntry, rateTiers } from '../../core/tiers';
 
+const FRAME: Record<string, string> = { Red: '#e8453c', Blue: '#2f7fe0', Green: '#34c273', Purple: '#a855f7', Black: '#5b5b66', Yellow: '#f5d442' };
+
 /** Pagina iniziale: tier list dei leader calcolata sui risultati dei tornei. */
 @Component({
   selector: 'app-tier-list',
@@ -69,6 +71,15 @@ export class TierList {
     return this.store.imageByCode().get(code) ?? '';
   }
 
+  /** cornice del colore del leader; per i multicolore a fasce uguali (metà e metà con due colori) */
+  frame(colors: string[]): string {
+    const cs = colors.map((c) => FRAME[c]).filter(Boolean);
+    if (cs.length === 0) return '#5a6aa0';
+    if (cs.length === 1) return cs[0];
+    const n = cs.length;
+    return `linear-gradient(90deg, ${cs.map((c, i) => `${c} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`).join(', ')})`;
+  }
+
   title(e: TierEntry): string {
     return this.i18n.t('{players} giocatori · {cut} top cut · ×{perf}', {
       players: e.row.players,
@@ -80,11 +91,5 @@ export class TierList {
   when(): string {
     const f = this.data()?.fetchedAt;
     return f ? new Date(f).toLocaleString(this.i18n.locale(), { dateStyle: 'short', timeStyle: 'short' }) : '';
-  }
-
-  dot(c: string): string {
-    return (
-      { Red: '#e8453c', Blue: '#2f7fe0', Green: '#34c273', Purple: '#a855f7', Black: '#222', Yellow: '#f5d442' } as Record<string, string>
-    )[c] ?? '#888';
   }
 }
