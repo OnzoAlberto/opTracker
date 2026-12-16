@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
 import { Store } from '../../core/store';
+import { isLeaderCode } from '../../core/tiers';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
@@ -25,7 +26,8 @@ export class Top {
   readonly detail = signal<TopDetail | null>(null);
   readonly detailLoading = signal(false);
 
-  readonly rows = computed(() => this.data()?.rows ?? []);
+  /** senza la voce "Other" (leader non identificati): non ha liste da mostrare */
+  readonly rows = computed(() => (this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code)));
   readonly maxShare = computed(() => Math.max(1, ...this.rows().map((r) => r.share)));
 
   /** leader da aprire appena arrivano i dati (link dalla tier list: /top?set=OP18&size=all&leader=OP09-042) */

@@ -28,7 +28,7 @@ export interface TierEntry {
 }
 
 /** solo i codici dei leader (es. OP09-042): "Other" e simili non sono leader */
-const isLeaderCode = (c: string) => /^[A-Z]{1,4}\d*-\d{3}$/i.test(c.trim());
+export const isLeaderCode = (c: string) => /^[A-Z]{1,4}\d*-\d{3}$/i.test(c.trim());
 
 export function tierOf(score: number): Tier {
   return score >= THRESHOLDS.S ? 'S' : score >= THRESHOLDS.A ? 'A' : score >= THRESHOLDS.B ? 'B' : 'C';
