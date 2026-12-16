@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
             o.AddServerHeader = false;
             o.Limits.MaxRequestBodySize = 1_000_000; // 1 MB; l'import del catalogo ha un limite più alto
             o.Limits.MaxRequestHeadersTotalSize = 16_384;
+            o.Limits.MaxConcurrentConnections = 500;
             o.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
         });
 
@@ -49,13 +50,26 @@ public static class ServiceCollectionExtensions
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-                RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "local",
-                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 1200, Window = TimeSpan.FromMinutes(1) }));
+            // per IP: chi ha un token ha un limite largo, chi non lo ha (ospiti, bot) uno stretto; le risposte costose (catalogo, pagine dei set) uno ancora più stretto
+            o.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+                    RateLimitPartition.GetFixedWindowLimiter((ctx.Connection.RemoteIpAddress?.ToString() ?? "local") + (HasToken(ctx) ? "|auth" : "|anon"),
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = HasToken(ctx) ? 1200 : 300, Window = TimeSpan.FromMinutes(1) })),
+                PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+                    IsCostly(ctx.Request.Path)
+                        ? RateLimitPartition.GetFixedWindowLimiter("costly|" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "local"),
+                            _ => new FixedWindowRateLimiterOptions { PermitLimit = 40, Window = TimeSpan.FromMinutes(1) })
+                        : RateLimitPartition.GetNoLimiter("none")));
             o.AddFixedWindowLimiter(HeavyPolicy, x => { x.PermitLimit = 6; x.Window = TimeSpan.FromMinutes(1); });
         });
         return services;
     }
+
+    private static bool HasToken(HttpContext ctx) => ctx.Request.Headers.Authorization.Count > 0;
+
+    /// <summary>risposte che costano CPU o banda: catalogo completo, pagine dei set, sitemap</summary>
+    public static bool IsCostly(PathString p) =>
+        p.StartsWithSegments("/sets") || p.StartsWithSegments("/api/catalog") && !p.StartsWithSegments("/api/catalog/import") || p.Equals("/sitemap-sets.xml", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>ordine dei middleware: errori → limiti → intestazioni → autenticazione</summary>
     public static WebApplication UseOpTracker(this WebApplication app)

@@ -14,6 +14,7 @@ public class TopService
     readonly SemaphoreSlim Gate = new(1, 1);
     JsonArray? _mem;
     DateTime _memAt;
+    DateTime _failedAt; // ultimo tentativo fallito di scaricare Egman: per 2 minuti non si riprova
 
     /// <summary>classifica dei leader (set e dimensione evento filtrabili)</summary>
     public async Task<(object? data, string err)> MetaAsync(string set, string? sizeArg, bool refresh)
@@ -171,6 +172,12 @@ public class TopService
                 _mem = JsonNode.Parse(File.ReadAllText(file)) as JsonArray; _memAt = cached.Value;
                 if (_mem != null) return (_mem, _memAt, "");
             }
+            if (DateTime.UtcNow - _failedAt < TimeSpan.FromMinutes(2) && !refresh)
+            {
+                // Egman non risponde da poco: si usa la copia su disco (anche vecchia) senza riprovare a ogni richiesta
+                if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonArray stale) { _mem = stale; _memAt = File.GetLastWriteTimeUtc(file); return (_mem, _memAt, ""); }
+                return (null, DateTime.UtcNow, "Egman unreachable (retrying shortly)");
+            }
             try
             {
                 var http = _f.CreateClient();
@@ -187,6 +194,7 @@ public class TopService
             }
             catch (Exception ex)
             {
+                _failedAt = DateTime.UtcNow;
                 if (File.Exists(file))
                 {
                     _mem = JsonNode.Parse(File.ReadAllText(file)) as JsonArray; _memAt = File.GetLastWriteTimeUtc(file);

@@ -17,6 +17,11 @@ namespace OpTracker.Api.Services;
 public class AuthService
 {
     public bool Enabled { get; }
+    /// <summary>
+    /// in hosting (Security:BehindProxy=true) senza login configurato l'app NON passa alla modalità locale a utente singolo
+    /// (darebbe a chiunque i diritti di amministratore): le API restano chiuse finché non si impostano le chiavi Supabase
+    /// </summary>
+    public bool LockedDown { get; }
     public string Url { get; } = "";
     public string AnonKey { get; } = "";
     public string? OwnerEmail { get; }
@@ -36,6 +41,7 @@ public class AuthService
                 throw new InvalidOperationException("Supabase:Url must start with https://");
             Enabled = true; Url = url; AnonKey = key;
         }
+        LockedDown = !Enabled && cfg.GetValue<bool>("Security:BehindProxy");
         _serviceKey = cfg["Supabase:ServiceRoleKey"]?.Trim();
         OwnerEmail = cfg["Security:OwnerEmail"]?.Trim();
     }

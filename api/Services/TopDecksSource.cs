@@ -19,6 +19,8 @@ public class TopDecksSource
     private readonly IWebHostEnvironment _env;
     private readonly IHttpClientFactory _f;
     readonly SemaphoreSlim _gate = new(1, 1);
+    /// <summary>quando è fallito l'ultimo tentativo di ogni set: per 10 minuti non si riprova (un sito giù non deve bloccare ogni richiesta)</summary>
+    readonly Dictionary<string, DateTime> _failedAt = new();
 
     public TopDecksSource(IWebHostEnvironment env, IHttpClientFactory f) { _env = env; _f = f; }
 
@@ -34,10 +36,11 @@ public class TopDecksSource
             var file = Path.Combine(dir, $"topdecks-{set.ToLowerInvariant()}.json");
             var cached = ReadCache(file);
             if (cached != null && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < Ttl) return cached;
+            if (_failedAt.TryGetValue(set, out var failed) && DateTime.UtcNow - failed < TimeSpan.FromMinutes(10)) return cached ?? new();
             try
             {
                 var http = _f.CreateClient();
-                http.Timeout = TimeSpan.FromSeconds(60);
+                http.Timeout = TimeSpan.FromSeconds(20);
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("OpTracker/1.0 (uso personale; cache locale)");
                 var links = FindLinks(await http.GetStringAsync(Index), set);
                 var decks = new List<ExternalDeck>();
@@ -47,6 +50,7 @@ public class TopDecksSource
             }
             catch
             {
+                _failedAt[set] = DateTime.UtcNow;
                 return cached ?? new();
             }
         }

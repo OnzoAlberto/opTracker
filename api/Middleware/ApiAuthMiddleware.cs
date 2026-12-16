@@ -37,6 +37,14 @@ public class ApiAuthMiddleware
             return;
         }
 
+        // hosting senza login configurato: tutto chiuso (mai la modalità locale, che è solo per il PC di casa)
+        if (_auth.LockedDown)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await ctx.Response.WriteAsJsonAsync(new { title = "Unavailable", detail = "Login is not configured." });
+            return;
+        }
+
         // login spento: modalità locale a utente singolo
         if (!_auth.Enabled)
         {

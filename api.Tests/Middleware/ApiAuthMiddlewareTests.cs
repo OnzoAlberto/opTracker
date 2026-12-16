@@ -49,6 +49,30 @@ public class ApiAuthMiddlewareTests
     }
 
     [Fact]
+    public async Task Hosted_without_login_configured_stays_closed_instead_of_falling_back_to_local_mode()
+    {
+        var called = false;
+        var auth = new AuthService(TestConfig.Of(("Security:BehindProxy", "true")), new StubHttpClientFactory(new StubHandler(_ => new HttpResponseMessage())));
+        var mw = new ApiAuthMiddleware(_ => { called = true; return Task.CompletedTask; }, auth);
+        var ctx = Context("/api/collection");
+
+        await mw.InvokeAsync(ctx);
+
+        Assert.False(called);
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, ctx.Response.StatusCode);
+    }
+
+    [Fact]
+    public void Costly_paths_are_the_catalog_and_the_set_pages_but_not_the_catalog_import()
+    {
+        Assert.True(ServiceCollectionExtensions.IsCostly("/api/catalog"));
+        Assert.True(ServiceCollectionExtensions.IsCostly("/sets/op18"));
+        Assert.True(ServiceCollectionExtensions.IsCostly("/sitemap-sets.xml"));
+        Assert.False(ServiceCollectionExtensions.IsCostly("/api/catalog/import"));
+        Assert.False(ServiceCollectionExtensions.IsCostly("/api/decks"));
+    }
+
+    [Fact]
     public async Task Missing_token_gets_401_and_the_pipeline_stops()
     {
         var called = false;
