@@ -30,10 +30,10 @@ export class TierList {
   readonly spicy = SPICY;
 
   readonly entries = computed(() => rateTiers(this.data()?.rows ?? []));
+  /** i tier, più in fondo il livello "few" per i leader con pochi dati */
   readonly tiers = computed(() =>
-    TIERS.map((t) => ({ tier: t as Tier, items: this.entries().filter((e) => e.tier === t) })).filter((g) => g.items.length > 0),
+    [...TIERS.map((t) => ({ tier: t as Tier | 'few', items: this.entries().filter((e) => e.tier === t) })), { tier: 'few' as Tier | 'few', items: this.entries().filter((e) => e.tier === null) }].filter((g) => g.items.length > 0),
   );
-  readonly fewData = computed(() => this.entries().filter((e) => e.tier === null));
 
   constructor(readonly store: Store) {
     this.load();

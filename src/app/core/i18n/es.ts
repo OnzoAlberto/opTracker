@@ -262,4 +262,5 @@ export const ES: Record<string, string> = {
   "Nessuna lista dei tornei disponibile per questo leader.": "No hay listas de torneos disponibles para este líder.",
   "✓ Hai già tutte le carte più usate nei mazzi top di questo leader.": "✓ Ya tienes todas las cartas más usadas en los mazos top de este líder.",
   "Carte più usate nei {n} mazzi dei tornei con questo leader che non hai nel mazzo.": "Cartas más usadas en los {n} mazos de torneo con este líder que no están en tu mazo.",
+  "Pochi dati": "Pocos datos",
 };

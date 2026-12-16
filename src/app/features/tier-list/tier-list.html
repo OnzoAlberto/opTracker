@@ -2,7 +2,6 @@
   <div class="bar">
     <div>
       <h2>{{ 'Tier list' | t }}</h2>
-      <p class="hint">{{ 'Tier calcolati da noi sui risultati dei tornei: contano quanto il leader è giocato e quanto spesso arriva al top cut.' | t }}</p>
     </div>
     <div class="filters">
       <select [value]="set()" (change)="change('set', $event)" aria-label="Set">
@@ -30,8 +29,8 @@
 
   @for (g of tiers(); track g.tier) {
     <section class="tier" [attr.data-tier]="g.tier">
-      <div class="badge" aria-hidden="true">{{ g.tier === 'spicy' ? '🌶' : g.tier }}</div>
-      <div class="items" role="list" [attr.aria-label]="g.tier === 'spicy' ? ('Spicy' | t) : 'Tier ' + g.tier">
+      <div class="badge" aria-hidden="true" [title]="g.tier === 'few' ? ('Leader con meno di {n} giocatori: pochi dati per assegnare un tier.' | t: { n: minPlayers }) : ''">{{ g.tier === 'spicy' ? '🌶' : g.tier === 'few' ? '?' : g.tier }}</div>
+      <div class="items" role="list" [attr.aria-label]="g.tier === 'spicy' ? ('Spicy' | t) : g.tier === 'few' ? ('Pochi dati' | t) : 'Tier ' + g.tier">
         @for (e of g.items; track e.row.code) {
           <button class="item" role="listitem" (click)="open(e)" [title]="name(e.row.code)" [attr.aria-label]="name(e.row.code)">
             <span class="frame" [style.background]="frame(e.row.colors)">
@@ -42,18 +41,6 @@
         }
       </div>
     </section>
-  }
-
-  @if (fewData().length) {
-    <details class="low">
-      <summary>{{ 'Pochi dati ({n})' | t: { n: fewData().length } }}</summary>
-      <p class="hint">{{ 'Leader con meno di {n} giocatori: pochi dati per assegnare un tier.' | t: { n: minPlayers } }}</p>
-      <div class="chips">
-        @for (e of fewData(); track e.row.code) {
-          <button class="chip" (click)="open(e)" [title]="title(e)">{{ name(e.row.code) }} <small>{{ e.row.players }}</small></button>
-        }
-      </div>
-    </details>
   }
 
   <details class="how">

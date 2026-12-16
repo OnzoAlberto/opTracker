@@ -18,6 +18,7 @@ h2 { margin: 0; font-size: 1.5rem; color: #f5b942; }
 .tier[data-tier='A'] .badge { background: #f5b942; }
 .tier[data-tier='B'] .badge { background: #34c273; }
 .tier[data-tier='C'] .badge { background: #5a8fd6; }
+.tier[data-tier='few'] .badge { background: #3a4268; color: #cfd4ee; }
 .tier[data-tier='spicy'] .badge { background: linear-gradient(160deg, #ff7a3d, #d6336c); font-size: 1.8rem; }
 
 .items { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 12px 12px 0; min-width: 0; flex: 1; }
@@ -26,11 +27,8 @@ h2 { margin: 0; font-size: 1.5rem; color: #f5b942; }
 .art { display: block; aspect-ratio: 1; border-radius: 8px; background-size: 165%; background-position: center 18%; background-color: #0f1220; }
 .st { display: block; text-align: center; font-size: .75rem; color: #8e96b8; font-variant-numeric: tabular-nums; }
 
-.low, .how { margin-top: 16px; color: #cfd4ee; }
+.how { margin-top: 16px; color: #cfd4ee; }
 summary { cursor: pointer; font-weight: 600; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.chip { padding: 4px 10px; font-size: .8rem; }
-.chip small { color: #8e96b8; margin-left: 4px; }
 
 @media (max-width: 760px) {
   .wrap { padding: 14px 12px 32px; }
