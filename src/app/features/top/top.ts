@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
 import { Store } from '../../core/store';
-import { isLeaderCode } from '../../core/tiers';
+import { isLeaderCode, mergeRows } from '../../core/tiers';
 import { COLORS } from '../../core/catalog.utils';
 import { MultiSelect } from '../../shared/multi-select/multi-select';
 import { I18n } from '../../core/i18n/i18n';
@@ -29,7 +29,7 @@ export class Top {
   readonly detailLoading = signal(false);
 
   /** senza la voce "Other" (leader non identificati): non ha liste da mostrare */
-  readonly allRows = computed(() => (this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code)));
+  readonly allRows = computed(() => mergeRows(this.data()?.rows ?? []).filter((r) => isLeaderCode(r.code)));
 
   // filtri: colore (uno o più, basta che il leader ne abbia uno) e leader (nome o codice)
   readonly colorOptions = COLORS.map((c) => c.charAt(0).toUpperCase() + c.slice(1));

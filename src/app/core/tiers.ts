@@ -30,6 +30,29 @@ export interface TierEntry {
 /** solo i codici dei leader (es. OP09-042): "Other" e simili non sono leader */
 export const isLeaderCode = (c: string) => /^[A-Z]{1,4}\d*-\d{3}$/i.test(c.trim());
 
+/** unisce le righe con lo stesso leader (codice senza spazi, maiuscolo): i dati dei tornei a volte lo riportano con uno spazio in fondo */
+export function mergeRows(rows: TopRow[]): TopRow[] {
+  const by = new Map<string, TopRow>();
+  for (const r of rows) {
+    const code = r.code.trim();
+    const cur = by.get(code);
+    if (!cur) {
+      by.set(code, { ...r, code, colors: [...r.colors] });
+      continue;
+    }
+    cur.players += r.players;
+    cur.events += r.events;
+    cur.wins += r.wins;
+    cur.topCut += r.topCut;
+    cur.share += r.share;
+    cur.topCutShare += r.topCutShare;
+    cur.conversion = cur.share > 0 ? cur.topCutShare / cur.share : 0;
+    if (r.last > cur.last) cur.last = r.last;
+    for (const c of r.colors) if (!cur.colors.includes(c)) cur.colors.push(c);
+  }
+  return [...by.values()];
+}
+
 export function tierOf(score: number): Tier {
   return score >= THRESHOLDS.S ? 'S' : score >= THRESHOLDS.A ? 'A' : score >= THRESHOLDS.B ? 'B' : 'C';
 }
@@ -43,7 +66,7 @@ export function tierOf(score: number): Tier {
  * almeno SPICY.minCut top cut e una conversione al top cut (senza correzione) sopra la media.
  */
 export function rateTiers(rows: TopRow[]): TierEntry[] {
-  const leaders = rows.filter((r) => isLeaderCode(r.code) && r.players > 0);
+  const leaders = mergeRows(rows).filter((r) => isLeaderCode(r.code) && r.players > 0);
   const players = leaders.reduce((a, r) => a + r.players, 0);
   const cuts = leaders.reduce((a, r) => a + Math.min(r.topCut, r.players), 0);
   if (!players || !cuts) return [];

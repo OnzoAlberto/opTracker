@@ -1,5 +1,5 @@
 import { TopRow } from './models';
-import { MIN_PLAYERS, SPICY, TIERS, rateTiers, tierOf } from './tiers';
+import { MIN_PLAYERS, SPICY, TIERS, mergeRows, rateTiers, tierOf } from './tiers';
 
 const row = (code: string, players: number, topCut: number): TopRow => ({
   code,
@@ -94,6 +94,21 @@ describe('tier spicy', () => {
   it('chi ha già un tier S, A o B lo mantiene', () => {
     const r = rateTiers([...field, row('OP09-001', 25, 20)]).find((e) => e.row.code === 'OP09-001')!;
     expect(['S', 'A', 'B']).toContain(r.tier);
+  });
+});
+
+describe('mergeRows', () => {
+  it('unisce lo stesso leader scritto con uno spazio in fondo', () => {
+    const merged = mergeRows([row('OP17-039', 100, 20), row('OP17-039 ', 50, 0), row('OP01-001', 10, 1)]);
+    expect(merged.length).toBe(2);
+    const m = merged.find((r) => r.code === 'OP17-039')!;
+    expect(m.players).toBe(150);
+    expect(m.topCut).toBe(20);
+  });
+
+  it('rateTiers non mostra il doppione', () => {
+    const e = rateTiers([row('OP17-039', 100, 20), row('OP17-039 ', 50, 0), row('OP01-001', 100, 10)]);
+    expect(e.filter((x) => x.row.code === 'OP17-039').length).toBe(1);
   });
 });
 

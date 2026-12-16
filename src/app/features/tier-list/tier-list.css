@@ -22,7 +22,7 @@ h2 { margin: 0; font-size: 1.5rem; color: #f5b942; }
 .tier[data-tier='spicy'] .badge { background: linear-gradient(160deg, #ff7a3d, #d6336c); font-size: 1.8rem; }
 
 .items { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 12px 12px 0; min-width: 0; flex: 1; }
-.item { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100px; padding: 6px; text-align: left; background: #1e2340; }
+.item { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 140px; padding: 7px; text-align: left; background: #1e2340; }
 .frame { display: block; padding: 3px; border-radius: 10px; background: #5a6aa0; }
 .art { display: block; aspect-ratio: 1; border-radius: 8px; background-size: 165%; background-position: center 18%; background-color: #0f1220; }
 
@@ -32,6 +32,6 @@ summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 760px) {
   .wrap { padding: 14px 12px 32px; }
   .badge { width: 44px; font-size: 1.5rem; }
-  .items { gap: 8px; padding: 10px 10px 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+  .items { gap: 8px; padding: 10px 10px 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .item { width: auto; }
 }
