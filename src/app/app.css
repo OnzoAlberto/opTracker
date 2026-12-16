@@ -34,6 +34,10 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 
 .status { margin: 12px 24px 0; padding: 10px 14px; background: #2a2450; border: 1px solid #4a3f8a; border-radius: 8px; }
 
+.status.guest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; background: #1e2340; border-color: var(--line); }
+.status.guest button { flex: none; }
+.login { margin-left: auto; margin-right: 8px; font-weight: 700; color: #0f1220; background: var(--gold); border-color: var(--gold); }
+
 .status.warn { background: #4a2430; border-color: #8a3a4a; }
 
 .status code { background: #0005; padding: 1px 5px; border-radius: 4px; }

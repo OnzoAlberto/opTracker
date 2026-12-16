@@ -18,6 +18,9 @@
 
   <section class="access" [attr.aria-label]="'Accedi' | t">
     <app-login />
+    @if (!auth.recovery()) {
+      <button type="button" class="guest" (click)="auth.closeLogin()">← {{ 'Continua senza account' | t }}</button>
+    }
   </section>
 </main>
 <app-footer />

@@ -240,4 +240,9 @@ export const ES: Record<string, string> = {
   "Account eliminato.": "Cuenta eliminada.",
   "Dati eliminati. Per rimuovere anche l'accesso scrivi a {mail}.": "Datos eliminados. Para eliminar también el acceso, escribe a {mail}.",
   "Eliminazione non riuscita: {err}": "No se pudo eliminar: {err}",
+  "Continua senza account": "Continuar sin cuenta",
+  "Stai sfogliando come ospite. Accedi o registrati (è gratis) per salvare collezione, mazzi e wishlist.": "Estás navegando como invitado. Inicia sesión o regístrate (es gratis) para guardar tu colección, mazos y lista de deseos.",
+  "Accedi per usare questa sezione": "Inicia sesión para usar esta sección",
+  "Qui servono la tua collezione e i tuoi dati: accedi o registrati, è gratis.": "Esta sección necesita tu colección y tus datos: inicia sesión o regístrate, es gratis.",
+  "Accedi o registrati per salvare le modifiche.": "Inicia sesión o regístrate para guardar tus cambios.",
 };

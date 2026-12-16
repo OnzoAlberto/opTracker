@@ -76,6 +76,7 @@ export class Top {
   }
 
   async importList(text: string, who: string, place: number) {
+    if (this.store.needsLogin()) return;
     const label = `${this.name(this.selected()!.code)} – ${who}${place ? ` (#${place})` : ''}`;
     const d = await this.store.importTopList(text, label);
     this.store.focusDeck.set(d.id);

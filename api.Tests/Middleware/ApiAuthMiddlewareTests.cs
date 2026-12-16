@@ -17,10 +17,12 @@ public class ApiAuthMiddlewareTests
 
     private static readonly IServiceProvider Services = new ServiceCollection().AddLogging().BuildServiceProvider();
 
-    private static DefaultHttpContext Context(string path, string? bearer = null)
+    private static DefaultHttpContext Context(string path, string? bearer = null, string method = "GET", string query = "")
     {
         var ctx = new DefaultHttpContext { RequestServices = Services };
+        ctx.Request.Method = method;
         ctx.Request.Path = path;
+        ctx.Request.QueryString = new QueryString(query);
         ctx.Response.Body = new MemoryStream();
         if (bearer != null) ctx.Request.Headers.Authorization = "Bearer " + bearer;
         return ctx;
@@ -97,5 +99,56 @@ public class ApiAuthMiddlewareTests
         await mw.InvokeAsync(Context(path));
 
         Assert.True(called);
+    }
+
+    [Theory]
+    [InlineData("/api/catalog")]
+    [InlineData("/api/meta")]
+    [InlineData("/api/prices")]
+    [InlineData("/api/top/meta")]
+    [InlineData("/api/top/decks")]
+    public async Task Guests_can_read_the_shared_data_without_a_token(string path)
+    {
+        var called = false;
+        var mw = new ApiAuthMiddleware(_ => { called = true; return Task.CompletedTask; }, AuthOn(new StubHandler(_ => new HttpResponseMessage())));
+        var ctx = Context(path);
+
+        await mw.InvokeAsync(ctx);
+
+        Assert.True(called);
+        Assert.Equal(ApiAuthMiddleware.GuestUid, ctx.Who().Uid);
+    }
+
+    [Fact]
+    public async Task An_expired_token_on_a_shared_read_still_works_as_guest()
+    {
+        var handler = new StubHandler(_ => StubHandler.Json("{}", HttpStatusCode.Unauthorized));
+        var ctx = Context("/api/catalog", Token);
+
+        await new ApiAuthMiddleware(_ => Task.CompletedTask, AuthOn(handler)).InvokeAsync(ctx);
+
+        Assert.Equal(ApiAuthMiddleware.GuestUid, ctx.Who().Uid);
+    }
+
+    [Theory]
+    [InlineData("/api/collection", "GET", "")]
+    [InlineData("/api/wishlist", "GET", "")]
+    [InlineData("/api/decks", "GET", "")]
+    [InlineData("/api/me", "GET", "")]
+    [InlineData("/api/catalog/import", "POST", "")]
+    [InlineData("/api/prices/cardtrader", "POST", "")]
+    [InlineData("/api/catalog", "POST", "")]
+    [InlineData("/api/catalog", "DELETE", "")]
+    [InlineData("/api/top/meta", "GET", "?set=OP01&refresh=1")]
+    public async Task Guests_cannot_touch_personal_data_write_or_force_a_refresh(string path, string method, string query)
+    {
+        var called = false;
+        var mw = new ApiAuthMiddleware(_ => { called = true; return Task.CompletedTask; }, AuthOn(new StubHandler(_ => new HttpResponseMessage())));
+        var ctx = Context(path, null, method, query);
+
+        await mw.InvokeAsync(ctx);
+
+        Assert.False(called);
+        Assert.Equal((int)HttpStatusCode.Unauthorized, ctx.Response.StatusCode);
     }
 }

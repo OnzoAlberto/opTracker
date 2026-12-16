@@ -4,9 +4,21 @@ using OpTracker.Api.Services;
 
 namespace OpTracker.Api.Middleware;
 
-/// <summary>tutte le API richiedono un utente valido, tranne la configurazione pubblica del login</summary>
+/// <summary>
+/// tutte le API richiedono un utente valido, tranne la configurazione pubblica del login e le letture dei dati condivisi
+/// (catalogo, prezzi, meta dei tornei), che gli ospiti senza account possono solo leggere.
+/// </summary>
 public class ApiAuthMiddleware
 {
+    /// <summary>identità degli ospiti: solo lettura dei dati condivisi, mai dati personali</summary>
+    public const string GuestUid = "guest";
+
+    private static readonly string[] PublicReads = { "/api/catalog", "/api/meta", "/api/prices", "/api/top/meta", "/api/top/decks" };
+
+    /// <summary>lettura di dati condivisi consentita senza account (il parametro refresh, che interroga un sito esterno, no)</summary>
+    public static bool IsPublicRead(HttpRequest r) =>
+        HttpMethods.IsGet(r.Method) && !r.Query.ContainsKey("refresh") && PublicReads.Any(p => r.Path.Equals(p, StringComparison.OrdinalIgnoreCase));
+
     private readonly RequestDelegate _next;
     private readonly AuthService _auth;
 
@@ -37,6 +49,12 @@ public class ApiAuthMiddleware
         var who = h.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
             ? await _auth.Validate(h[7..].Trim(), ctx.RequestAborted)
             : null;
+        if (who == null && IsPublicRead(ctx.Request))
+        {
+            ctx.SetIdentity(new Identity(GuestUid, null, false));
+            await _next(ctx);
+            return;
+        }
         if (who == null)
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;

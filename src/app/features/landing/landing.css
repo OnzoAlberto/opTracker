@@ -7,7 +7,9 @@ h1 { margin: 0 0 14px; font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.1
 .features li { padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .features h2 { margin: 0 0 6px; font-size: .95rem; color: var(--gold); }
 .features p { margin: 0; font-size: .85rem; line-height: 1.4; color: var(--muted); }
-.access { display: flex; justify-content: center; }
+.access { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.guest { font: inherit; color: var(--muted); background: transparent; border: 0; cursor: pointer; text-decoration: underline; }
+.guest:hover { color: var(--text); }
 
 @media (max-width: 860px) {
   .page { grid-template-columns: 1fr; gap: 32px; padding: 20px 16px 32px; }

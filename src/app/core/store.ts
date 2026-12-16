@@ -140,10 +140,15 @@ export class Store {
     effect(() => {
       const ready = this.auth.ready();
       const who = this.auth.identity();
+      const guest = this.auth.isGuest();
       untracked(() => {
         if (!ready) return;
-        if (who) void this.init();
-        else this.reset();
+        if (who) void this.init(false);
+        else {
+          // senza account: via i dati personali di chi c'era prima, poi solo i dati condivisi
+          this.reset();
+          if (guest) void this.init(true);
+        }
       });
     });
     effect(() => {
@@ -154,18 +159,18 @@ export class Store {
     });
   }
 
-  private async init() {
+  private async init(guest: boolean) {
     const gen = ++this.gen;
     this.loaded.set(false);
     for (;;) {
       try {
-        await this.reload();
+        await this.reload(guest);
         if (gen !== this.gen) return;
         this.loaded.set(true);
         this.offline.set(false);
         return;
       } catch {
-        if (gen !== this.gen || (this.auth.enabled() && !this.auth.session())) return;
+        if (gen !== this.gen || (!guest && this.auth.enabled() && !this.auth.session())) return;
         this.offline.set(true);
         await new Promise((r) => setTimeout(r, 2000));
         if (gen !== this.gen) return;
@@ -196,7 +201,26 @@ export class Store {
     return r;
   }
 
-  async reload() {
+  /** da ospite le modifiche non sono possibili: apre l'accesso e restituisce true */
+  needsLogin(): boolean {
+    if (!this.auth.isGuest()) return false;
+    this.auth.openLogin('Accedi o registrati per salvare le modifiche.');
+    return true;
+  }
+
+  async reload(guest = false) {
+    if (guest) {
+      const [cat, meta, prices] = await Promise.all([
+        call<RawCard[]>('catalog'),
+        call<{ count: number; updatedAt: string | null }>('meta'),
+        call<{ updatedAt: string | null; currency: string; prices: Record<string, number> }>('prices'),
+      ]);
+      this.me.set({ email: null, owner: false, authEnabled: false });
+      this.ct.set(prices);
+      this.meta.set(meta);
+      this.catalog.set(cat);
+      return;
+    }
     const [cat, col, wish, hold, snaps, decks, meta, prices, me] = await Promise.all([
       call<RawCard[]>('catalog'),
       call<Record<string, number>>('collection'),
@@ -221,6 +245,7 @@ export class Store {
   }
 
   async saveDeck(d: Deck) {
+    if (this.needsLogin()) return;
     const list = this.decks();
     this.decks.set(list.some((x) => x.id === d.id) ? list.map((x) => (x.id === d.id ? d : x)) : [...list, d]);
     await call<void>(`decks/${encodeURIComponent(d.id)}`, json('PUT', d));
@@ -242,6 +267,7 @@ export class Store {
   }
 
   async deleteDeck(id: string) {
+    if (this.needsLogin()) return;
     this.decks.set(this.decks().filter((d) => d.id !== id));
     await call<void>(`decks/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }
@@ -347,6 +373,7 @@ export class Store {
   }
 
   setHolding(imageId: string, h: Holding) {
+    if (this.needsLogin()) return;
     this.holdings.set({ ...this.holdings(), [imageId]: h });
     call<void>(`holdings/${encodeURIComponent(imageId)}`, json('PUT', h)).catch(() => {});
   }
@@ -407,6 +434,7 @@ export class Store {
   }
 
   setQty(imageId: string, q: number) {
+    if (this.needsLogin()) return;
     const prev = this.qty(imageId);
     if (prev === 0 && q > 0 && !this.holdings()[imageId])
       this.setHolding(imageId, { buy: 0, since: this.today() });
@@ -423,6 +451,7 @@ export class Store {
   }
 
   setWanted(imageId: string, q: number) {
+    if (this.needsLogin()) return;
     const next = { ...this.wishlist() };
     if (q <= 0) delete next[imageId];
     else next[imageId] = q;
@@ -502,6 +531,7 @@ export class Store {
   }
 
   async importCollection(file: File) {
+    if (this.needsLogin()) return;
     const data = JSON.parse(await file.text()) as Record<string, number>;
     const clean: Record<string, number> = {};
     for (const [k, v] of Object.entries(data)) if (Number.isInteger(v) && v > 0) clean[k] = v;

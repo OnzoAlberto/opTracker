@@ -240,4 +240,9 @@ export const EN: Record<string, string> = {
   "Account eliminato.": "Account deleted.",
   "Dati eliminati. Per rimuovere anche l'accesso scrivi a {mail}.": "Data deleted. To remove your login too, write to {mail}.",
   "Eliminazione non riuscita: {err}": "Deletion failed: {err}",
+  "Continua senza account": "Continue without an account",
+  "Stai sfogliando come ospite. Accedi o registrati (è gratis) per salvare collezione, mazzi e wishlist.": "You are browsing as a guest. Log in or sign up (it's free) to save your collection, decks and wishlist.",
+  "Accedi per usare questa sezione": "Log in to use this section",
+  "Qui servono la tua collezione e i tuoi dati: accedi o registrati, è gratis.": "This section needs your collection and your data: log in or sign up, it's free.",
+  "Accedi o registrati per salvare le modifiche.": "Log in or sign up to save your changes.",
 };

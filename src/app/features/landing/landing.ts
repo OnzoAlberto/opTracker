@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Auth } from '../../core/auth';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { Footer } from '../../shared/footer/footer';
 import { Login } from '../login/login';
@@ -11,6 +12,8 @@ import { Login } from '../login/login';
   styleUrl: './landing.css',
 })
 export class Landing {
+  constructor(readonly auth: Auth) {}
+
   readonly features = [
     { title: 'Collezione e set', text: 'Segna le copie che possiedi, versione per versione, e vedi cosa ti manca per completare ogni set.' },
     { title: 'Mazzi e regole', text: 'Costruisci mazzi con regole e banlist ufficiali, prova la mano iniziale e stampa i proxy.' },

@@ -54,7 +54,23 @@ export class Auth {
     if (!this.enabled()) return 'local';
     return this.session() && !this.recovery() ? this.session()!.email || 'utente' : null;
   });
-  readonly showLogin = computed(() => this.ready() && this.enabled() && this.identity() === null);
+  /** senza account: l'app si può sfogliare in sola lettura finché non serve accedere */
+  readonly isGuest = computed(() => this.ready() && this.enabled() && this.identity() === null);
+  /** schermata di accesso aperta (con "Accedi", per una modifica, o da un link ricevuto per email) */
+  readonly loginOpen = signal(false);
+  readonly showLogin = computed(() => this.isGuest() && (this.loginOpen() || !!this.recovery() || !!this.flash()));
+
+  /** apre la schermata di accesso, con un messaggio opzionale */
+  openLogin(message?: string) {
+    this.flash.set(message ? { kind: 'ok', text: message } : null);
+    this.loginOpen.set(true);
+  }
+
+  /** torna a sfogliare senza account */
+  closeLogin() {
+    this.flash.set(null);
+    this.loginOpen.set(false);
+  }
 
   constructor() {
     authHook.token = () => this.accessToken();
@@ -128,6 +144,7 @@ export class Auth {
     }
     this.store(s);
     this.session.set(s);
+    this.loginOpen.set(false);
   }
 
   private fromResponse(j: Record<string, unknown>): Session {
@@ -202,6 +219,7 @@ export class Auth {
     this.store(null);
     this.recovery.set(null);
     this.session.set(null);
+    this.loginOpen.set(false);
     this.flash.set(message ? { kind: 'err', text: message } : null);
   }
 

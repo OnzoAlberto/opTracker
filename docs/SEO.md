@@ -21,17 +21,20 @@ Obiettivo: far trovare One Piece Collection a chi cerca un tracker di collezione
 One Piece TCG collection tracker · One Piece card game deck builder · OPTCG banlist · prezzi carte One Piece (CardTrader) · One Piece TCG top deck · One Piece card game proxy.
 Usale in modo naturale nei titoli e nei testi delle pagine pubbliche, senza ripeterle a forza.
 
-## Limite attuale
+## Pagine pubbliche
 
-Tutto ciò che sta dietro il login non è indicizzabile, ed è corretto: sono dati personali. Oggi Google vede una sola pagina pubblica. Per posizionarsi su più ricerche servono più pagine pubbliche con contenuto utile.
+- **Modalità ospite**: senza account si sfogliano catalogo, prezzi e top deck in sola lettura (`/api/catalog`, `/api/meta`, `/api/prices`, `/api/top/*` in GET, senza `refresh`). Le sezioni personali (mazzi, wishlist, portafoglio) e ogni modifica rimandano all'accesso. Le regole stanno in `ApiAuthMiddleware`.
+- **Pagine dei set per Google**: `/sets` (elenco) e `/sets/op01`, `/sets/st01`… sono HTML generato dal backend (`SetPages`, `PagesController`) con titolo, descrizione, indirizzo canonico e tabella delle carte: Google le legge senza eseguire JavaScript. Ogni pagina rimanda all'app con `/?set=OP01`.
+- **Sitemap**: `sitemap.xml` è un indice che rimanda a `sitemap-main.xml` (home, statica) e a `/sitemap-sets.xml` (generata dal catalogo). In Search Console basta aver inviato `sitemap.xml`; se la sitemap risulta "Impossibile recuperare", reinviala.
+- I set sono raggruppati per prefisso del codice (OP01, ST01, EB01, PRB01, P…) e contano solo le carte base, non le alt art.
 
 ## Prossimi passi (in ordine di resa)
 
-1. **Pagine pubbliche con indirizzo proprio** (per esempio `/banlist`, `/set/op01`): lista carte di ogni set, banlist aggiornata, regole del formato. Richiedono routing e prerendering di Angular (`@angular/ssr` o prerender statico), così Google riceve HTML già pronto.
-2. **Immagini**: `alt` descrittivi e immagine di anteprima social 1200×630 (ora è il logo, piccolo).
-3. **Prestazioni**: controlla Lighthouse (Core Web Vitals); il bundle iniziale è già sotto 500 kB.
-4. **Link in ingresso**: presenta il progetto nelle community di One Piece TCG (Reddit r/OPTCG, Discord italiani e internazionali, gruppi Facebook) e nel repository GitHub (descrizione e topic: `one-piece-tcg`, `optcg`, `collection-tracker`).
-5. **Aggiornamenti regolari**: banlist e regole cambiano spesso: una pagina tenuta aggiornata attira ricerche ricorrenti.
+1. **Pagine di altro tipo**: singole carte (`/cards/op01-001`), banlist, regole del formato. Stesso metodo dei set.
+2. **Immagini**: immagine di anteprima social 1200×630 (ora è il logo, piccolo) e, nelle pagine dei set, le immagini delle carte con `alt`.
+3. **Link in ingresso**: presenta il progetto nelle community di One Piece TCG (Reddit r/OPTCG, Discord, gruppi Facebook) e nel repository GitHub (descrizione e topic: `one-piece-tcg`, `optcg`, `collection-tracker`).
+4. **Aggiornamenti regolari**: prezzi e catalogo aggiornati tengono vive le pagine.
+5. **Dominio proprio** quando vorrai spingere davvero la SEO.
 
 ## Cosa non serve
 

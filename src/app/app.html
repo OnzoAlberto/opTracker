@@ -15,6 +15,9 @@
         <button [class.on]="view() === 'wishlist'" (click)="go('wishlist')">{{ 'Wishlist' | t }}</button>
         <button [class.on]="view() === 'portfolio'" (click)="go('portfolio')">{{ 'Portafoglio' | t }}</button>
     </div>
+    @if (auth.isGuest()) {
+    <button class="login" (click)="auth.openLogin()">{{ 'Accedi' | t }}</button>
+    }
     <div class="menu">
         <button class="gear" (click)="menuOpen.set(!menuOpen())" [attr.aria-label]="'Menu' | t" [title]="'Menu' | t">⚙</button> @if (menuOpen()) {
         <div class="backdrop" (click)="menuOpen.set(false)"></div>
@@ -26,7 +29,9 @@
           <input type="file" accept=".json" multiple hidden (change)="importFiles($event); menuOpen.set(false)" />
         </label>
             }
+            @if (!auth.isGuest()) {
             <button (click)="exportCollection(); menuOpen.set(false)">{{ '⭳ Esporta collezione' | t }}</button>
+            }
             @if (store.me().authEnabled) {
             <div class="info">{{ store.me().email }}</div>
             <button (click)="store.logout(); menuOpen.set(false)">{{ '⎋ Esci' | t }}</button>
@@ -34,7 +39,9 @@
             <button class="danger" (click)="deleteOpen.set(true); menuOpen.set(false)">{{ '🗑 Elimina account' | t }}</button>
             }
             }
+            @if (!auth.isGuest()) {
             <div class="info">{{ '{n} carte possedute' | t: { n: totalCopies() } }}@if (store.meta().count) { · {{ 'catalogo {n} versioni, aggiornato il {date}' | t: { n: store.meta().count, date: updated() } }} · {{ 'prezzi {source}' | t: { source: store.priceSource() } }} }</div>
+            }
             <label class="lang">{{ 'Lingua' | t }}
                 <select (change)="i18n.setLang($any($event.target).value)" [attr.aria-label]="'Lingua' | t">
                     @for (l of languages; track l.code) {<option [value]="l.code" [selected]="l.code === i18n.lang()">{{ l.label }}</option>}
@@ -45,9 +52,16 @@
     </div>
 </header>
 
+@if (auth.isGuest()) {
+<p class="status guest">
+    <span>{{ 'Stai sfogliando come ospite. Accedi o registrati (è gratis) per salvare collezione, mazzi e wishlist.' | t }}</span>
+</p>
+}
+
 @if (store.offline()) {
 <p class="status warn">{{ 'Backend non raggiungibile: avvia dotnet run nella cartella api. Riprovo in automatico…' | t }}</p>
-} @if (!store.loaded()) { } @else if (view() === 'decks') {
+} @if (!store.loaded()) { } @else if (locked()) {
+<app-login-required /> } @else if (view() === 'decks') {
 <app-decks /> } @else if (view() === 'portfolio') {
 <app-portfolio />
 } @else if (view() === 'wishlist') {

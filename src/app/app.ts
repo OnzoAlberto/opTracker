@@ -12,11 +12,12 @@ import { Top } from './features/top/top';
 import { Wishlist } from './features/wishlist/wishlist';
 import { DeleteAccount } from './shared/delete-account/delete-account';
 import { Footer } from './shared/footer/footer';
+import { LoginRequired } from './shared/login-required/login-required';
 import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, Footer, DeleteAccount, TPipe],
+  imports: [Collection, Decks, Top, Wishlist, Portfolio, Landing, Toasts, Footer, DeleteAccount, LoginRequired, TPipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
@@ -27,6 +28,9 @@ export class App {
   readonly busy = signal(false);
 
   readonly languages = LANGUAGES;
+
+  /** da ospite si vedono catalogo e top deck; le sezioni personali chiedono l'accesso */
+  readonly locked = computed(() => this.auth.isGuest() && !['collection', 'top'].includes(this.view()));
 
   constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n) {
     loadAnalytics();

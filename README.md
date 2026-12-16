@@ -65,3 +65,7 @@ Prova locale: `docker build -t optracker .` e `docker run -p 8080:8080 -e PORT=8
 ## Dati del sito da personalizzare
 
 In `src/app/core/site.ts`: nome del titolare, email di contatto per la privacy, link Ko-fi e indirizzo pubblico. I testi legali (`src/app/shared/legal/legal.content.ts`) sono un modello generico: rileggili e adattali. La strategia SEO è in `docs/SEO.md`.
+
+## Modalità ospite e pagine pubbliche
+
+Senza account si sfogliano catalogo, prezzi e top deck in sola lettura; mazzi, wishlist, portafoglio e ogni modifica chiedono l'accesso. Il backend pubblica anche `/sets` e `/sets/<codice>` (HTML per i motori di ricerca) e `/sitemap-sets.xml`. Dettagli in `docs/SEO.md`.
