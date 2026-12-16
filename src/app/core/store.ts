@@ -54,6 +54,18 @@ export class Store {
     return m;
   });
 
+  /** immagine alternativa (parallel / alt art) di ogni codice, se esiste: prima le _p1, _p2…, poi le altre varianti (non le promo _pr) */
+  readonly altImageByCode = computed(() => {
+    const m = new Map<string, { rank: number; id: string; image: string }>();
+    for (const r of this.catalog()) {
+      if (!r.card_image || r.card_image_id === r.card_set_id) continue;
+      const rank = /_p\d+$/i.test(r.card_image_id) ? 0 : /_pr\d*$/i.test(r.card_image_id) ? 2 : 1;
+      const cur = m.get(r.card_set_id);
+      if (!cur || rank < cur.rank || (rank === cur.rank && r.card_image_id < cur.id)) m.set(r.card_set_id, { rank, id: r.card_image_id, image: r.card_image });
+    }
+    return new Map([...m].map(([k, v]) => [k, v.image]));
+  });
+
   readonly priceByCode = computed(() => {
     const m = new Map<string, number>();
     for (const r of this.catalog()) {

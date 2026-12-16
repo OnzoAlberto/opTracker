@@ -68,7 +68,7 @@ export class TierList {
   }
 
   image(code: string): string {
-    return this.store.imageByCode().get(code) ?? '';
+    return this.store.altImageByCode().get(code) ?? this.store.imageByCode().get(code) ?? '';
   }
 
   /** cornice del colore del leader; per i multicolore a fasce uguali (metà e metà con due colori) */

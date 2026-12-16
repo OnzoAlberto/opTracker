@@ -98,6 +98,20 @@ describe('Store', () => {
     });
   });
 
+  describe('immagine alternativa', () => {
+    it('sceglie la parallel (_p1) prima delle altre varianti, mai la promo, e niente se non esiste', () => {
+      store.catalog.set([
+        card({ card_image: 'base.png' }),
+        card({ card_image_id: 'OP01-001_pr1', card_image: 'promo.png' }),
+        card({ card_image_id: 'OP01-001_p2', card_image: 'p2.png' }),
+        card({ card_image_id: 'OP01-001_p1', card_image: 'p1.png' }),
+        card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002', card_image: 'solo-base.png' }),
+      ]);
+      expect(store.altImageByCode().get('OP01-001')).toBe('p1.png');
+      expect(store.altImageByCode().has('OP01-002')).toBe(false);
+    });
+  });
+
   describe('collezione', () => {
     beforeEach(() => {
       store.catalog.set([card({}), card({ card_image_id: 'OP01-001_p1', market_price: '9.00' }), card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002', card_name: 'Nami' })]);
