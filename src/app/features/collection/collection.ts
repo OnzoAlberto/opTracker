@@ -48,7 +48,8 @@ export class Collection {
     const cs = this.selectedSet()?.cards ?? [];
     return {
       types: this.uniq(cs.map((c) => c.type)),
-      colors: COLORS.filter((k) => cs.some((c) => this.colors(c.color).includes(k))).map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
+      // sempre tutti e sei i colori, anche se il set selezionato ne ha meno (es. OP-01 non ha nero e giallo)
+      colors: COLORS.map((c) => c.charAt(0).toUpperCase() + c.slice(1)),
       costs: this.uniq(cs.map((c) => c.cost), true),
       attrs: this.uniq(cs.flatMap((c) => c.attribute.split('/'))),
       counters: this.uniq(cs.map((c) => c.counter), true),

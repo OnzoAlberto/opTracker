@@ -37,9 +37,10 @@ describe('filtri della collezione (scelta multipla)', () => {
     expect(codes(make(cards))).toEqual(['A', 'B', 'C', 'D']);
   });
 
-  it('le opzioni colore sono solo i sei colori, anche con doppi colori scritti con lo spazio', () => {
-    const c = make([...cards, card('E', { color: 'Character' }), card('F', { color: '' })]);
-    expect(c.options().colors).toEqual(['Red', 'Green', 'Blue']);
+  it('le opzioni colore sono sempre i sei colori, anche se il set ne ha meno o ha dati strani', () => {
+    const all = ['Red', 'Green', 'Blue', 'Purple', 'Black', 'Yellow'];
+    expect(make(cards).options().colors).toEqual(all);
+    expect(make([card('E', { color: 'Character' }), card('F', { color: '' })]).options().colors).toEqual(all);
   });
 
   it('più colori nello stesso filtro si sommano (rosso e verde)', () => {
