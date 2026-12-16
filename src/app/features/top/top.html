@@ -96,7 +96,7 @@
           @for (r of d.results; track $index) {
             <div class="res">
               <span class="place">{{ r.place ? '#' + r.place : '–' }}</span>
-              <span class="who">{{ r.player }}<small>{{ r.tournament }} · {{ r.date }} · {{ '{n} giocatori' | t: { n: r.players } }}</small></span>
+              <span class="who">{{ r.player }}<small>{{ r.tournament }} · {{ r.date }}@if (r.players) { · {{ '{n} giocatori' | t: { n: r.players } }}}@if (r.source === 'topdecks') { · onepiecetopdecks.com}</small></span>
               <button (click)="importList(r.text, r.player, r.place)">{{ 'Importa lista' | t }}</button>
             </div>
           }

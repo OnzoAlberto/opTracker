@@ -58,3 +58,9 @@ Cloudflare Web Analytics (gratuito, senza cookie, non serve spostare il dominio)
 - Punteggio 0–100 = 60 punti dalla conversione al top cut rispetto alla media (correzione bayesiana) + 40 dalla quota di giocatori (massimo al 12%). Soglie: S ≥ 75, A ≥ 58, B ≥ 40, il resto C; sotto 20 giocatori il leader resta senza tier. I valori sono costanti in `tiers.ts`.
 - Tier **spicy** (🌶, dopo la C): per chi sarebbe in C o senza tier ma ha quota < 3%, almeno 10 giocatori, almeno 2 top cut e una conversione al top cut sopra la media del campo. Costante `SPICY` in `tiers.ts`.
 - Cliccando un leader si apre `/top?set=…&size=…&leader=…`.
+
+## Liste da onepiecetopdecks.com
+
+- Oltre a Egman, le liste dei mazzi (scheda Top) includono quelle di onepiecetopdecks.com: solo formato inglese, espansione attuale e precedente, solo tornei grandi (FS, TC, regional…), solo liste con autore e piazzamento e 51 carte.
+- Niente doppioni con Egman: una lista è scartata se ha le stesse carte di una già presente o lo stesso giocatore nello stesso giorno.
+- Se il sito cambia struttura o non risponde, la fonte restituisce una lista vuota e restano i dati Egman. Cache su disco 12 ore (`data/stats/topdecks-<set>.json`).

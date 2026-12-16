@@ -89,7 +89,7 @@ export interface TopMeta { fetchedAt: string; sets: string[]; set: string; size:
 export interface TopDetail {
   fetchedAt: string; decks: number;
   core: { code: string; pct: number; qty: number }[];
-  results: { tournament: string; date: string; players: number; place: number; player: string; text: string }[];
+  results: { tournament: string; date: string; players: number; place: number; player: string; text: string; source?: string }[];
 }
 
 export interface Deck {

@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<Db>();
         services.AddSingleton<AuthService>();
+        services.AddSingleton<TopDecksSource>();
         services.AddSingleton<TopService>();
         services.AddSingleton<CardTraderService>();
         services.AddSingleton<CatalogImportService>();

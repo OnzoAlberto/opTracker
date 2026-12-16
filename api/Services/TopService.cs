@@ -7,7 +7,8 @@ public class TopService
 {
     private readonly IWebHostEnvironment _env;
     private readonly IHttpClientFactory _f;
-    public TopService(IWebHostEnvironment env, IHttpClientFactory f) { _env = env; _f = f; }
+    private readonly TopDecksSource _ext;
+    public TopService(IWebHostEnvironment env, IHttpClientFactory f, TopDecksSource ext) { _env = env; _f = f; _ext = ext; }
 
     const string Url = "https://deckbuilder.egmanevents.com/api/tournaments/optcg";
     readonly SemaphoreSlim Gate = new(1, 1);
@@ -86,9 +87,10 @@ public class TopService
                     res.Add((Str(t, "start_date"), place == 0 ? 999 : place, new
                     {
                         tournament = Str(t, "tournament_name"), date = Str(t, "start_date"), players = Int(t, "player_count"),
-                        place, player = Str(p, "player_name"), text,
+                        place, player = Str(p, "player_name"), text, source = "egman",
                     }, cards));
                 }
+            await AddExternal(all, set, sizeArg, leader, res);
             var n = res.Count;
             var core = res.SelectMany(r => r.cards).GroupBy(k => k.Key)
                 .Select(g => new { code = g.Key, pct = 100.0 * g.Count() / Math.Max(1, n), qty = (int)Math.Round(g.Average(k => (double)k.Value)) })
@@ -97,6 +99,29 @@ public class TopService
             return (new { fetchedAt = at, decks = n, core, results }, "");
         }
     }
+
+    /// <summary>
+    /// Aggiunge le liste di onepiecetopdecks.com (formato inglese) per l'espansione attuale e la precedente, senza doppioni:
+    /// una lista è doppia se ha le stesse carte di una di Egman o lo stesso giocatore nello stesso giorno.
+    /// </summary>
+    async Task AddExternal(JsonArray all, string set, string? sizeArg, string leader, List<(string date, int place, object item, Dictionary<string, int> cards)> res)
+    {
+        var sets = all.Select(t => Str(t, "set_group")).Where(s => s != "").Distinct().OrderByDescending(s => s, StringComparer.Ordinal).ToList();
+        var key = set != "" ? set : sets.FirstOrDefault() ?? "";
+        if (Size(sizeArg) == "small" || key == "" || !sets.Take(2).Contains(key)) return;
+
+        var sigs = new HashSet<string>(res.Select(r => Sig(leader, r.cards)));
+        var people = new HashSet<string>(res.Select(r => $"{((dynamic)r.item).player}|{r.date}".ToLowerInvariant()));
+        foreach (var d in await _ext.GetAsync(key))
+        {
+            if (d.Leader != leader || !sigs.Add(Sig(leader, d.Cards)) || !people.Add($"{d.Player}|{d.Date}".ToLowerInvariant())) continue;
+            var text = string.Join("\n", d.Cards.Select(k => $"{k.Value}x{k.Key}"));
+            res.Add((d.Date, d.Place, new { tournament = d.Tournament, date = d.Date, players = 0, place = d.Place, player = d.Player, text, source = "topdecks" }, d.Cards));
+        }
+    }
+
+    static string Sig(string leader, Dictionary<string, int> cards) =>
+        string.Join(",", cards.Where(k => k.Key != leader).OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{k.Key}:{k.Value}"));
 
     class Row { public string Code = ""; public List<string> Colors = new(); public int Players, Events, Wins, TopCut, Decks; public string Last = ""; }
 
