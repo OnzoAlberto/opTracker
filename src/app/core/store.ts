@@ -66,6 +66,17 @@ export class Store {
     return new Map([...m].map(([k, v]) => [k, v.image]));
   });
 
+  /** codici che il catalogo conosce solo come carte non Leader (es. un codice sbagliato nei dati dei tornei): non sono leader */
+  readonly nonLeaderCodes = computed(() => {
+    const leader = new Set<string>();
+    const known = new Set<string>();
+    for (const r of this.catalog()) {
+      known.add(r.card_set_id);
+      if ((r.card_type ?? '').toLowerCase() === 'leader') leader.add(r.card_set_id);
+    }
+    return new Set([...known].filter((c) => !leader.has(c)));
+  });
+
   readonly priceByCode = computed(() => {
     const m = new Map<string, number>();
     for (const r of this.catalog()) {

@@ -112,6 +112,19 @@ describe('Store', () => {
     });
   });
 
+  describe('codici non leader', () => {
+    it('contiene i codici noti al catalogo solo come carte non Leader', () => {
+      store.catalog.set([
+        card({ card_set_id: 'OP17-049', card_image_id: 'OP17-049', card_type: 'Character' }),
+        card({ card_set_id: 'OP17-099', card_image_id: 'OP17-099', card_type: 'Leader' }),
+        card({ card_set_id: 'OP17-099', card_image_id: 'OP17-099_p1', card_type: 'Leader' }),
+      ]);
+      expect(store.nonLeaderCodes().has('OP17-049')).toBe(true);
+      expect(store.nonLeaderCodes().has('OP17-099')).toBe(false);
+      expect(store.nonLeaderCodes().has('ST38-001')).toBe(false);
+    });
+  });
+
   describe('collezione', () => {
     beforeEach(() => {
       store.catalog.set([card({}), card({ card_image_id: 'OP01-001_p1', market_price: '9.00' }), card({ card_set_id: 'OP01-002', card_image_id: 'OP01-002', card_name: 'Nami' })]);
