@@ -112,3 +112,21 @@ export interface CompareRow {
   known: boolean;
   price: number;
 }
+
+/** campo toccato a mano di una carta del catalogo (sezione admin) */
+export interface AdminField {
+  field: string;
+  mine: string | null;
+  api: string | null;
+  conflict: boolean;
+}
+
+/** carta creata o modificata a mano */
+export interface AdminCard {
+  imageId: string;
+  setId: string | null;
+  name: string | null;
+  setName: string | null;
+  custom: boolean;
+  fields: AdminField[];
+}

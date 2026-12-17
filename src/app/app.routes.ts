@@ -5,8 +5,9 @@ import { Portfolio } from './features/portfolio/portfolio';
 import { TierList } from './features/tier-list/tier-list';
 import { Top } from './features/top/top';
 import { Wishlist } from './features/wishlist/wishlist';
+import { AdminCatalog } from './features/admin-catalog/admin-catalog';
 
-export const VIEWS = ['tiers', 'collection', 'decks', 'top', 'wishlist', 'portfolio'] as const;
+export const VIEWS = ['tiers', 'collection', 'decks', 'top', 'wishlist', 'portfolio', 'admin'] as const;
 export type View = (typeof VIEWS)[number];
 
 const BRAND = 'One Piece Collection';
@@ -20,6 +21,7 @@ export const routes: Routes = [
   { path: 'top', component: Top, title: `Top decks | ${BRAND}` },
   { path: 'wishlist', component: Wishlist, title: `Wishlist | ${BRAND}` },
   { path: 'portfolio', component: Portfolio, title: `Portfolio | ${BRAND}` },
+  { path: 'admin', component: AdminCatalog, title: `Catalog admin | ${BRAND}` },
   { path: '**', redirectTo: '' },
 ];
 

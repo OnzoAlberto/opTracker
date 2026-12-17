@@ -45,4 +45,14 @@ public static partial class Check
         return null;
     }
 
+    /// <summary>un campo di carta inserito a mano: testo corto; l'immagine deve essere un indirizzo https</summary>
+    public static string? CardField(string field, string? v)
+    {
+        if (v == null) return null;
+        if (v.Length > 300) return $"{field} is too long (max 300 characters).";
+        if (field == "card_image" && v.Trim() != "" &&
+            !(Uri.TryCreate(v.Trim(), UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps))
+            return "The image must be an https address.";
+        return null;
+    }
 }

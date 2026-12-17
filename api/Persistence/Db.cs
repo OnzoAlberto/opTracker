@@ -17,6 +17,7 @@ public class Db
     private readonly ConcurrentDictionary<string, Lazy<UserData>> _users = new();
     private Dictionary<string, CardRow> _catalog;
     private PricesFile _prices;
+    private Dictionary<string, CardOverride> _overrides;
     public string Dir => _dir;
 
     public Db(IWebHostEnvironment env, IConfiguration cfg)
@@ -37,6 +38,7 @@ public class Db
             .Where(c => c.CardImageId != null)
             .GroupBy(c => c.CardImageId!)
             .ToDictionary(g => g.Key, g => g.First()) ?? new();
+        _overrides = Read<Dictionary<string, CardOverride>>(_blob, "catalog-overrides.json", Global) ?? new();
         _prices = Read<PricesFile>(_blob, "prices-cardtrader.json", Global) ?? new();
     }
 
@@ -83,10 +85,160 @@ public class Db
         lock (_lock)
         {
             foreach (var c in items)
-                if (!string.IsNullOrEmpty(c.CardImageId) && !string.IsNullOrEmpty(c.CardSetId))
-                    _catalog[c.CardImageId] = c;
-            _blob.Save("catalog.json", JsonSerializer.Serialize(_catalog.Values.ToList()), Global);
+            {
+                if (string.IsNullOrEmpty(c.CardImageId) || string.IsNullOrEmpty(c.CardSetId)) continue;
+                var row = c;
+                if (_overrides.TryGetValue(c.CardImageId, out var ov) && _catalog.TryGetValue(c.CardImageId, out var mine))
+                    row = ApplyOverride(c, mine, ov);
+                _catalog[c.CardImageId] = row;
+            }
+            Persist();
             return _catalog.Count;
+        }
+    }
+
+    /// <summary>
+    /// una carta toccata a mano riceve i dati delle API: i campi non modificati si aggiornano, quelli modificati restano miei;
+    /// se le API li hanno cambiati rispetto a quanto avevo visto, nasce un conflitto da risolvere
+    /// </summary>
+    private CardRow ApplyOverride(CardRow api, CardRow mine, CardOverride ov)
+    {
+        ov.Custom = false; // ora le API conoscono la carta
+        foreach (var f in ov.Edits.Keys.ToList())
+        {
+            var a = CardFields.Norm(CardFields.Get(api, f));
+            var m = CardFields.Norm(CardFields.Get(mine, f));
+            if (a == m)
+            {
+                ov.Edits.Remove(f);
+                ov.Conflicts.Remove(f);
+                continue;
+            }
+            CardFields.Set(api, f, CardFields.Get(mine, f));
+            if (a != CardFields.Norm(ov.Edits[f])) ov.Conflicts[f] = a;
+            else ov.Conflicts.Remove(f);
+        }
+        Tidy(api.CardImageId!, ov);
+        return api;
+    }
+
+    private void Tidy(string id, CardOverride ov)
+    {
+        if (!ov.Custom && ov.Edits.Count == 0 && ov.Conflicts.Count == 0) _overrides.Remove(id);
+        else _overrides[id] = ov;
+    }
+
+    private void Persist()
+    {
+        _blob.Save("catalog.json", JsonSerializer.Serialize(_catalog.Values.ToList()), Global);
+        _blob.Save("catalog-overrides.json", JsonSerializer.Serialize(_overrides), Global);
+    }
+
+    /// <summary>carta creata a mano; false se l'identificativo esiste già</summary>
+    public bool CreateCard(CardRow c)
+    {
+        lock (_lock)
+        {
+            if (string.IsNullOrEmpty(c.CardImageId) || _catalog.ContainsKey(c.CardImageId)) return false;
+            var card = CardFields.Clone(c);
+            card.MarketPrice = null;
+            foreach (var f in CardFields.Editable)
+            {
+                var v = CardFields.Norm(CardFields.Get(card, f));
+                CardFields.Set(card, f, v);
+            }
+            var ov = new CardOverride { Custom = true };
+            foreach (var f in CardFields.Editable)
+                if (CardFields.Get(card, f) != null) ov.Edits[f] = null;
+            _catalog[card.CardImageId!] = card;
+            _overrides[card.CardImageId!] = ov;
+            Persist();
+            return true;
+        }
+    }
+
+    /// <summary>modifica a mano alcuni campi; i campi che cambiano diventano "miei" e restano tali finché non li allineo alle API</summary>
+    public bool EditCard(string id, IDictionary<string, string?> values)
+    {
+        lock (_lock)
+        {
+            if (!_catalog.TryGetValue(id, out var current)) return false;
+            var card = CardFields.Clone(current);
+            var ov = _overrides.GetValueOrDefault(id) ?? new CardOverride();
+            foreach (var (f, raw) in values)
+            {
+                if (!CardFields.Editable.Contains(f)) continue;
+                var v = CardFields.Norm(raw);
+                var cur = CardFields.Norm(CardFields.Get(card, f));
+                if (v == cur) continue;
+                if (!ov.Edits.ContainsKey(f)) ov.Edits[f] = cur; // il valore di prima è quello delle API
+                CardFields.Set(card, f, v);
+                if (v == CardFields.Norm(ov.Edits[f]) && !ov.Conflicts.ContainsKey(f)) ov.Edits.Remove(f); // tornato come le API
+            }
+            _catalog[id] = card;
+            Tidy(id, ov);
+            Persist();
+            return true;
+        }
+    }
+
+    /// <summary>risolve un campo: "api" lo allinea alle API, "mine" tiene il mio (con un valore corretto, se dato)</summary>
+    public bool ResolveCard(string id, string field, string action, string? value)
+    {
+        lock (_lock)
+        {
+            if (!_catalog.TryGetValue(id, out var current) || !_overrides.TryGetValue(id, out var ov) || !ov.Edits.ContainsKey(field)) return false;
+            var card = CardFields.Clone(current);
+            var api = CardFields.Norm(ov.Conflicts.TryGetValue(field, out var cv) ? cv : ov.Edits[field]);
+            if (action == "api")
+            {
+                CardFields.Set(card, field, api);
+                ov.Edits.Remove(field);
+            }
+            else
+            {
+                var v = value != null ? CardFields.Norm(value) : CardFields.Norm(CardFields.Get(card, field));
+                CardFields.Set(card, field, v);
+                if (v == api) ov.Edits.Remove(field);
+                else ov.Edits[field] = api; // d'ora in poi il confronto parte da questo valore delle API
+            }
+            ov.Conflicts.Remove(field);
+            _catalog[id] = card;
+            Tidy(id, ov);
+            Persist();
+            return true;
+        }
+    }
+
+    /// <summary>elimina una carta creata a mano (quelle delle API non si eliminano)</summary>
+    public bool DeleteCard(string id)
+    {
+        lock (_lock)
+        {
+            if (!_overrides.TryGetValue(id, out var ov) || !ov.Custom) return false;
+            _catalog.Remove(id);
+            _overrides.Remove(id);
+            Persist();
+            return true;
+        }
+    }
+
+    /// <summary>carte create o modificate a mano, con i campi toccati</summary>
+    public List<OverrideCard> Overrides()
+    {
+        lock (_lock)
+        {
+            var list = new List<OverrideCard>();
+            foreach (var (id, ov) in _overrides)
+            {
+                if (!_catalog.TryGetValue(id, out var card)) continue;
+                var fields = ov.Edits
+                    .Select(e => new OverrideField(e.Key, CardFields.Get(card, e.Key),
+                        ov.Conflicts.TryGetValue(e.Key, out var c) ? c : e.Value, ov.Conflicts.ContainsKey(e.Key)))
+                    .OrderByDescending(x => x.Conflict).ThenBy(x => x.Field).ToList();
+                list.Add(new OverrideCard(id, card.CardSetId, card.CardName, card.SetName, ov.Custom, fields));
+            }
+            return list.OrderByDescending(x => x.Fields.Any(f => f.Conflict)).ThenBy(x => x.ImageId, StringComparer.Ordinal).ToList();
         }
     }
 

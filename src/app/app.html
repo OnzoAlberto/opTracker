@@ -26,6 +26,7 @@
             @if (store.me().owner) {
             <button (click)="importApi(); menuOpen.set(false)" [disabled]="busy()">{{ '⟳ Aggiorna catalogo' | t }}</button>
             <button (click)="syncPrices(); menuOpen.set(false)" [disabled]="busy()">{{ '€ Aggiorna prezzi (CardTrader)' | t }}</button>
+            <button (click)="goAdmin()">{{ '🛠 Catalogo (admin)' | t }}</button>
             <label class="btn">{{ '⭱ Carica JSON catalogo' | t }}
           <input type="file" accept=".json" multiple hidden (change)="importFiles($event); menuOpen.set(false)" />
         </label>

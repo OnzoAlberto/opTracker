@@ -1,0 +1,137 @@
+<section class="page">
+  @if (!store.me().owner) {
+    <p class="hint big">{{ 'Sezione riservata all\'amministratore.' | t }}</p>
+  } @else {
+    <div class="bar">
+      <h2>{{ 'Catalogo (admin)' | t }}</h2>
+      <button class="primary" (click)="openNew()">+ {{ 'Aggiungi carta' | t }}</button>
+    </div>
+    @if (error()) {
+      <p class="err">{{ error() }}</p>
+    }
+
+    <h3>{{ 'Conflitti con le API' | t }} ({{ conflicts().length }})</h3>
+    @if (conflicts().length === 0) {
+      <p class="hint">{{ 'Nessun conflitto: i valori modificati a mano non sono stati cambiati dalle API.' | t }}</p>
+    } @else {
+      <p class="hint">{{ 'Le API hanno cambiato un valore che avevi modificato tu. Finché non scegli, resta il tuo.' | t }}</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'Carta' | t }}</th>
+              <th>{{ 'Campo' | t }}</th>
+              <th>{{ 'Il mio valore' | t }}</th>
+              <th>{{ 'Valore delle API' | t }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of conflicts(); track c.card.imageId + c.field.field) {
+              <tr>
+                <td><b>{{ c.card.imageId }}</b><br /><small>{{ c.card.name }}</small></td>
+                <td>{{ label(c.field.field) | t }}</td>
+                <td class="val">{{ show(c.field.mine) }}</td>
+                <td class="val api">{{ show(c.field.api) }}</td>
+                <td class="act"><button (click)="openResolve(c)">{{ 'Risolvi' | t }}</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <h3>{{ 'Carte aggiunte o modificate a mano' | t }} ({{ cards().length }})</h3>
+    @if (cards().length === 0) {
+      <p class="hint">{{ 'Nessuna carta modificata a mano.' | t }}</p>
+    } @else {
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'Carta' | t }}</th>
+              <th>{{ 'Origine' | t }}</th>
+              <th>{{ 'Campi modificati' | t }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cards(); track c.imageId) {
+              <tr>
+                <td><b>{{ c.imageId }}</b><br /><small>{{ c.name }}</small></td>
+                <td>{{ (c.custom ? 'Creata a mano' : 'Modificata') | t }}</td>
+                <td>
+                  @for (f of c.fields; track f.field) {
+                    <span class="tag" [class.bad]="f.conflict">{{ label(f.field) | t }}</span>
+                  }
+                </td>
+                <td class="act">
+                  <button (click)="openEdit(c)">{{ 'Modifica' | t }}</button>
+                  @if (c.custom) {
+                    <button class="danger" (click)="remove(c)">{{ 'Elimina' | t }}</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>
+
+@if (form(); as f) {
+  <div class="backdrop" (click)="close()"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="mh">
+      <h3>{{ (f.mode === 'new' ? 'Aggiungi carta' : 'Modifica carta') | t }}</h3>
+      <button class="x" (click)="close()" [attr.aria-label]="'Chiudi' | t">✕</button>
+    </div>
+    <div class="mbody">
+      <label>{{ 'Codice carta' | t }}
+        <input [value]="f.setId" [disabled]="f.mode === 'edit'" (input)="setCode('setId', $event)" placeholder="ST38-001" />
+      </label>
+      <label>{{ 'Id immagine' | t }}
+        <input [value]="f.imageId" [disabled]="f.mode === 'edit'" (input)="setCode('imageId', $event)" placeholder="ST38-001" />
+      </label>
+      @for (fd of fields; track fd.key) {
+        <label>{{ fd.label | t }}
+          <input [value]="f.values[fd.key] ?? ''" (input)="setValue(fd.key, $event)" />
+        </label>
+      }
+      @if (formError()) {
+        <p class="err">{{ formError() }}</p>
+      }
+    </div>
+    <div class="mf">
+      <button (click)="close()">{{ 'Annulla' | t }}</button>
+      <button class="primary" (click)="saveForm()">{{ 'Salva' | t }}</button>
+    </div>
+  </div>
+}
+
+@if (resolving(); as r) {
+  <div class="backdrop" (click)="close()"></div>
+  <div class="modal narrow" role="dialog" aria-modal="true">
+    <div class="mh">
+      <div>
+        <h3>{{ label(r.field.field) | t }}</h3>
+        <small>{{ r.card.imageId }} · {{ r.card.name }}</small>
+      </div>
+      <button class="x" (click)="close()" [attr.aria-label]="'Chiudi' | t">✕</button>
+    </div>
+    <div class="mbody">
+      <label>{{ 'Il mio valore' | t }}
+        <input [value]="r.value" (input)="setResolveValue($event)" />
+      </label>
+      <div class="apibox">
+        <span>{{ 'Valore delle API' | t }}</span>
+        <b>{{ show(r.field.api) }}</b>
+      </div>
+    </div>
+    <div class="mf">
+      <button (click)="resolve('api')">{{ 'Usa il valore delle API' | t }}</button>
+      <button class="primary" (click)="resolve('mine')">{{ 'Tieni il mio' | t }}</button>
+    </div>
+  </div>
+}

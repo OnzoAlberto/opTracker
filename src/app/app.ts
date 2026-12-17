@@ -54,6 +54,11 @@ export class App {
     return u ? new Date(u).toLocaleDateString(this.i18n.locale()) : '';
   }
 
+  goAdmin() {
+    this.menuOpen.set(false);
+    void this.router.navigate(['/admin']);
+  }
+
   async importApi() {
     this.busy.set(true);
     this.store.notify(this.i18n.t('Aggiorno il catalogo…'), 'info', 'work');
