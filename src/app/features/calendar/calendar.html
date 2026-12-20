@@ -2,7 +2,10 @@
   <div class="bar">
     <h2>{{ 'Calendario' | t }}</h2>
     @if (admin()) {
-      <button class="primary" (click)="add()">＋ {{ 'Aggiungi evento' | t }}</button>
+      <span class="tools">
+        <button (click)="importOfficial()">{{ 'Importa uscite ufficiali' | t }}</button>
+        <button class="primary" (click)="add()">＋ {{ 'Aggiungi evento' | t }}</button>
+      </span>
     }
   </div>
 

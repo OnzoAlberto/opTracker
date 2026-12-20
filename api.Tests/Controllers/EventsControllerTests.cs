@@ -78,4 +78,22 @@ public class EventsControllerTests
 
         Assert.Equal(new[] { "A", "B" }, TestConfig.NewDb(dir).Events().Select(e => e.Title));
     }
+
+    [Fact]
+    public void Import_adds_the_official_releases_once_and_only_for_the_owner()
+    {
+        using var dir = new TempDir();
+        var db = TestConfig.NewDb(dir);
+
+        Assert.IsType<ObjectResult>(As(dir, db, Guest).Import());
+        Assert.Empty(db.Events());
+
+        Assert.IsType<OkObjectResult>(As(dir, db, Owner).Import());
+        var n = db.Events().Count;
+        Assert.Equal(OpTracker.Api.Services.ReleaseCalendar.Official.Count, n);
+        Assert.All(db.Events(), e => Assert.Null(OpTracker.Api.Validation.Check.Event(e)));
+
+        As(dir, db, Owner).Import();
+        Assert.Equal(n, db.Events().Count);
+    }
 }

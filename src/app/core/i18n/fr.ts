@@ -339,4 +339,6 @@ export const FR: Record<string, string> = {
   "spesi": "dépensés",
   "a busta": "par booster",
   "Nessuna apertura registrata.": "Aucune ouverture enregistrée.",
+  "Importa uscite ufficiali": "Importer les sorties officielles",
+  "Eventi aggiunti: {n}": "Événements ajoutés : {n}",
 };

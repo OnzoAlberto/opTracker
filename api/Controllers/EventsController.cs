@@ -32,6 +32,10 @@ public class EventsController : ApiControllerBase
         return Ok(new { id });
     }
 
+    /// <summary>aggiunge al calendario le uscite ufficiali note, senza duplicare quelle già presenti</summary>
+    [HttpPost("import")]
+    public IActionResult Import() => IsOwner ? Ok(new { added = Db.ImportEvents(ReleaseCalendar.Official) }) : AdminOnly();
+
     [HttpPut("{id}")]
     public IActionResult Update(string id, [FromBody] CalendarEvent e)
     {

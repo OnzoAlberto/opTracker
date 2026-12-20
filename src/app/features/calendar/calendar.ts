@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { call, json } from '../../core/api';
+import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { CalEvent, CalendarData, RecentTournament } from '../../core/models';
 import { Store } from '../../core/store';
@@ -47,6 +48,7 @@ interface Form {
 })
 export class Calendar {
   readonly store = inject(Store);
+  private readonly i18n = inject(I18n);
   readonly kinds = KINDS;
 
   readonly data = signal<CalendarData>({ events: [], recent: [] });
@@ -90,6 +92,16 @@ export class Calendar {
 
   fmt(date: string): string {
     return new Date(date + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  async importOfficial() {
+    try {
+      const r = await call<{ added: number }>('events/import', { method: 'POST' });
+      this.store.notify(this.i18n.t('Eventi aggiunti: {n}', { n: r.added }));
+      await this.load();
+    } catch (e) {
+      this.store.notify((e as Error).message, 'err');
+    }
   }
 
   add() {

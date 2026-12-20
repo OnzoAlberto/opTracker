@@ -25,3 +25,4 @@ h3 { margin: 24px 0 8px; font-size: 1rem; color: #cfd4ee; }
 .modal label { display: block; margin-bottom: 10px; font-size: .85rem; color: #8e96b8; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 @media (max-width: 560px) { .row { grid-template-columns: 1fr; gap: 2px; } }
+.tools { display: inline-flex; gap: 8px; flex-wrap: wrap; }

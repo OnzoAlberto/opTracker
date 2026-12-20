@@ -319,6 +319,23 @@ public class Db
         }
     }
 
+    /// <summary>aggiunge gli eventi che non ci sono già (stessa data e stesso titolo); restituisce quanti ne ha aggiunti</summary>
+    public int ImportEvents(IEnumerable<CalendarEvent> items)
+    {
+        lock (_lock)
+        {
+            var added = 0;
+            foreach (var e in items)
+            {
+                if (_events.Any(x => x.Date == e.Date && x.Title == e.Title)) continue;
+                _events.Add(new CalendarEvent { Id = Guid.NewGuid().ToString("N")[..12], Date = e.Date, Title = e.Title, Kind = e.Kind, Url = e.Url });
+                added++;
+            }
+            if (added > 0) _blob.Save("calendar-events.json", JsonSerializer.Serialize(_events), Global);
+            return added;
+        }
+    }
+
     public bool DeleteEvent(string id)
     {
         lock (_lock)
