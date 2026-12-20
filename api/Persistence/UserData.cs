@@ -4,7 +4,7 @@ using OpTracker.Api.Models;
 
 namespace OpTracker.Api.Persistence;
 
-/// <summary>collezione, wishlist, acquisti, snapshot e mazzi di un singolo utente</summary>
+/// <summary>collezione, wishlist, acquisti, snapshot, mazzi e aperture di un singolo utente</summary>
 public class UserData
 {
     private readonly object _lock = new();
@@ -15,6 +15,7 @@ public class UserData
     private Dictionary<string, HoldingRow> _holdings;
     private List<SnapshotRow> _snapshots;
     private List<DeckRow> _decks;
+    private List<OpeningRow> _openings;
 
     public UserData(IBlobStore blob, string uid)
     {
@@ -25,6 +26,7 @@ public class UserData
         _holdings = Db.Read<Dictionary<string, HoldingRow>>(blob, "holdings.json", uid) ?? new();
         _snapshots = Db.Read<List<SnapshotRow>>(blob, "snapshots.json", uid) ?? new();
         _decks = Db.Read<List<DeckRow>>(blob, "decks.json", uid) ?? new();
+        _openings = Db.Read<List<OpeningRow>>(blob, "openings.json", uid) ?? new();
     }
 
     private void Save(string file, object data) => _blob.Save(file, JsonSerializer.Serialize(data), _uid);
@@ -111,6 +113,27 @@ public class UserData
         {
             _decks.RemoveAll(x => x.Id == id);
             Save("decks.json", _decks);
+        }
+    }
+
+    public List<OpeningRow> Openings() { lock (_lock) return _openings.OrderByDescending(o => o.Date, StringComparer.Ordinal).ToList(); }
+
+    public void UpsertOpening(OpeningRow o)
+    {
+        lock (_lock)
+        {
+            var i = _openings.FindIndex(x => x.Id == o.Id);
+            if (i >= 0) _openings[i] = o; else _openings.Add(o);
+            Save("openings.json", _openings);
+        }
+    }
+
+    public void DeleteOpening(string id)
+    {
+        lock (_lock)
+        {
+            _openings.RemoveAll(x => x.Id == id);
+            Save("openings.json", _openings);
         }
     }
 }

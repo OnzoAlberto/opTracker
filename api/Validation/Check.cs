@@ -45,6 +45,17 @@ public static partial class Check
         return null;
     }
 
+    /// <summary>apertura di buste: data valida, set corto, 1-1000 buste, spesa non negativa, nota corta</summary>
+    public static string? Opening(OpeningRow o)
+    {
+        if (!DateOnly.TryParseExact(o.Date, "yyyy-MM-dd", out _)) return "Invalid date.";
+        if (o.Set.Length is < 1 or > 40) return "Invalid set.";
+        if (o.Packs is < 1 or > 1000) return "Packs must be between 1 and 1000.";
+        if (double.IsNaN(o.Spent) || o.Spent < 0 || o.Spent > 1_000_000) return "Invalid amount.";
+        if (o.Note.Length > 300) return "Note too long (max 300 characters).";
+        return null;
+    }
+
     /// <summary>un campo di carta inserito a mano: testo corto; l'immagine deve essere un indirizzo https</summary>
     public static string? CardField(string field, string? v)
     {

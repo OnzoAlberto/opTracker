@@ -15,6 +15,7 @@
         <a [routerLink]="'/top'" [class.on]="view() === 'top'" (click)="store.hidePreview()">{{ 'Top decks' | t }}</a>
         <a [routerLink]="'/calendar'" [class.on]="view() === 'calendar'" (click)="store.hidePreview()">{{ 'Calendario' | t }}</a>
         <a [routerLink]="'/wishlist'" [class.on]="view() === 'wishlist'" (click)="store.hidePreview()">{{ 'Wishlist' | t }}</a>
+        <a [routerLink]="'/openings'" [class.on]="view() === 'openings'" (click)="store.hidePreview()">{{ 'Aperture' | t }}</a>
         <a [routerLink]="'/portfolio'" [class.on]="view() === 'portfolio'" (click)="store.hidePreview()">{{ 'Portafoglio' | t }}</a>
     </div>
     @if (auth.isGuest()) {

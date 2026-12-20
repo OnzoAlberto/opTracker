@@ -92,6 +92,16 @@ export interface TopDetail {
   results: { tournament: string; date: string; players: number; place: number; player: string; text: string; source?: string }[];
 }
 
+/** apertura di buste registrata dall'utente */
+export interface Opening {
+  id: string;
+  date: string;
+  set: string;
+  packs: number;
+  spent: number;
+  note: string;
+}
+
 export interface Deck {
   id: string;
   name: string;

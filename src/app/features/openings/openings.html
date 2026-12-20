@@ -1,0 +1,39 @@
+<div class="page">
+  <p class="hint">{{ 'Registra le buste che apri: data, set, quante e quanto hai speso.' | t }}</p>
+
+  <form class="form" (submit)="$event.preventDefault(); add()">
+    <label>{{ 'Data' | t }} <input type="date" [value]="date()" (change)="date.set($any($event.target).value)" /></label>
+    <label>{{ 'Set' | t }}
+      <select [value]="set()" (change)="set.set($any($event.target).value)">
+        <option value="">—</option>
+        @for (s of store.sets(); track s.key) { <option [value]="s.key">{{ s.label }}</option> }
+      </select>
+    </label>
+    <label>{{ 'Buste' | t }} <input type="number" min="1" max="1000" [value]="packs()" (change)="packs.set(num($event))" /></label>
+    <label>{{ 'Spesa' | t }} <input type="number" min="0" step="0.01" [value]="spent()" (change)="spent.set(num($event))" /></label>
+    <label class="wide">{{ 'Nota' | t }} <input type="text" maxlength="300" [value]="note()" (input)="note.set($any($event.target).value)" /></label>
+    <button type="submit" class="go" [disabled]="!valid() || busy()">{{ 'Aggiungi' | t }}</button>
+  </form>
+
+  @if (stats().entries) {
+    <div class="stats">
+      <span><b>{{ stats().packs }}</b> {{ 'buste' | t }}</span>
+      <span><b>{{ store.money(stats().spent) }}</b> {{ 'spesi' | t }}</span>
+      @if (stats().perPack) { <span><b>{{ store.money(stats().perPack) }}</b> {{ 'a busta' | t }}</span> }
+    </div>
+    <div class="sets">
+      @for (s of stats().bySet; track s.set) { <span class="chip">{{ s.set }} · {{ s.packs }}</span> }
+    </div>
+  } @else {
+    <p class="hint big">{{ 'Nessuna apertura registrata.' | t }}</p>
+  }
+
+  @for (o of list(); track o.id) {
+    <div class="line">
+      <span class="when">{{ o.date }}</span>
+      <span class="who"><b>{{ o.set }}</b> · {{ o.packs }} {{ 'buste' | t }}@if (o.note) { <small>{{ o.note }}</small> }</span>
+      <span class="price">@if (o.spent > 0) {{{ store.money(o.spent) }}}</span>
+      <button class="x" (click)="remove(o)" [attr.aria-label]="'Rimuovi' | t">✕</button>
+    </div>
+  }
+</div>

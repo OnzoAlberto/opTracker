@@ -3,7 +3,7 @@ import { Auth } from './auth';
 import { call, json } from './api';
 import { USD_EUR, natural, parseColors, prefixRank, releaseKeyer, rarityRank, versionLabel } from './catalog.utils';
 import {
-  Card, CardSet, CardUsage, CompareRow, Deck, DeckLine, Holding, PortfolioRow, PriceHistory, RawCard, Snapshot, TopDetail, TopMeta, Version, VersionRef,
+  Card, CardSet, CardUsage, CompareRow, Deck, DeckLine, Holding, Opening, PortfolioRow, PriceHistory, RawCard, Snapshot, TopDetail, TopMeta, Version, VersionRef,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,7 @@ export class Store {
   readonly keep = signal(Number(localStorage.getItem('optcg.keep')) || 4);
   readonly focusDeck = signal<string | null>(null);
   readonly decks = signal<Deck[]>([]);
+  readonly openings = signal<Opening[]>([]);
   readonly ct = signal<{ updatedAt: string | null; currency: string; prices: Record<string, number> }>({
     updatedAt: null,
     currency: 'EUR',
@@ -213,6 +214,7 @@ export class Store {
     this.holdings.set({});
     this.snapshots.set([]);
     this.decks.set([]);
+    this.openings.set([]);
   }
 
   async logout() {
@@ -244,13 +246,14 @@ export class Store {
       this.catalog.set(cat);
       return;
     }
-    const [cat, col, wish, hold, snaps, decks, meta, prices, me] = await Promise.all([
+    const [cat, col, wish, hold, snaps, decks, ops, meta, prices, me] = await Promise.all([
       call<RawCard[]>('catalog'),
       call<Record<string, number>>('collection'),
       call<Record<string, number>>('wishlist').catch(() => ({}) as Record<string, number>),
       call<Record<string, Holding>>('holdings').catch(() => ({}) as Record<string, Holding>),
       call<Snapshot[]>('snapshots').catch(() => [] as Snapshot[]),
       call<Deck[]>('decks'),
+      call<Opening[]>('openings').catch(() => [] as Opening[]),
       call<{ count: number; updatedAt: string | null }>('meta'),
       call<{ updatedAt: string | null; currency: string; prices: Record<string, number> }>('prices'),
       call<{ email: string | null; owner: boolean; authEnabled: boolean }>('me'),
@@ -264,6 +267,7 @@ export class Store {
     this.holdings.set(hold);
     this.snapshots.set(snaps);
     this.decks.set(decks);
+    this.openings.set(ops);
     await this.ensureHoldings();
   }
 
@@ -272,6 +276,19 @@ export class Store {
     const list = this.decks();
     this.decks.set(list.some((x) => x.id === d.id) ? list.map((x) => (x.id === d.id ? d : x)) : [...list, d]);
     await call<void>(`decks/${encodeURIComponent(d.id)}`, json('PUT', d));
+  }
+
+  async saveOpening(o: Opening) {
+    if (this.needsLogin()) return;
+    const list = this.openings();
+    this.openings.set(list.some((x) => x.id === o.id) ? list.map((x) => (x.id === o.id ? o : x)) : [...list, o]);
+    await call<void>(`openings/${encodeURIComponent(o.id)}`, json('PUT', o));
+  }
+
+  async deleteOpening(id: string) {
+    if (this.needsLogin()) return;
+    this.openings.set(this.openings().filter((o) => o.id !== id));
+    await call<void>(`openings/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }
 
   topMeta(set: string, size: string, refresh = false) {

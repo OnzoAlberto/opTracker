@@ -25,6 +25,7 @@ describe('route', () => {
     ['/top?leader=OP09-042', 'top'],
     ['/wishlist', 'wishlist'],
     ['/portfolio', 'portfolio'],
+    ['/openings', 'openings'],
     ['/boh', 'tiers'],
   ])('%s → %s', (url, view) => {
     expect(viewOf(url)).toBe(view);

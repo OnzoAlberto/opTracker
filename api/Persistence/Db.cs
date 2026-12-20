@@ -9,7 +9,7 @@ public class Db
 {
     public const string Global = "_global";
     public const string Local = "local";
-    private static readonly string[] UserKeys = { "collection.json", "wishlist.json", "holdings.json", "snapshots.json", "decks.json" };
+    private static readonly string[] UserKeys = { "collection.json", "wishlist.json", "holdings.json", "snapshots.json", "decks.json", "openings.json" };
 
     private readonly object _lock = new();
     private readonly string _dir;
