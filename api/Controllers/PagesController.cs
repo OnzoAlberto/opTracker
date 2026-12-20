@@ -33,6 +33,31 @@ public class PagesController : ControllerBase
         return Html(SetPages.SetPage(BaseUrl, sets[i], i > 0 ? sets[i - 1] : null, i < sets.Count - 1 ? sets[i + 1] : null));
     }
 
+    [HttpGet("/cards/{code}")]
+    public IActionResult Card(string code)
+    {
+        if (!CardPages.IsCode(code)) return Html(CardPages.NotFoundPage(), StatusCodes.Status404NotFound);
+        var catalog = _db.Catalog();
+        if (!CardPages.Build(catalog).TryGetValue(code, out var card)) return Html(CardPages.NotFoundPage(), StatusCodes.Status404NotFound);
+        var cards = SetPages.Build(catalog).FirstOrDefault(s => s.Key == card.SetKey)?.Cards;
+        var i = cards?.ToList().FindIndex(c => string.Equals(c.Code, card.Code, StringComparison.OrdinalIgnoreCase)) ?? -1;
+        return Html(CardPages.CardPage(BaseUrl, card, i > 0 ? cards![i - 1] : null, i >= 0 && i < cards!.Count - 1 ? cards[i + 1] : null));
+    }
+
+    [HttpGet("/leaders")]
+    public IActionResult Leaders()
+    {
+        var leaders = CardPages.Build(_db.Catalog()).Values.Where(c => c.IsLeader).OrderBy(c => c.Code, StringComparer.Ordinal).ToList();
+        return Html(CardPages.LeadersPage(BaseUrl, leaders));
+    }
+
+    [HttpGet("/sitemap-cards.xml")]
+    public IActionResult CardsSitemap()
+    {
+        Response.Headers.CacheControl = "public, max-age=3600";
+        return Content(CardPages.Sitemap(BaseUrl, CardPages.Build(_db.Catalog()).Values, _db.Prices().UpdatedAt ?? DateTime.UtcNow), "application/xml; charset=utf-8");
+    }
+
     [HttpGet("/sitemap-sets.xml")]
     public IActionResult Sitemap()
     {

@@ -101,6 +101,31 @@ public class TopService
         }
     }
 
+    /// <summary>in quante liste dei tornei compare una carta e con quali leader (solo liste complete di Egman)</summary>
+    public async Task<(object? data, string err)> CardUsageAsync(string set, string? sizeArg, string code)
+    {
+        var (all, at, err) = await Load(false);
+        if (all == null) return (null, err);
+        var sets = all.Select(t => Str(t, "set_group")).Where(s => s != "").Distinct().OrderByDescending(s => s, StringComparer.Ordinal).ToList();
+        if (!sets.Contains(set)) set = sets.FirstOrDefault() ?? "";
+        var total = 0;
+        var byLeader = new Dictionary<string, (int decks, int withCard)>();
+        foreach (var t in Filter(all, set, Size(sizeArg)))
+            foreach (var p in Arr(t, "tournament_results"))
+            {
+                var leader = Str(p, "deck_type");
+                var cards = Cards(p);
+                if (leader == "" || cards.Count == 0) continue;
+                total++;
+                var cur = byLeader.GetValueOrDefault(leader);
+                byLeader[leader] = (cur.decks + 1, cur.withCard + (cards.ContainsKey(code) && leader != code ? 1 : 0));
+            }
+        var with = byLeader.Where(k => k.Key != code).Sum(k => k.Value.withCard);
+        var leaders = byLeader.Where(k => k.Value.withCard > 0).OrderByDescending(k => k.Value.withCard).ThenBy(k => k.Key, StringComparer.Ordinal).Take(12)
+            .Select(k => new { code = k.Key, decks = k.Value.withCard, of = k.Value.decks, pct = 100.0 * k.Value.withCard / k.Value.decks }).ToList();
+        return (new { fetchedAt = at, set, sets, total, decks = with, pct = total == 0 ? 0 : 100.0 * with / total, leaders }, "");
+    }
+
     /// <summary>
     /// Aggiunge le liste di onepiecetopdecks.com (formato inglese) per l'espansione attuale e la precedente, senza doppioni:
     /// una lista è doppia se ha le stesse carte di una di Egman o lo stesso giocatore nello stesso giorno.

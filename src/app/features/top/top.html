@@ -78,7 +78,7 @@
             @for (c of d.core; track c.code) {
               <div class="cc" [class.none]="have(c.code) < c.qty" (mouseenter)="store.showPreview($event, image(c.code))" (mouseleave)="store.hidePreview()">
                 @if (image(c.code)) {
-                  <img [src]="image(c.code)" [alt]="c.code" loading="lazy" />
+                  <img [src]="image(c.code)" [alt]="c.code" loading="lazy" class="zoom" (click)="view.open(c.code)" />
                 } @else {
                   <div class="noimg">{{ c.code }}</div>
                 }
@@ -115,7 +115,7 @@
       @for (c of d.cards; track c.code) {
         <div class="cc" [class.none]="!c.leader && have(c.code) < c.qty" (mouseenter)="store.showPreview($event, image(c.code))" (mouseleave)="store.hidePreview()">
           @if (image(c.code)) {
-            <img [src]="image(c.code)" [alt]="c.code" loading="lazy" />
+            <img [src]="image(c.code)" [alt]="c.code" loading="lazy" class="zoom" (click)="view.open(c.code)" />
           } @else {
             <div class="noimg">{{ c.code }}</div>
           }

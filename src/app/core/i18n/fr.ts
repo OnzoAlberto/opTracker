@@ -293,4 +293,11 @@ export const FR: Record<string, string> = {
   "Immagine (URL https)": "Image (URL https)",
   "Usa il valore delle API": "Utiliser la valeur de l'API",
   "Tieni il mio": "Garder la mienne",
+  "Carta non trovata nel catalogo.": "Carte introuvable dans le catalogue.",
+  "Nei tornei": "Dans les tournois",
+  "Nessuna lista disponibile.": "Aucune liste disponible.",
+  "I dati dei leader sono nella sezione Top decks.": "Les données des leaders sont dans la section Top decks.",
+  "In {n} liste su {t} ({p}%) · {set}": "Dans {n} listes sur {t} ({p}%) · {set}",
+  "Dati dei tornei non disponibili.": "Données des tournois indisponibles.",
+  "Potenza": "Puissance",
 };

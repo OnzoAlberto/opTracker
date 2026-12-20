@@ -130,3 +130,9 @@ export interface AdminCard {
   custom: boolean;
   fields: AdminField[];
 }
+
+/** uso di una carta nelle liste dei tornei (Egman) */
+export interface CardUsage {
+  fetchedAt: string; set: string; sets: string[]; total: number; decks: number; pct: number;
+  leaders: { code: string; decks: number; of: number; pct: number }[];
+}

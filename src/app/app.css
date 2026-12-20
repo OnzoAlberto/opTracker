@@ -107,3 +107,4 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
   .status { margin: 10px 12px 0; }
   .preview { display: none; }
 }
+.zoom { cursor: zoom-in; }

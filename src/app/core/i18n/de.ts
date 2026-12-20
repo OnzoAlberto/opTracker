@@ -293,4 +293,11 @@ export const DE: Record<string, string> = {
   "Immagine (URL https)": "Bild (https-URL)",
   "Usa il valore delle API": "API-Wert verwenden",
   "Tieni il mio": "Meinen behalten",
+  "Carta non trovata nel catalogo.": "Karte nicht im Katalog gefunden.",
+  "Nei tornei": "In Turnieren",
+  "Nessuna lista disponibile.": "Keine Listen verfügbar.",
+  "I dati dei leader sono nella sezione Top decks.": "Die Leader-Daten stehen im Bereich Top-Decks.",
+  "In {n} liste su {t} ({p}%) · {set}": "In {n} von {t} Listen ({p}%) · {set}",
+  "Dati dei tornei non disponibili.": "Turnierdaten nicht verfügbar.",
+  "Potenza": "Stärke",
 };

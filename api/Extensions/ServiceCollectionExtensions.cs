@@ -69,7 +69,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>risposte che costano CPU o banda: catalogo completo, pagine dei set, sitemap</summary>
     public static bool IsCostly(PathString p) =>
-        p.StartsWithSegments("/sets") || p.StartsWithSegments("/api/catalog") && !p.StartsWithSegments("/api/catalog/import") || p.Equals("/sitemap-sets.xml", StringComparison.OrdinalIgnoreCase);
+        p.StartsWithSegments("/sets") || p.StartsWithSegments("/cards") || p.StartsWithSegments("/leaders") || p.StartsWithSegments("/api/catalog") && !p.StartsWithSegments("/api/catalog/import") || p.Equals("/sitemap-sets.xml", StringComparison.OrdinalIgnoreCase) || p.Equals("/sitemap-cards.xml", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>ordine dei middleware: errori → limiti → intestazioni → autenticazione</summary>
     public static WebApplication UseOpTracker(this WebApplication app)

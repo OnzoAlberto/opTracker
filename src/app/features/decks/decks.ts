@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Deck, TopDetail } from '../../core/models';
+import { CardView } from '../../core/card-view';
 import { Store } from '../../core/store';
 import { BANNED, BANNED_PAIRS, RULES_DATE, UNLIMITED, copyLimit } from '../../core/rules';
 import { I18n } from '../../core/i18n/i18n';
@@ -20,6 +21,8 @@ export class Decks {
   readonly showCompare = signal(false);
   readonly onlyMissing = signal(false);
   readonly confirmDelete = signal(false);
+
+  readonly view = inject(CardView);
 
   constructor(readonly store: Store) {
     const id = store.focusDeck();

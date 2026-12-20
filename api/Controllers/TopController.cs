@@ -19,6 +19,14 @@ public class TopController : ApiControllerBase
         return data == null ? Problem(err, statusCode: StatusCodes.Status502BadGateway) : Ok(data);
     }
 
+    [HttpGet("card")]
+    public async Task<IActionResult> CardUsage([FromQuery] string set = "", [FromQuery] string? size = null, [FromQuery] string code = "")
+    {
+        if (!CardPages.IsCode(code)) return BadRequest(new { detail = "invalid code" });
+        var (data, err) = await _top.CardUsageAsync(set, size, code);
+        return data == null ? Problem(err, statusCode: StatusCodes.Status502BadGateway) : Ok(data);
+    }
+
     [HttpGet("decks")]
     public async Task<IActionResult> Decks([FromQuery] string set = "", [FromQuery] string? size = null, [FromQuery] string leader = "")
     {

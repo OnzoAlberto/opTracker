@@ -70,7 +70,7 @@
           @for (row of result().rows; track row.code) {
             <div class="card" [class.none]="row.owned === 0" (mouseenter)="store.showPreview($event, image(row.code))" (mouseleave)="store.hidePreview()">
               @if (image(row.code)) {
-                <img [src]="image(row.code)" [alt]="row.name" loading="lazy" />
+                <img [src]="image(row.code)" [alt]="row.name" loading="lazy" class="zoom" (click)="view.open(row.code)" />
               } @else {
                 <div class="noimg">{{ row.code }}</div>
               }

@@ -1,6 +1,7 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TopDetail, TopMeta, TopRow } from '../../core/models';
+import { CardView } from '../../core/card-view';
 import { Store } from '../../core/store';
 import { isLeaderCode, mergeRows } from '../../core/tiers';
 import { COLORS } from '../../core/catalog.utils';
@@ -49,6 +50,8 @@ export class Top {
 
   /** leader da aprire appena arrivano i dati (link dalla tier list: /top?set=OP18&size=all&leader=OP09-042) */
   private pendingLeader = '';
+
+  readonly view = inject(CardView);
 
   constructor(readonly store: Store) {
     const q = new URLSearchParams(location.search);

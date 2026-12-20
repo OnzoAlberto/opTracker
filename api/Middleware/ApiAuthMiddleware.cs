@@ -13,7 +13,7 @@ public class ApiAuthMiddleware
     /// <summary>identità degli ospiti: solo lettura dei dati condivisi, mai dati personali</summary>
     public const string GuestUid = "guest";
 
-    private static readonly string[] PublicReads = { "/api/catalog", "/api/meta", "/api/top/meta", "/api/top/decks" };
+    private static readonly string[] PublicReads = { "/api/catalog", "/api/meta", "/api/top/meta", "/api/top/decks", "/api/top/card" };
 
     /// <summary>lettura di dati condivisi consentita senza account (il parametro refresh, che interroga un sito esterno, no)</summary>
     public static bool IsPublicRead(HttpRequest r) =>

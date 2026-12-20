@@ -1,4 +1,6 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Card, CardSet } from '../../core/models';
 import { Store } from '../../core/store';
 import { Collection } from './collection';
@@ -17,10 +19,15 @@ const card = (code: string, over: Partial<Card>, rarities = ['C']): Card => ({
   ...over,
 });
 
+beforeEach(() => {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+});
+
 function make(cards: Card[], owned: Record<string, number> = {}) {
   const set: CardSet = { key: 'OP01', label: 'OP01', name: 'Romance Dawn', cards };
   const store = { sets: signal([set]), collection: signal(owned) } as unknown as Store;
-  return new Collection(store);
+  return TestBed.runInInjectionContext(() => new Collection(store));
 }
 
 const codes = (c: Collection) => c.cards().map((x) => x.code);

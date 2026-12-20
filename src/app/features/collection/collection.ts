@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { COLORS, parseColors } from '../../core/catalog.utils';
 import { Card } from '../../core/models';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { CardView } from '../../core/card-view';
 import { Store } from '../../core/store';
 import { MultiSelect } from '../../shared/multi-select/multi-select';
 import { Missing } from '../missing/missing';
@@ -19,6 +20,8 @@ export class Collection {
   readonly selectedKey = signal<string | null>(null);
   readonly search = signal('');
   readonly filter = signal<'all' | 'owned' | 'missing'>('all');
+
+  readonly view = inject(CardView);
 
   constructor(readonly store: Store) {
     // link dalle pagine pubbliche dei set: /collection?set=OP01

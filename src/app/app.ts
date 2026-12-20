@@ -11,13 +11,14 @@ import { Store } from './core/store';
 import { viewOf } from './app.routes';
 import { Landing } from './features/landing/landing';
 import { DeleteAccount } from './shared/delete-account/delete-account';
+import { CardDetail } from './shared/card-detail/card-detail';
 import { Footer } from './shared/footer/footer';
 import { LoginRequired } from './shared/login-required/login-required';
 import { Toasts } from './shared/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, Landing, Toasts, Footer, DeleteAccount, LoginRequired, TPipe],
+  imports: [RouterOutlet, RouterLink, Landing, CardDetail, Toasts, Footer, DeleteAccount, LoginRequired, TPipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

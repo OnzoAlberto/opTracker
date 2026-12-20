@@ -51,4 +51,28 @@ public class PagesControllerTests
         Assert.Contains("https://example.onrender.com/sets", Assert.IsType<ContentResult>(c.Index()).Content);
         Assert.Contains("<loc>https://example.onrender.com/sets/op01</loc>", Assert.IsType<ContentResult>(c.Sitemap()).Content);
     }
+
+    [Fact]
+    public void Card_page_is_served_for_known_codes_only()
+    {
+        using var dir = new TempDir();
+        var c = Create(dir);
+
+        var ok = Assert.IsType<ContentResult>(c.Card("op01-001"));
+        Assert.Equal(200, ok.StatusCode);
+        Assert.Contains("https://example.onrender.com/cards/op01-001", ok.Content);
+        Assert.Equal(404, Assert.IsType<ContentResult>(c.Card("OP99-999")).StatusCode);
+        Assert.Equal(404, Assert.IsType<ContentResult>(c.Card("../etc")).StatusCode);
+    }
+
+    [Fact]
+    public void Cards_sitemap_lists_card_urls()
+    {
+        using var dir = new TempDir();
+
+        var xml = Assert.IsType<ContentResult>(Create(dir).CardsSitemap()).Content;
+
+        Assert.Contains("<loc>https://example.onrender.com/cards/op01-001</loc>", xml);
+        Assert.Contains("<loc>https://example.onrender.com/leaders</loc>", xml);
+    }
 }

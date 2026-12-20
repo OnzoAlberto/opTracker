@@ -54,19 +54,19 @@ public static class SetPages
 
     private static string Clean(string? s) => (s ?? "").Trim();
 
-    private static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
+    internal static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
 
     private const string Style = "body{margin:0;background:#0f1220;color:#e8eaf6;font:16px/1.55 system-ui,sans-serif}main{max-width:960px;margin:0 auto;padding:24px 16px 48px}" +
         "a{color:#f5b942}h1{color:#f5b942;margin:.2em 0}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #2a3050;font-size:.92rem}" +
         "th{color:#8e96b8}.cta{display:inline-block;margin:8px 0;padding:10px 16px;border-radius:8px;background:#f5b942;color:#0f1220;font-weight:700;text-decoration:none}" +
         "nav,footer{color:#8e96b8;font-size:.9rem}.sets{columns:2;list-style:none;padding:0}.sets li{padding:4px 0}@media(max-width:600px){.sets{columns:1}.hide{display:none}}";
 
-    private static string Layout(string title, string description, string canonical, string body) =>
+    internal static string Layout(string title, string description, string canonical, string body) =>
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
         $"<title>{E(title)}</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
         $"<meta name=\"description\" content=\"{E(description)}\">\n<link rel=\"canonical\" href=\"{E(canonical)}\">\n" +
         $"<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:title\" content=\"{E(title)}\">\n<meta property=\"og:description\" content=\"{E(description)}\">\n<meta property=\"og:url\" content=\"{E(canonical)}\">\n" +
-        $"<link rel=\"icon\" href=\"/favicon.ico\">\n<style>{Style}</style>\n</head>\n<body>\n<main>\n{body}\n<footer><p><a href=\"/\">One Piece Collection</a> · free One Piece Card Game collection tracker · <a href=\"/sets\">All sets</a></p></footer>\n</main>\n</body>\n</html>\n";
+        $"<link rel=\"icon\" href=\"/favicon.ico\">\n<style>{Style}</style>\n</head>\n<body>\n<main>\n{body}\n<footer><p><a href=\"/\">One Piece Collection</a> · free One Piece Card Game collection tracker · <a href=\"/sets\">All sets</a> · <a href=\"/leaders\">Leaders</a></p></footer>\n</main>\n</body>\n</html>\n";
 
     public static string IndexPage(string baseUrl, IReadOnlyList<SetInfo> sets)
     {
@@ -91,7 +91,7 @@ public static class SetPages
         sb.Append($"<a class=\"cta\" href=\"/collection?set={E(set.Key)}\">Track this set in the app</a>\n");
         sb.Append("<table>\n<thead><tr><th>Code</th><th>Name</th><th>Rarity</th><th class=\"hide\">Type</th><th class=\"hide\">Colour</th></tr></thead>\n<tbody>\n");
         foreach (var c in set.Cards)
-            sb.Append($"<tr><td>{E(c.Code)}</td><td>{E(c.Name)}</td><td>{E(c.Rarity)}</td><td class=\"hide\">{E(c.Type)}</td><td class=\"hide\">{E(c.Color)}</td></tr>\n");
+            sb.Append($"<tr><td><a href=\"/cards/{E(c.Code)}\">{E(c.Code)}</a></td><td>{E(c.Name)}</td><td>{E(c.Rarity)}</td><td class=\"hide\">{E(c.Type)}</td><td class=\"hide\">{E(c.Color)}</td></tr>\n");
         sb.Append("</tbody>\n</table>\n<p>");
         if (prev != null) sb.Append($"← <a href=\"/sets/{E(prev.Slug)}\">{E(prev.Label)}</a> ");
         if (next != null) sb.Append($"<a href=\"/sets/{E(next.Slug)}\">{E(next.Label)}</a> →");

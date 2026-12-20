@@ -68,6 +68,9 @@ public class ApiAuthMiddlewareTests
         Assert.True(ServiceCollectionExtensions.IsCostly("/api/catalog"));
         Assert.True(ServiceCollectionExtensions.IsCostly("/sets/op18"));
         Assert.True(ServiceCollectionExtensions.IsCostly("/sitemap-sets.xml"));
+        Assert.True(ServiceCollectionExtensions.IsCostly("/cards/op01-001"));
+        Assert.True(ServiceCollectionExtensions.IsCostly("/leaders"));
+        Assert.True(ServiceCollectionExtensions.IsCostly("/sitemap-cards.xml"));
         Assert.False(ServiceCollectionExtensions.IsCostly("/api/catalog/import"));
         Assert.False(ServiceCollectionExtensions.IsCostly("/api/decks"));
     }
@@ -130,6 +133,7 @@ public class ApiAuthMiddlewareTests
     [InlineData("/api/meta")]
     [InlineData("/api/top/meta")]
     [InlineData("/api/top/decks")]
+    [InlineData("/api/top/card")]
     public async Task Guests_can_read_the_shared_data_without_a_token(string path)
     {
         var called = false;

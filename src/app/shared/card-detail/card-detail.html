@@ -1,0 +1,71 @@
+@if (view.code(); as code) {
+  <div class="backdrop" (click)="view.close()"></div>
+  <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="card()?.name ?? code">
+    <div class="mh">
+      <div>
+        <h3>{{ card()?.name ?? code }}</h3>
+        <small>{{ code }}</small>
+      </div>
+      <button class="x" (click)="view.close()" [attr.aria-label]="'Chiudi' | t">✕</button>
+    </div>
+    @if (!card()) {
+      <p class="hint">{{ 'Carta non trovata nel catalogo.' | t }}</p>
+    } @else {
+      <div class="body">
+        <div class="art">
+          @if (version(); as v) {
+            @if (v.image) {
+              <img [src]="v.image" [alt]="card()!.name" />
+            } @else {
+              <div class="noimg">{{ code }}</div>
+            }
+          }
+          <div class="vers">
+            @for (v of card()!.versions; track v.imageId) {
+              <button [class.on]="v.imageId === version()?.imageId" (click)="picked.set(v.imageId)">
+                {{ v.label }} · {{ v.rarity }}@if (store.qty(v.imageId) > 0) { · ×{{ store.qty(v.imageId) }}}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="info">
+          <dl>
+            @if (card()!.type) {<dt>{{ 'Tipo' | t }}</dt><dd>{{ card()!.type }}</dd>}
+            @if (card()!.color) {<dt>{{ 'Colore' | t }}</dt><dd>{{ card()!.color }}</dd>}
+            @if (card()!.cost) {<dt>{{ 'Costo' | t }}</dt><dd>{{ card()!.cost }}</dd>}
+            @if (card()!.power) {<dt>{{ 'Potenza' | t }}</dt><dd>{{ card()!.power }}</dd>}
+            @if (card()!.counter) {<dt>{{ 'Counter' | t }}</dt><dd>{{ card()!.counter }}</dd>}
+            @if (card()!.attribute) {<dt>{{ 'Attributo' | t }}</dt><dd>{{ card()!.attribute }}</dd>}
+            @if (card()!.subTypes) {<dt>{{ 'Sottotipi' | t }}</dt><dd>{{ card()!.subTypes }}</dd>}
+            @if (!store.guest() && version() && version()!.price > 0) {<dt>{{ 'Prezzo' | t }}</dt><dd>{{ store.money(version()!.price) }}</dd>}
+          </dl>
+
+          <h4>{{ 'Nei tornei' | t }}</h4>
+          @if (usage(); as u) {
+            @if (u.total === 0) {
+              <p class="hint">{{ 'Nessuna lista disponibile.' | t }}</p>
+            } @else if (card()!.type === 'Leader') {
+              <p class="hint">{{ 'I dati dei leader sono nella sezione Top decks.' | t }}</p>
+            } @else {
+              <p>{{ 'In {n} liste su {t} ({p}%) · {set}' | t: { n: u.decks, t: u.total, p: u.pct.toFixed(1), set: u.set } }}</p>
+              @if (u.leaders.length) {
+                <div class="leaders">
+                  @for (l of u.leaders; track l.code) {
+                    <button class="ld" (click)="openLeader(l.code)" [title]="l.code">
+                      @if (image(l.code)) {<img [src]="image(l.code)" [alt]="l.code" loading="lazy" />} @else {<span class="noimg">{{ l.code }}</span>}
+                      <span>{{ l.pct.toFixed(0) }}% · {{ l.decks }}/{{ l.of }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            }
+          } @else if (usageFailed()) {
+            <p class="hint">{{ 'Dati dei tornei non disponibili.' | t }}</p>
+          } @else {
+            <p class="hint">{{ 'Carico…' | t }}</p>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
