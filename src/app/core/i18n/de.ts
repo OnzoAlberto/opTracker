@@ -306,7 +306,7 @@ export const DE: Record<string, string> = {
   "Errore o malfunzionamento": "Fehler oder Fehlfunktion",
   "Idea o suggerimento": "Idee oder Vorschlag",
   "Cosa è successo? Cosa ti aspettavi?": "Was ist passiert? Was hast du erwartet?",
-  "Si apre la tua app di posta con un messaggio già scritto per {mail}: lo invii tu. Aggiungiamo solo pagina, lingua e browser.": "Deine Mail-App öffnet sich mit einer fertigen Nachricht an {mail}: Du sendest sie ab. Wir fügen nur Seite, Sprache und Browser hinzu.",
+  "Si apre la tua app di posta con un messaggio già scritto: lo invii tu. Aggiungiamo solo pagina, lingua e browser.": "Deine Mail-App öffnet sich mit einer fertigen Nachricht: Du sendest sie ab. Wir fügen nur Seite, Sprache und Browser hinzu.",
   "Copia il testo": "Text kopieren",
   "Prepara la mail": "E-Mail vorbereiten",
   "Testo copiato.": "Text kopiert.",

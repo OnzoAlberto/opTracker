@@ -6,7 +6,7 @@ import { Store } from '../../core/store';
 
 export type ReportKind = 'bug' | 'idea';
 
-export const MIN_LEN = 10;
+export const MIN_LEN = 3;
 const MAX_LEN = 1500;
 
 /** testo della segnalazione: descrizione più qualche dato tecnico utile (mai email o dati personali) */
@@ -32,7 +32,6 @@ export class BugReport {
   readonly closed = output<void>();
   readonly kind = signal<ReportKind>('bug');
   readonly message = signal('');
-  readonly email = SITE.contactEmail;
   readonly min = MIN_LEN;
 
   readonly ctx = {

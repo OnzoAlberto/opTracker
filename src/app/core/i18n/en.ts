@@ -306,7 +306,7 @@ export const EN: Record<string, string> = {
   "Errore o malfunzionamento": "Error or malfunction",
   "Idea o suggerimento": "Idea or suggestion",
   "Cosa è successo? Cosa ti aspettavi?": "What happened? What did you expect?",
-  "Si apre la tua app di posta con un messaggio già scritto per {mail}: lo invii tu. Aggiungiamo solo pagina, lingua e browser.": "Your mail app opens with a ready message for {mail}: you send it. We only add page, language and browser.",
+  "Si apre la tua app di posta con un messaggio già scritto: lo invii tu. Aggiungiamo solo pagina, lingua e browser.": "Your mail app opens with a ready message: you send it. We only add page, language and browser.",
   "Copia il testo": "Copy the text",
   "Prepara la mail": "Prepare the email",
   "Testo copiato.": "Text copied.",

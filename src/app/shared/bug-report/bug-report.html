@@ -12,7 +12,7 @@
     {{ 'Cosa è successo? Cosa ti aspettavi?' | t }}
     <textarea rows="6" maxlength="1500" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
   </label>
-  <p class="note">{{ 'Si apre la tua app di posta con un messaggio già scritto per {mail}: lo invii tu. Aggiungiamo solo pagina, lingua e browser.' | t: { mail: email } }}</p>
+  <p class="note">{{ 'Si apre la tua app di posta con un messaggio già scritto: lo invii tu. Aggiungiamo solo pagina, lingua e browser.' | t }}</p>
   <div class="actions">
     <button type="button" (click)="close()">{{ 'Annulla' | t }}</button>
     <button type="button" (click)="copy()" [disabled]="!valid()">{{ 'Copia il testo' | t }}</button>
