@@ -300,4 +300,6 @@ export const ES: Record<string, string> = {
   "In {n} liste su {t} ({p}%) · {set}": "En {n} de {t} listas ({p}%) · {set}",
   "Dati dei tornei non disponibili.": "Datos de torneos no disponibles.",
   "Potenza": "Poder",
+  "Andamento del prezzo": "Evolución del precio",
+  "Storico in raccolta: servono almeno due variazioni di prezzo per il grafico.": "Historial en recopilación: el gráfico necesita al menos dos cambios de precio.",
 };

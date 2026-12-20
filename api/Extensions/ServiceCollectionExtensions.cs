@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TopService>();
         services.AddSingleton<CardTraderService>();
         services.AddSingleton<CatalogImportService>();
+        services.AddHostedService<PriceAutoSync>();
 
         services.AddRateLimiter(o =>
         {

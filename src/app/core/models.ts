@@ -136,3 +136,9 @@ export interface CardUsage {
   fetchedAt: string; set: string; sets: string[]; total: number; decks: number; pct: number;
   leaders: { code: string; decks: number; of: number; pct: number }[];
 }
+
+/** storico dei prezzi di una carta: una serie per versione (solo i giorni in cui il prezzo è cambiato) */
+export interface PriceHistory {
+  currency: string;
+  versions: { imageId: string; points: { d: string; p: number }[] }[];
+}

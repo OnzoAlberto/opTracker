@@ -17,6 +17,10 @@ public class PricesController : ApiControllerBase
     [HttpGet]
     public IActionResult Get() => Ok(Db.Prices());
 
+    [HttpGet("history")]
+    public IActionResult History([FromQuery] string code = "") =>
+        CardPages.IsCode(code) ? Ok(Db.PriceHistory(code)) : Bad("invalid code");
+
     [HttpPost("cardtrader")]
     [EnableRateLimiting(ServiceCollectionExtensions.HeavyPolicy)]
     public async Task<IActionResult> SyncCardTrader()

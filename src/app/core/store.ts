@@ -3,7 +3,7 @@ import { Auth } from './auth';
 import { call, json } from './api';
 import { USD_EUR, natural, parseColors, prefixRank, releaseKeyer, rarityRank, versionLabel } from './catalog.utils';
 import {
-  Card, CardSet, CardUsage, CompareRow, Deck, DeckLine, Holding, PortfolioRow, RawCard, Snapshot, TopDetail, TopMeta, Version, VersionRef,
+  Card, CardSet, CardUsage, CompareRow, Deck, DeckLine, Holding, PortfolioRow, PriceHistory, RawCard, Snapshot, TopDetail, TopMeta, Version, VersionRef,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -281,6 +281,10 @@ export class Store {
 
   cardUsage(code: string, set = '') {
     return call<CardUsage>(`top/card?${new URLSearchParams({ code, ...(set ? { set } : {}) })}`);
+  }
+
+  priceHistory(code: string) {
+    return call<PriceHistory>(`prices/history?${new URLSearchParams({ code })}`);
   }
 
   topDecks(set: string, size: string, leader: string) {

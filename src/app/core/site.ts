@@ -4,7 +4,7 @@ export const SITE = {
   /** nome mostrato come titolare del sito e del trattamento dei dati */
   owner: 'Norberto',
   /** indirizzo per richieste sulla privacy e contatti */
-  contactEmail: 'contatto@esempio.it',
+  contactEmail: 'bazitcg@gmail.com',
   /** pagina Ko-fi */
   kofiUrl: 'https://ko-fi.com/C6R82CHY2P',
   /** token pubblico di Cloudflare Web Analytics (vuoto = statistiche spente) */

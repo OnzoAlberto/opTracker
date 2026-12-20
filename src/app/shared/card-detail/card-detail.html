@@ -40,6 +40,18 @@
             @if (!store.guest() && version() && version()!.price > 0) {<dt>{{ 'Prezzo' | t }}</dt><dd>{{ store.money(version()!.price) }}</dd>}
           </dl>
 
+          @if (!store.guest() && history()) {
+            <h4>{{ 'Andamento del prezzo' | t }}</h4>
+            @if (chart(); as c) {
+              <svg class="chart" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" [attr.aria-label]="'Andamento del prezzo' | t">
+                <path [attr.d]="c.path" fill="none" stroke="#f5b942" stroke-width="2" vector-effect="non-scaling-stroke" />
+              </svg>
+              <p class="hint">{{ store.money(c.lo) }} – {{ store.money(c.hi) }} · {{ c.from }} → {{ c.to }}</p>
+            } @else {
+              <p class="hint">{{ 'Storico in raccolta: servono almeno due variazioni di prezzo per il grafico.' | t }}</p>
+            }
+          }
+
           <h4>{{ 'Nei tornei' | t }}</h4>
           @if (usage(); as u) {
             @if (u.total === 0) {

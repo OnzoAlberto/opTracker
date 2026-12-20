@@ -18,6 +18,8 @@ public class Db
     private Dictionary<string, CardRow> _catalog;
     private PricesFile _prices;
     private Dictionary<string, CardOverride> _overrides;
+    private Dictionary<string, List<PricePoint>> _history;
+    private const int MaxPoints = 400;
     public string Dir => _dir;
 
     public Db(IWebHostEnvironment env, IConfiguration cfg)
@@ -40,6 +42,7 @@ public class Db
             .ToDictionary(g => g.Key, g => g.First()) ?? new();
         _overrides = Read<Dictionary<string, CardOverride>>(_blob, "catalog-overrides.json", Global) ?? new();
         _prices = Read<PricesFile>(_blob, "prices-cardtrader.json", Global) ?? new();
+        _history = Read<Dictionary<string, List<PricePoint>>>(_blob, "price-history.json", Global) ?? new();
     }
 
     public static T? Read<T>(IBlobStore blob, string file, string user)
@@ -251,6 +254,36 @@ public class Db
         {
             _prices = p;
             _blob.Save("prices-cardtrader.json", JsonSerializer.Serialize(p), Global);
+            RecordHistory(p.Prices, (p.UpdatedAt ?? DateTime.UtcNow).ToString("yyyy-MM-dd"));
+        }
+    }
+
+    /// <summary>storico dei prezzi: si aggiunge un punto solo quando il prezzo cambia (o per il primo giorno); lo stesso giorno sostituisce il punto</summary>
+    private void RecordHistory(Dictionary<string, double> prices, string day)
+    {
+        foreach (var (id, price) in prices)
+        {
+            if (price <= 0) continue;
+            if (!_history.TryGetValue(id, out var list)) _history[id] = list = new();
+            if (list.Count > 0 && list[^1].D == day) list[^1] = new PricePoint(day, price);
+            else if (list.Count == 0 || Math.Abs(list[^1].P - price) > 0.0001) list.Add(new PricePoint(day, price));
+            if (list.Count > MaxPoints) list.RemoveRange(0, list.Count - MaxPoints);
+        }
+        _blob.Save("price-history.json", JsonSerializer.Serialize(_history), Global);
+    }
+
+    /// <summary>storico dei prezzi di tutte le versioni di una carta (per codice)</summary>
+    public object PriceHistory(string code)
+    {
+        lock (_lock)
+        {
+            var versions = _catalog.Values
+                .Where(c => string.Equals(c.CardSetId, code, StringComparison.OrdinalIgnoreCase) && c.CardImageId != null)
+                .Select(c => c.CardImageId!)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .Select(id => new { imageId = id, points = _history.TryGetValue(id, out var l) ? l.ToList() : new List<PricePoint>() })
+                .ToList();
+            return new { currency = _prices.Currency, versions };
         }
     }
 }
