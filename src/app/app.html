@@ -9,15 +9,25 @@
         </div>
     </a>
     <div class="mainnav" role="navigation">
-        <a [routerLink]="'/'" [class.on]="view() === 'tiers'" (click)="store.hidePreview()">{{ 'Tier list' | t }}</a>
+        <a class="sec" [routerLink]="'/'" [class.on]="view() === 'tiers'" (click)="store.hidePreview()">{{ 'Tier list' | t }}</a>
         <a [routerLink]="'/collection'" [class.on]="view() === 'collection'" (click)="store.hidePreview()">{{ 'Collezione' | t }}</a>
         <a [routerLink]="'/decks'" [class.on]="view() === 'decks'" (click)="store.hidePreview()">{{ 'Mazzi' | t }}</a>
         <a [routerLink]="'/top'" [class.on]="view() === 'top'" (click)="store.hidePreview()">{{ 'Top decks' | t }}</a>
-        <a [routerLink]="'/calendar'" [class.on]="view() === 'calendar'" (click)="store.hidePreview()">{{ 'Calendario' | t }}</a>
+        <a class="sec" [routerLink]="'/calendar'" [class.on]="view() === 'calendar'" (click)="store.hidePreview()">{{ 'Calendario' | t }}</a>
         <a [routerLink]="'/wishlist'" [class.on]="view() === 'wishlist'" (click)="store.hidePreview()">{{ 'Wishlist' | t }}</a>
-        <a [routerLink]="'/openings'" [class.on]="view() === 'openings'" (click)="store.hidePreview()">{{ 'Aperture' | t }}</a>
-        <a [routerLink]="'/portfolio'" [class.on]="view() === 'portfolio'" (click)="store.hidePreview()">{{ 'Portafoglio' | t }}</a>
+        <a class="sec" [routerLink]="'/openings'" [class.on]="view() === 'openings'" (click)="store.hidePreview()">{{ 'Aperture' | t }}</a>
+        <a class="sec" [routerLink]="'/portfolio'" [class.on]="view() === 'portfolio'" (click)="store.hidePreview()">{{ 'Portafoglio' | t }}</a>
+        <button type="button" class="morebtn" [class.on]="moreOpen() || secondary()" (click)="moreOpen.set(!moreOpen())" [attr.aria-expanded]="moreOpen()">{{ 'Altro' | t }}</button>
     </div>
+    @if (moreOpen()) {
+    <div class="morebackdrop" (click)="moreOpen.set(false)"></div>
+    <div class="moresheet" role="menu">
+        <a [routerLink]="'/'" [class.on]="view() === 'tiers'">{{ 'Tier list' | t }}</a>
+        <a [routerLink]="'/calendar'" [class.on]="view() === 'calendar'">{{ 'Calendario' | t }}</a>
+        <a [routerLink]="'/openings'" [class.on]="view() === 'openings'">{{ 'Aperture' | t }}</a>
+        <a [routerLink]="'/portfolio'" [class.on]="view() === 'portfolio'">{{ 'Portafoglio' | t }}</a>
+    </div>
+    }
     @if (auth.isGuest()) {
     <button class="login" (click)="auth.openLogin()">{{ 'Accedi' | t }}</button>
     }

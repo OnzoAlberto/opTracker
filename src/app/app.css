@@ -63,6 +63,7 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 .dropdown button.danger { color: #ff8a8a; }
 
 .mainnav { display: flex; gap: 4px; margin: 0 auto 0 28px; }
+.mainnav .morebtn, .moresheet, .morebackdrop { display: none; }
 
 .mainnav a {
   display: block; text-decoration: none; cursor: pointer;
@@ -93,15 +94,27 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
   .mainnav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; gap: 0;
     padding-bottom: env(safe-area-inset-bottom);
-    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity;
+
     background: linear-gradient(90deg, #1a1030, #101a35); border-top: 1px solid var(--line);
   }
   .mainnav a {
   display: block; text-decoration: none; cursor: pointer;
-    flex: 1 0 auto; min-width: 84px; padding: 14px 12px; font-size: .85rem; text-align: center; line-height: 1.15; white-space: nowrap;
-    border-bottom: 0; border-top: 3px solid transparent; scroll-snap-align: center;
+    flex: 1; min-width: 0; padding: 16px 2px; font-size: .88rem; text-align: center; line-height: 1.15;
+    border-bottom: 0; border-top: 3px solid transparent;
   }
-  .mainnav::-webkit-scrollbar { display: none; }
+  .mainnav a.sec { display: none; }
+  .mainnav .morebtn {
+    display: block; flex: 1; min-width: 0; padding: 16px 2px; font: inherit; font-weight: 600; font-size: .88rem;
+    background: transparent; border: 0; border-top: 3px solid transparent; border-radius: 0; color: var(--muted); cursor: pointer;
+  }
+  .mainnav .morebtn.on { color: var(--gold); border-top-color: var(--gold); }
+  .morebackdrop { display: block; position: fixed; inset: 0; z-index: 28; }
+  .moresheet {
+    display: block; position: fixed; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 31; min-width: 200px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 12px 40px #000c;
+  }
+  .moresheet a { display: block; padding: 14px 16px; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600; }
+  .moresheet a.on { color: var(--gold); background: var(--panel2); }
   .mainnav a:hover { border-bottom-color: transparent; }
   .mainnav a.on { border-top-color: var(--gold); }
   .dropdown { position: fixed; right: 8px; left: 8px; top: 56px; min-width: 0; max-height: calc(100vh - 130px); overflow: auto; }

@@ -35,6 +35,9 @@ export class App {
     { initialValue: viewOf(this.router.url) },
   );
   readonly busy = signal(false);
+  readonly moreOpen = signal(false);
+  /** sezioni che su telefono stanno sotto "Altro" */
+  readonly secondary = computed(() => ['tiers', 'calendar', 'openings', 'portfolio'].includes(this.view()));
 
   readonly languages = LANGUAGES;
 
@@ -42,10 +45,10 @@ export class App {
   readonly locked = computed(() => this.auth.isGuest() && !['tiers', 'collection', 'top', 'calendar'].includes(this.view()));
 
   constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n, readonly pwa: Pwa) {
-    // su telefono la barra in basso scorre: la voce attiva resta in vista
+    // cambiando sezione si chiude il pannello "Altro"
     effect(() => {
       this.view();
-      setTimeout(() => document.querySelector<HTMLElement>('.mainnav a.on')?.scrollIntoView?.({ inline: 'center', block: 'nearest' }));
+      this.moreOpen.set(false);
     });
     loadAnalytics();
     registerServiceWorker();
