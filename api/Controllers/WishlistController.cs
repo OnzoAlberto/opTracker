@@ -17,8 +17,8 @@ public class WishlistController : ApiControllerBase
     [HttpPut("{imageId}")]
     public IActionResult SetWanted(string imageId, [FromBody] QtyBody body)
     {
-        if (!Check.ImageId(imageId) || !Check.Qty(body.Qty)) return Bad("Invalid data.");
-        Me.SetWanted(imageId, body.Qty);
+        if (!Check.ImageId(imageId) || !Check.Qty(body.Qty)) return Bad("Dati non validi.");
+        if (!Me.SetWanted(imageId, body.Qty)) return Bad("Limite di carte raggiunto.");
         return NoContent();
     }
 }

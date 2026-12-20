@@ -9,9 +9,17 @@ public class PagesController : ControllerBase
 {
     private readonly Db _db;
 
-    public PagesController(Db db) => _db = db;
+    private readonly string? _publicUrl;
 
-    private string BaseUrl => $"{Request.Scheme}://{Request.Host}";
+    /// <summary>publicUrl (Site:PublicUrl) fissa l'indirizzo nei link delle pagine e nelle sitemap, così un'intestazione Host falsa non può avvelenarli</summary>
+    public PagesController(Db db, IConfiguration? cfg = null)
+    {
+        _db = db;
+        var u = cfg?["Site:PublicUrl"]?.Trim().TrimEnd('/');
+        _publicUrl = Uri.TryCreate(u, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? u : null;
+    }
+
+    private string BaseUrl => _publicUrl ?? $"{Request.Scheme}://{Request.Host}";
 
     private List<SetPages.SetInfo> Sets() => SetPages.Build(_db.Catalog());
 

@@ -18,9 +18,9 @@ public class HoldingsController : ApiControllerBase
     [HttpPut("{imageId}")]
     public IActionResult Set(string imageId, [FromBody] HoldingRow h)
     {
-        if (!Check.ImageId(imageId)) return Bad("Invalid data.");
+        if (!Check.ImageId(imageId)) return Bad("Dati non validi.");
         if (Check.Holding(h) is { } err) return Bad(err);
-        Me.SetHolding(imageId, h);
+        if (!Me.SetHolding(imageId, h)) return Bad("Limite di carte raggiunto.");
         return NoContent();
     }
 
@@ -28,7 +28,7 @@ public class HoldingsController : ApiControllerBase
     [HttpPost("bulk")]
     public IActionResult AddMissing([FromBody] Dictionary<string, HoldingRow> data)
     {
-        if (data.Count > Check.MaxEntries || data.Any(kv => !Check.ImageId(kv.Key) || Check.Holding(kv.Value) != null)) return Bad("Invalid data.");
+        if (data.Count > Check.MaxEntries || data.Any(kv => !Check.ImageId(kv.Key) || Check.Holding(kv.Value) != null)) return Bad("Dati non validi.");
         Me.AddHoldings(data);
         return NoContent();
     }

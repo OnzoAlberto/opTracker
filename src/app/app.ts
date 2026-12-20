@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -42,6 +42,11 @@ export class App {
   readonly locked = computed(() => this.auth.isGuest() && !['tiers', 'collection', 'top', 'calendar'].includes(this.view()));
 
   constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n, readonly pwa: Pwa) {
+    // su telefono la barra in basso scorre: la voce attiva resta in vista
+    effect(() => {
+      this.view();
+      setTimeout(() => document.querySelector<HTMLElement>('.mainnav a.on')?.scrollIntoView?.({ inline: 'center', block: 'nearest' }));
+    });
     loadAnalytics();
     registerServiceWorker();
   }

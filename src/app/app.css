@@ -84,7 +84,7 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 
 /* telefono: barra compatta in alto, navigazione fissa in basso */
 @media (max-width: 760px) {
-  :host { padding-bottom: 64px; }
+  :host { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .top { flex-wrap: nowrap; padding: 8px 12px; gap: 8px; }
   .brand { min-width: 0; flex: 1; gap: 10px; }
   .brand h1 { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -93,13 +93,15 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
   .mainnav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; gap: 0;
     padding-bottom: env(safe-area-inset-bottom);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity;
     background: linear-gradient(90deg, #1a1030, #101a35); border-top: 1px solid var(--line);
   }
   .mainnav a {
   display: block; text-decoration: none; cursor: pointer;
-    flex: 1; min-width: 0; padding: 12px 2px; font-size: .78rem; text-align: center; line-height: 1.15;
-    border-bottom: 0; border-top: 3px solid transparent;
+    flex: 1 0 auto; min-width: 84px; padding: 14px 12px; font-size: .85rem; text-align: center; line-height: 1.15; white-space: nowrap;
+    border-bottom: 0; border-top: 3px solid transparent; scroll-snap-align: center;
   }
+  .mainnav::-webkit-scrollbar { display: none; }
   .mainnav a:hover { border-bottom-color: transparent; }
   .mainnav a.on { border-top-color: var(--gold); }
   .dropdown { position: fixed; right: 8px; left: 8px; top: 56px; min-width: 0; max-height: calc(100vh - 130px); overflow: auto; }

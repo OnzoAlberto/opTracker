@@ -20,7 +20,7 @@ public class SnapshotsController : ApiControllerBase
     {
         s.Date = date;
         if (Check.Snapshot(s) is { } err) return Bad(err);
-        Me.UpsertSnapshot(s);
+        if (!Me.UpsertSnapshot(s)) return Bad("Limite di giorni raggiunto.");
         return NoContent();
     }
 }

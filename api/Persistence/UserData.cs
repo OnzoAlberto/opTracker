@@ -7,6 +7,10 @@ namespace OpTracker.Api.Persistence;
 /// <summary>collezione, wishlist, acquisti, snapshot, mazzi e aperture di un singolo utente</summary>
 public class UserData
 {
+    /// <summary>limiti per utente: carte diverse in collezione, wishlist e acquisti; giorni di storico del valore</summary>
+    public const int MaxEntries = 100_000;
+    public const int MaxSnapshots = 5_000;
+
     private readonly object _lock = new();
     private readonly IBlobStore _blob;
     private readonly string _uid;
@@ -33,12 +37,15 @@ public class UserData
 
     public Dictionary<string, int> Collection() { lock (_lock) return new(_collection); }
 
-    public void SetQty(string imageId, int qty)
+    /// <summary>false se la collezione ha già il massimo di carte diverse e questa sarebbe nuova</summary>
+    public bool SetQty(string imageId, int qty)
     {
         lock (_lock)
         {
+            if (qty > 0 && _collection.Count >= MaxEntries && !_collection.ContainsKey(imageId)) return false;
             if (qty <= 0) _collection.Remove(imageId); else _collection[imageId] = qty;
             Save("collection.json", _collection);
+            return true;
         }
     }
 
@@ -53,12 +60,14 @@ public class UserData
 
     public Dictionary<string, HoldingRow> Holdings() { lock (_lock) return new(_holdings); }
 
-    public void SetHolding(string imageId, HoldingRow h)
+    public bool SetHolding(string imageId, HoldingRow h)
     {
         lock (_lock)
         {
+            if (!h.Remove && _holdings.Count >= MaxEntries && !_holdings.ContainsKey(imageId)) return false;
             if (h.Remove) _holdings.Remove(imageId); else _holdings[imageId] = h;
             Save("holdings.json", _holdings);
+            return true;
         }
     }
 
@@ -67,31 +76,35 @@ public class UserData
     {
         lock (_lock)
         {
-            foreach (var kv in data) _holdings.TryAdd(kv.Key, kv.Value);
+            foreach (var kv in data) if (_holdings.Count < MaxEntries) _holdings.TryAdd(kv.Key, kv.Value);
             Save("holdings.json", _holdings);
         }
     }
 
     public List<SnapshotRow> Snapshots() { lock (_lock) return _snapshots.OrderBy(s => s.Date).ToList(); }
 
-    public void UpsertSnapshot(SnapshotRow s)
+    public bool UpsertSnapshot(SnapshotRow s)
     {
         lock (_lock)
         {
+            if (_snapshots.Count >= MaxSnapshots && !_snapshots.Any(x => x.Date == s.Date)) return false;
             _snapshots.RemoveAll(x => x.Date == s.Date);
             _snapshots.Add(s);
             Save("snapshots.json", _snapshots.OrderBy(x => x.Date).ToList());
+            return true;
         }
     }
 
     public Dictionary<string, int> Wishlist() { lock (_lock) return new(_wishlist); }
 
-    public void SetWanted(string imageId, int qty)
+    public bool SetWanted(string imageId, int qty)
     {
         lock (_lock)
         {
+            if (qty > 0 && _wishlist.Count >= MaxEntries && !_wishlist.ContainsKey(imageId)) return false;
             if (qty <= 0) _wishlist.Remove(imageId); else _wishlist[imageId] = qty;
             Save("wishlist.json", _wishlist);
+            return true;
         }
     }
 
