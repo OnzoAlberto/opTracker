@@ -96,4 +96,19 @@ public class EventsControllerTests
         As(dir, db, Owner).Import();
         Assert.Equal(n, db.Events().Count);
     }
+
+    [Fact]
+    public void Import_points_each_release_to_its_own_product_page_and_fixes_old_generic_links()
+    {
+        using var dir = new TempDir();
+        var db = TestConfig.NewDb(dir);
+        var old = OpTracker.Api.Services.ReleaseCalendar.Official[2];
+        db.SaveEvent(new CalendarEvent { Date = old.Date, Title = old.Title, Kind = "set", Url = OpTracker.Api.Services.ReleaseCalendar.Site }, out _);
+
+        As(dir, db, Owner).Import();
+
+        Assert.Equal("https://en.onepiece-cardgame.com/products/eb06.html", db.Events().Single(e => e.Title == old.Title).Url);
+        Assert.Contains("https://en.onepiece-cardgame.com/products/op19.html", db.Events().Select(e => e.Url));
+        Assert.Contains("https://en.onepiece-cardgame.com/products/st38.html", db.Events().Select(e => e.Url));
+    }
 }

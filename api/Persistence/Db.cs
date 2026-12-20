@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using OpTracker.Api.Models;
+using OpTracker.Api.Services;
 
 namespace OpTracker.Api.Persistence;
 
@@ -325,13 +326,20 @@ public class Db
         lock (_lock)
         {
             var added = 0;
+            var changed = false;
             foreach (var e in items)
             {
-                if (_events.Any(x => x.Date == e.Date && x.Title == e.Title)) continue;
+                var same = _events.FirstOrDefault(x => x.Date == e.Date && x.Title == e.Title);
+                if (same != null)
+                {
+                    // un evento già importato col link generico passa alla pagina del prodotto
+                    if (same.Url == ReleaseCalendar.Site && e.Url != same.Url) { same.Url = e.Url; changed = true; }
+                    continue;
+                }
                 _events.Add(new CalendarEvent { Id = Guid.NewGuid().ToString("N")[..12], Date = e.Date, Title = e.Title, Kind = e.Kind, Url = e.Url });
                 added++;
             }
-            if (added > 0) _blob.Save("calendar-events.json", JsonSerializer.Serialize(_events), Global);
+            if (added > 0 || changed) _blob.Save("calendar-events.json", JsonSerializer.Serialize(_events), Global);
             return added;
         }
     }
