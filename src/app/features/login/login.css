@@ -22,3 +22,5 @@ input:focus { outline: none; border-color: var(--gold); }
 
 .lang { display: block; margin-top: 12px; text-align: center; }
 .lang select { font: inherit; font-size: .85rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+
+.cf { min-height: 65px; margin: 6px 0; display: flex; justify-content: center; }

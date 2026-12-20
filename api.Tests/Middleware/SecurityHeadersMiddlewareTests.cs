@@ -33,7 +33,8 @@ public class SecurityHeadersMiddlewareTests
         var ctx = await Run("/index.html");
 
         var csp = ctx.Response.Headers["Content-Security-Policy"].ToString();
-        Assert.Contains("script-src 'self' https://static.cloudflareinsights.com;", csp);
+        Assert.Contains("script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com;", csp);
+        Assert.Contains("frame-src https://challenges.cloudflare.com;", csp);
         Assert.Contains("https://cloudflareinsights.com;", csp);
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
         Assert.Contains("frame-ancestors 'none'", csp);

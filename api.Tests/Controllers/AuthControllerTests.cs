@@ -33,6 +33,18 @@ public class AuthControllerTests
         Assert.DoesNotContain("secret@owner.it", json.ToString());
     }
 
+    [Fact]
+    public void Config_exposes_the_captcha_site_key_only_when_configured()
+    {
+        using var dir = new TempDir();
+        var login = new[] { ("Supabase:Url", "https://p.supabase.co"), ("Supabase:AnonKey", "anon") };
+        var off = Create(dir, new Identity("x", null, false), login);
+        var on = Create(dir, new Identity("x", null, false), login.Append(("Security:TurnstileSiteKey", " 0x4AAA ")).ToArray());
+
+        Assert.Equal("", Json(off.Config()).GetProperty("captchaSiteKey").GetString());
+        Assert.Equal("0x4AAA", Json(on.Config()).GetProperty("captchaSiteKey").GetString());
+    }
+
     private const string Uid = "3f2b8c1e-aaaa-bbbb-cccc-123456789012";
     private static readonly (string, string?)[] Login = { ("Supabase:Url", "https://p.supabase.co"), ("Supabase:AnonKey", "k"), ("Security:OwnerEmail", "owner@example.com") };
 

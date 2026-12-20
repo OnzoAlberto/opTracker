@@ -32,6 +32,10 @@
       <p class="hint">{{ 'Almeno 8 caratteri.' | t }}</p>
     }
 
+    @if (!resetting() && auth.captchaKey()) {
+      <div #cf class="cf"></div>
+    }
+
     @if (error()) { <p class="msg err">{{ error() | t }}</p> }
     @if (info()) { <p class="msg ok">{{ info() | t }}</p> }
     @if (auth.flash(); as f) { <p class="msg" [class.err]="f.kind === 'err'" [class.ok]="f.kind === 'ok'">{{ f.text | t }}</p> }

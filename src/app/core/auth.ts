@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { captchaBody } from './turnstile';
 
 interface Session {
   access_token: string;
@@ -43,6 +44,8 @@ export class Auth {
   readonly session = signal<Session | null>(null);
   /** token temporaneo del link "password dimenticata" */
   readonly recovery = signal<string | null>(null);
+  /** chiave pubblica del CAPTCHA (vuota = nessun CAPTCHA) */
+  readonly captchaKey = signal('');
   readonly flash = signal<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   private url = '';
@@ -81,10 +84,11 @@ export class Auth {
   private async load() {
     try {
       const r = await fetch('/api/auth/config');
-      const c = (await r.json()) as { enabled: boolean; url: string; anonKey: string };
+      const c = (await r.json()) as { enabled: boolean; url: string; anonKey: string; captchaSiteKey?: string };
       this.url = c.url;
       this.anon = c.anonKey;
       this.enabled.set(!!c.enabled);
+      this.captchaKey.set(c.captchaSiteKey ?? '');
       if (c.enabled) {
         this.session.set(readStored());
         this.readHash();
@@ -166,15 +170,15 @@ export class Auth {
     }
   }
 
-  async signIn(email: string, password: string) {
-    const j = await this.post('/auth/v1/token?grant_type=password', { email, password });
+  async signIn(email: string, password: string, captcha?: string | null) {
+    const j = await this.post('/auth/v1/token?grant_type=password', { email, password, ...captchaBody(captcha) });
     this.flash.set(null);
     await this.adopt(this.fromResponse(j));
   }
 
   /** true = già collegato, false = serve confermare l'email */
-  async signUp(email: string, password: string): Promise<boolean> {
-    const j = await this.post('/auth/v1/signup?redirect_to=' + encodeURIComponent(location.origin), { email, password });
+  async signUp(email: string, password: string, captcha?: string | null): Promise<boolean> {
+    const j = await this.post('/auth/v1/signup?redirect_to=' + encodeURIComponent(location.origin), { email, password, ...captchaBody(captcha) });
     if (j['access_token']) {
       await this.adopt(this.fromResponse(j));
       return true;
@@ -187,8 +191,8 @@ export class Auth {
     location.href = this.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin);
   }
 
-  async recover(email: string) {
-    await this.post('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin), { email });
+  async recover(email: string, captcha?: string | null) {
+    await this.post('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin), { email, ...captchaBody(captcha) });
   }
 
   async setNewPassword(password: string) {

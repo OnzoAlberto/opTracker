@@ -24,6 +24,8 @@ public class AuthService
     public bool LockedDown { get; }
     public string Url { get; } = "";
     public string AnonKey { get; } = "";
+    /// <summary>chiave pubblica di Cloudflare Turnstile (vuota = nessun CAPTCHA nel modulo di accesso)</summary>
+    public string CaptchaSiteKey { get; } = "";
     public string? OwnerEmail { get; }
     private readonly string? _serviceKey;
     private readonly IHttpClientFactory _f;
@@ -42,6 +44,7 @@ public class AuthService
             Enabled = true; Url = url; AnonKey = key;
         }
         LockedDown = !Enabled && cfg.GetValue<bool>("Security:BehindProxy");
+        CaptchaSiteKey = cfg["Security:TurnstileSiteKey"]?.Trim() ?? "";
         _serviceKey = cfg["Supabase:ServiceRoleKey"]?.Trim();
         OwnerEmail = cfg["Security:OwnerEmail"]?.Trim();
     }

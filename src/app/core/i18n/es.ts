@@ -324,4 +324,6 @@ export const ES: Record<string, string> = {
   "Uscita di un set": "Lanzamiento de un set",
   "Torneo": "Torneo",
   "Altro": "Otro",
+  "Completa la verifica anti-robot.": "Completa la verificación anti-robot.",
+  "Verifica anti-robot non disponibile: riprova più tardi.": "Verificación anti-robot no disponible: inténtalo más tarde.",
 };

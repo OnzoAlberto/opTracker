@@ -324,4 +324,6 @@ export const FR: Record<string, string> = {
   "Uscita di un set": "Sortie d'un set",
   "Torneo": "Tournoi",
   "Altro": "Autre",
+  "Completa la verifica anti-robot.": "Terminez la vérification anti-robot.",
+  "Verifica anti-robot non disponibile: riprova più tardi.": "Vérification anti-robot indisponible : réessayez plus tard.",
 };

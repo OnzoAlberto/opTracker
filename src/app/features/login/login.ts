@@ -1,7 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, computed, effect, signal, viewChild } from '@angular/core';
 import { Auth } from '../../core/auth';
 import { I18n, LANGUAGES } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { showCaptcha } from '../../core/turnstile';
 
 @Component({
   selector: 'app-login',
@@ -9,7 +10,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login {
+export class Login implements OnDestroy {
   readonly mode = signal<'in' | 'up' | 'forgot'>('in');
   readonly email = signal('');
   readonly pw = signal('');
@@ -21,7 +22,28 @@ export class Login {
 
   readonly languages = LANGUAGES;
 
-  constructor(readonly auth: Auth, readonly i18n: I18n) {}
+  /** CAPTCHA (Cloudflare Turnstile) nel modulo, se il sito ha la chiave pubblica */
+  readonly captcha = signal<string | null>(null);
+  private readonly cf = viewChild<ElementRef<HTMLElement>>('cf');
+  private widget: { reset(): void; remove(): void } | null = null;
+  private rendered: HTMLElement | null = null;
+
+  constructor(readonly auth: Auth, readonly i18n: I18n) {
+    effect(() => {
+      const el = this.cf()?.nativeElement ?? null;
+      const key = this.auth.captchaKey();
+      if (!el || !key || el === this.rendered) return;
+      this.rendered = el;
+      showCaptcha(el, key, (t) => this.captcha.set(t)).then(
+        (w) => (this.widget = w),
+        () => this.error.set('Verifica anti-robot non disponibile: riprova più tardi.'),
+      );
+    });
+  }
+
+  ngOnDestroy() {
+    this.widget?.remove();
+  }
 
   go(m: 'in' | 'up' | 'forgot') {
     this.mode.set(m);
@@ -50,14 +72,15 @@ export class Login {
         return;
       }
       if (!this.mailOk()) return this.error.set('Inserisci un indirizzo email valido.');
+      if (this.auth.captchaKey() && !this.captcha()) return this.error.set('Completa la verifica anti-robot.');
       this.busy.set(true);
       if (this.mode() === 'forgot') {
-        await this.auth.recover(email);
+        await this.auth.recover(email, this.captcha());
         this.info.set('Se l\'indirizzo è registrato, riceverai un\'email con il link per scegliere una nuova password.');
       } else if (this.mode() === 'up') {
         if (this.pw().length < 8) return this.error.set('La password deve avere almeno 8 caratteri.');
         if (this.pw() !== this.pw2()) return this.error.set('Le due password non coincidono.');
-        const logged = await this.auth.signUp(email, this.pw());
+        const logged = await this.auth.signUp(email, this.pw(), this.captcha());
         if (!logged) {
           this.info.set('Ti abbiamo inviato un\'email: apri il link per confermare l\'indirizzo, poi accedi.');
           this.mode.set('in');
@@ -66,11 +89,12 @@ export class Login {
         }
       } else {
         if (!this.pw()) return this.error.set('Inserisci la password.');
-        await this.auth.signIn(email, this.pw());
+        await this.auth.signIn(email, this.pw(), this.captcha());
       }
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
+      this.widget?.reset(); // il token vale una sola volta
       this.busy.set(false);
     }
   }

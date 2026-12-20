@@ -10,9 +10,9 @@ public class AuthController : ApiControllerBase
 {
     public AuthController(Db db, AuthService auth) : base(db, auth) { }
 
-    /// <summary>configurazione pubblica del login (URL e chiave pubblica di Supabase)</summary>
+    /// <summary>configurazione pubblica del login (URL e chiave pubblica di Supabase, chiave pubblica del CAPTCHA)</summary>
     [HttpGet("auth/config")]
-    public IActionResult Config() => Ok(new { enabled = Auth.Enabled, url = Auth.Url, anonKey = Auth.AnonKey });
+    public IActionResult Config() => Ok(new { enabled = Auth.Enabled, url = Auth.Url, anonKey = Auth.AnonKey, captchaSiteKey = Auth.CaptchaSiteKey });
 
     /// <summary>
     /// elimina l'account di chi chiama: prima i suoi dati, poi (se c'è la chiave di servizio) l'utente su Supabase.
