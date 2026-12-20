@@ -67,4 +67,13 @@ public static partial class Check
             return "The link must be an https address.";
         return null;
     }
+
+    /// <summary>segnalazione: tipo noto, messaggio non vuoto e limitato, campi tecnici corti</summary>
+    public static string? Report(BugReport r)
+    {
+        if (!BugReport.Kinds.Contains(r.Kind)) return "Invalid kind.";
+        if (r.Message.Trim().Length == 0 || r.Message.Length > 2000) return "The message is required (max 2000 characters).";
+        if (r.Contact.Length > 200 || r.Page.Length > 300 || r.Lang.Length > 16 || r.Browser.Length > 300) return "A field is too long.";
+        return null;
+    }
 }

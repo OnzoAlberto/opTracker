@@ -19,6 +19,10 @@ public class ApiAuthMiddleware
     public static bool IsPublicRead(HttpRequest r) =>
         HttpMethods.IsGet(r.Method) && !r.Query.ContainsKey("refresh") && PublicReads.Any(p => r.Path.Equals(p, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>scrittura consentita anche senza account: solo l'invio di una segnalazione</summary>
+    public static bool IsPublicWrite(HttpRequest r) =>
+        HttpMethods.IsPost(r.Method) && r.Path.Equals("/api/reports", StringComparison.OrdinalIgnoreCase);
+
     private readonly RequestDelegate _next;
     private readonly AuthService _auth;
 
@@ -57,7 +61,7 @@ public class ApiAuthMiddleware
         var who = h.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
             ? await _auth.Validate(h[7..].Trim(), ctx.RequestAborted)
             : null;
-        if (who == null && IsPublicRead(ctx.Request))
+        if (who == null && (IsPublicRead(ctx.Request) || IsPublicWrite(ctx.Request)))
         {
             ctx.SetIdentity(new Identity(GuestUid, null, false));
             await _next(ctx);

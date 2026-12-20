@@ -35,6 +35,20 @@ public class ApiAuthMiddlewareTests
     private static AuthService AuthOff() =>
         new(TestConfig.Of(), new StubHttpClientFactory(new StubHandler(_ => new HttpResponseMessage())));
 
+    [Theory]
+    [InlineData("POST", "/api/reports", true)]
+    [InlineData("GET", "/api/reports", false)]
+    [InlineData("DELETE", "/api/reports", false)]
+    [InlineData("POST", "/api/decks", false)]
+    public void Only_sending_a_report_is_a_public_write(string method, string path, bool expected)
+    {
+        var ctx = new DefaultHttpContext();
+        ctx.Request.Method = method;
+        ctx.Request.Path = path;
+
+        Assert.Equal(expected, ApiAuthMiddleware.IsPublicWrite(ctx.Request));
+    }
+
     [Fact]
     public async Task Without_login_the_request_runs_as_the_local_user()
     {

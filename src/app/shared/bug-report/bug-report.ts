@@ -1,25 +1,27 @@
 import { Component, HostListener, computed, inject, output, signal } from '@angular/core';
+import { call, json } from '../../core/api';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { SITE } from '../../core/site';
 import { Store } from '../../core/store';
 
 export type ReportKind = 'bug' | 'idea';
 
 export const MIN_LEN = 3;
-const MAX_LEN = 1500;
+const MAX_LEN = 2000;
 
-/** testo della segnalazione: descrizione più qualche dato tecnico utile (mai email o dati personali) */
-export function reportBody(message: string, ctx: { page: string; lang: string; browser: string }): string {
-  return `${message.trim().slice(0, MAX_LEN)}\n\n---\nPage: ${ctx.page}\nLanguage: ${ctx.lang}\nBrowser: ${ctx.browser}`;
+/** dati inviati: descrizione, eventuale email di risposta e qualche dato tecnico (mai dati personali presi in automatico) */
+export function reportPayload(kind: ReportKind, message: string, contact: string, ctx: { page: string; lang: string; browser: string }) {
+  return {
+    kind,
+    message: message.trim().slice(0, MAX_LEN),
+    contact: contact.trim().slice(0, 200),
+    page: ctx.page.slice(0, 300),
+    lang: ctx.lang.slice(0, 16),
+    browser: ctx.browser.slice(0, 300),
+  };
 }
 
-export function reportLink(kind: ReportKind, body: string): string {
-  const subject = `${kind === 'bug' ? '[Bug]' : '[Idea]'} ${SITE.name}`;
-  return `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-/** Segnalazione di un problema o di un'idea: prepara una mail all'indirizzo di contatto (nessun dato lascia il sito finché non la invii tu). */
+/** Segnalazione di un problema o di un'idea: arriva direttamente al titolare, senza passare dalla posta dell'utente. */
 @Component({
   selector: 'app-bug-report',
   imports: [TPipe],
@@ -32,7 +34,9 @@ export class BugReport {
   readonly closed = output<void>();
   readonly kind = signal<ReportKind>('bug');
   readonly message = signal('');
-  readonly min = MIN_LEN;
+  readonly contact = signal('');
+  readonly busy = signal(false);
+  readonly error = signal('');
 
   readonly ctx = {
     page: typeof location === 'undefined' ? '' : location.pathname + location.search,
@@ -41,16 +45,24 @@ export class BugReport {
   };
 
   readonly valid = computed(() => this.message().trim().length >= MIN_LEN);
-  readonly body = computed(() => reportBody(this.message(), this.ctx));
-  readonly link = computed(() => reportLink(this.kind(), this.body()));
 
   @HostListener('document:keydown.escape')
   close() {
     this.closed.emit();
   }
 
-  async copy() {
-    await this.store.copyText(this.body());
-    this.store.notify(this.i18n.t('Testo copiato.'));
+  async send() {
+    if (!this.valid() || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await call('reports', json('POST', reportPayload(this.kind(), this.message(), this.contact(), this.ctx)));
+      this.store.notify(this.i18n.t('Grazie! Segnalazione inviata.'));
+      this.closed.emit();
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.busy.set(false);
+    }
   }
 }

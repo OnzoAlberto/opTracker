@@ -10,12 +10,16 @@
   </label>
   <label>
     {{ 'Cosa è successo? Cosa ti aspettavi?' | t }}
-    <textarea rows="6" maxlength="1500" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
+    <textarea rows="6" maxlength="2000" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
   </label>
-  <p class="note">{{ 'Si apre la tua app di posta con un messaggio già scritto: lo invii tu. Aggiungiamo solo pagina, lingua e browser.' | t }}</p>
+  <label>
+    {{ 'Email (facoltativa, se vuoi una risposta)' | t }}
+    <input type="email" maxlength="200" autocomplete="email" [value]="contact()" (input)="contact.set($any($event.target).value)" />
+  </label>
+  <p class="note">{{ 'Aggiungiamo solo pagina, lingua e browser.' | t }}</p>
+  @if (error()) {<p class="err">{{ error() | t }}</p>}
   <div class="actions">
     <button type="button" (click)="close()">{{ 'Annulla' | t }}</button>
-    <button type="button" (click)="copy()" [disabled]="!valid()">{{ 'Copia il testo' | t }}</button>
-    <a class="send" [class.off]="!valid()" [attr.href]="valid() ? link() : null" (click)="valid() && close()">{{ 'Prepara la mail' | t }}</a>
+    <button type="button" class="send" (click)="send()" [disabled]="!valid() || busy()">{{ busy() ? ('Invio…' | t) : ('Invia' | t) }}</button>
   </div>
 </div>

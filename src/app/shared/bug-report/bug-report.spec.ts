@@ -1,29 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { SITE } from '../../core/site';
-import { reportBody, reportLink } from './bug-report';
+import { reportPayload } from './bug-report';
 
 const ctx = { page: '/top?set=OP13', lang: 'it', browser: 'TestBrowser' };
 
 describe('segnalazione bug', () => {
-  it('aggiunge solo pagina, lingua e browser', () => {
-    const body = reportBody('  Il grafico non si vede  ', ctx);
-
-    expect(body.startsWith('Il grafico non si vede\n')).toBe(true);
-    expect(body).toContain('Page: /top?set=OP13');
-    expect(body).toContain('Language: it');
-    expect(body).toContain('Browser: TestBrowser');
+  it('invia descrizione, contatto facoltativo e solo pagina, lingua e browser', () => {
+    expect(reportPayload('bug', '  Il grafico non si vede  ', ' a@b.it ', ctx)).toEqual({
+      kind: 'bug', message: 'Il grafico non si vede', contact: 'a@b.it', page: '/top?set=OP13', lang: 'it', browser: 'TestBrowser',
+    });
   });
 
-  it('taglia i messaggi troppo lunghi', () => {
-    expect(reportBody('x'.repeat(5000), ctx).split('\n\n---')[0].length).toBe(1500);
-  });
+  it('taglia i testi troppo lunghi', () => {
+    const p = reportPayload('idea', 'x'.repeat(5000), 'y'.repeat(500), { page: 'p'.repeat(500), lang: 'l'.repeat(50), browser: 'b'.repeat(500) });
 
-  it("prepara un link mailto all'indirizzo di contatto con oggetto e testo codificati", () => {
-    const link = reportLink('bug', 'ciao & grazie');
-
-    expect(link.startsWith(`mailto:${SITE.contactEmail}?subject=`)).toBe(true);
-    expect(link).toContain(encodeURIComponent('[Bug] ' + SITE.name));
-    expect(link).toContain('body=ciao%20%26%20grazie');
-    expect(reportLink('idea', 'x')).toContain(encodeURIComponent('[Idea]'));
+    expect(p.message.length).toBe(2000);
+    expect(p.contact.length).toBe(200);
+    expect(p.page.length).toBe(300);
+    expect(p.lang.length).toBe(16);
+    expect(p.browser.length).toBe(300);
   });
 });

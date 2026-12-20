@@ -21,6 +21,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
           p: [
             `Indirizzo email e password (gestite da Supabase: la password è conservata cifrata e non è visibile al titolare). Se scegli "Continua con Google" riceviamo da Google il tuo indirizzo email.`,
             `I dati che inserisci nell'app: carte possedute, wishlist, prezzi di acquisto, mazzi e il valore giornaliero della collezione.`,
+            `Le segnalazioni che invii dal modulo "Segnala un problema": testo, pagina, lingua, browser e l'eventuale email che scegli di scrivere.`,
             `Dati tecnici di connessione (per esempio l'indirizzo IP) registrati dal fornitore di hosting per sicurezza e funzionamento.`,
           ],
         },
@@ -85,6 +86,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
           p: [
             `Email address and password (handled by Supabase: the password is stored encrypted and is not visible to the controller). If you choose "Continue with Google", we receive your email address from Google.`,
             `The data you enter in the app: cards you own, wishlist, purchase prices, decks and the daily value of your collection.`,
+            `Reports you send with the "Report a problem" form: text, page, language, browser and the email address you choose to write, if any.`,
             `Technical connection data (such as the IP address) logged by the hosting provider for security and operation.`,
           ],
         },

@@ -1,6 +1,7 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { call, json } from '../../core/api';
 import { AdminCard, AdminField } from '../../core/models';
+import { AdminReports } from './admin-reports';
 import { Store } from '../../core/store';
 import { TPipe } from '../../core/i18n/t.pipe';
 
@@ -38,7 +39,7 @@ interface Form {
 /** sezione riservata all'amministratore: carte aggiunte o corrette a mano e conflitti con i dati delle API */
 @Component({
   selector: 'app-admin-catalog',
-  imports: [TPipe],
+  imports: [TPipe, AdminReports],
   templateUrl: './admin-catalog.html',
   styleUrl: './admin-catalog.css',
 })

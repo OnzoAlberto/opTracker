@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>nome della policy per le operazioni costose (servizi esterni, riscrittura del catalogo)</summary>
     public const string HeavyPolicy = "heavy";
+    public const string ReportsPolicy = "reports";
 
     public static IServiceCollection AddOpTracker(this IServiceCollection services, ConfigurationManager config, ConfigureWebHostBuilder web)
     {
@@ -61,6 +62,9 @@ public static class ServiceCollectionExtensions
                         ? RateLimitPartition.GetFixedWindowLimiter("costly|" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "local"),
                             _ => new FixedWindowRateLimiterOptions { PermitLimit = 40, Window = TimeSpan.FromMinutes(1) })
                         : RateLimitPartition.GetNoLimiter("none")));
+            // le segnalazioni le può inviare anche chi non ha un account: pochi invii per indirizzo
+            o.AddPolicy(ReportsPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter("reports|" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "local"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 3, Window = TimeSpan.FromMinutes(10) }));
             o.AddFixedWindowLimiter(HeavyPolicy, x => { x.PermitLimit = 6; x.Window = TimeSpan.FromMinutes(1); });
         });
         return services;

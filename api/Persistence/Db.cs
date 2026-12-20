@@ -20,6 +20,8 @@ public class Db
     private Dictionary<string, CardOverride> _overrides;
     private Dictionary<string, List<PricePoint>> _history;
     private List<CalendarEvent> _events;
+    private List<BugReport> _reports;
+    public const int MaxReports = 500;
     private const int MaxPoints = 400;
     public string Dir => _dir;
 
@@ -45,6 +47,7 @@ public class Db
         _prices = Read<PricesFile>(_blob, "prices-cardtrader.json", Global) ?? new();
         _history = Read<Dictionary<string, List<PricePoint>>>(_blob, "price-history.json", Global) ?? new();
         _events = Read<List<CalendarEvent>>(_blob, "calendar-events.json", Global) ?? new();
+        _reports = Read<List<BugReport>>(_blob, "bug-reports.json", Global) ?? new();
     }
 
     public static T? Read<T>(IBlobStore blob, string file, string user)
@@ -322,6 +325,32 @@ public class Db
         {
             if (_events.RemoveAll(e => e.Id == id) == 0) return false;
             _blob.Save("calendar-events.json", JsonSerializer.Serialize(_events), Global);
+            return true;
+        }
+    }
+
+    // ---- segnalazioni degli utenti (si tengono le ultime MaxReports) ----
+    public List<BugReport> Reports() { lock (_lock) return _reports.OrderByDescending(r => r.At, StringComparer.Ordinal).ToList(); }
+
+    public void AddReport(BugReport r)
+    {
+        lock (_lock)
+        {
+            r.Id = Guid.NewGuid().ToString("N")[..12];
+            r.At = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+            r.Message = r.Message.Trim();
+            _reports.Add(r);
+            if (_reports.Count > MaxReports) _reports.RemoveRange(0, _reports.Count - MaxReports);
+            _blob.Save("bug-reports.json", JsonSerializer.Serialize(_reports), Global);
+        }
+    }
+
+    public bool DeleteReport(string id)
+    {
+        lock (_lock)
+        {
+            if (_reports.RemoveAll(r => r.Id == id) == 0) return false;
+            _blob.Save("bug-reports.json", JsonSerializer.Serialize(_reports), Global);
             return true;
         }
     }
