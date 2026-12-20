@@ -111,7 +111,7 @@
         <button (click)="printProxies()" [disabled]="cardCount() === 0">{{ '🖨 Stampa proxy' | t }}</button>
         <button (click)="toggleRecs()" [disabled]="!leaderCode()">{{ '💡 Carte consigliate' | t }}</button>
         <button class="gold" (click)="showCompare.set(!showCompare())">{{ '⚖ Confronta con la collezione' | t }}</button>
-        <button (click)="exportTxt()">{{ '⭳ Esporta .txt' | t }}</button>
+        <button (click)="exportTxt()">{{ '💾 Esporta .txt' | t }}</button>
         <button (click)="copyDeck()">{{ '⧉ Copia' | t }}</button>
         <button class="danger" (click)="remove()">{{ (confirmDelete() ? 'Conferma eliminazione' : 'Elimina') | t }}</button>
       </div>

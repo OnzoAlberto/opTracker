@@ -29,7 +29,7 @@
             <button (click)="importApi(); menuOpen.set(false)" [disabled]="busy()">{{ '⟳ Aggiorna catalogo' | t }}</button>
             <button (click)="syncPrices(); menuOpen.set(false)" [disabled]="busy()">{{ '€ Aggiorna prezzi (CardTrader)' | t }}</button>
             <button (click)="goAdmin()">{{ '🛠 Catalogo (admin)' | t }}</button>
-            <label class="btn">{{ '⭱ Carica JSON catalogo' | t }}
+            <label class="btn">{{ '📂 Carica JSON catalogo' | t }}
           <input type="file" accept=".json" multiple hidden (change)="importFiles($event); menuOpen.set(false)" />
         </label>
             }
@@ -37,11 +37,11 @@
             <button (click)="pwa.install(); menuOpen.set(false)">{{ '📲 Installa app' | t }}</button>
             }
             @if (!auth.isGuest()) {
-            <button (click)="exportCollection(); menuOpen.set(false)">{{ '⭳ Esporta collezione' | t }}</button>
+            <button (click)="exportCollection(); menuOpen.set(false)">{{ '💾 Esporta collezione' | t }}</button>
             }
             @if (store.me().authEnabled) {
             <div class="info">{{ store.me().email }}</div>
-            <button (click)="store.logout(); menuOpen.set(false)">{{ '⎋ Esci' | t }}</button>
+            <button (click)="store.logout(); menuOpen.set(false)">{{ '🚪 Esci' | t }}</button>
             @if (!store.me().owner) {
             <button class="danger" (click)="deleteOpen.set(true); menuOpen.set(false)">{{ '🗑 Elimina account' | t }}</button>
             }
