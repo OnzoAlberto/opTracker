@@ -1,0 +1,21 @@
+<div class="overlay" (click)="close()"></div>
+<div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="'Segnala un problema' | t">
+  <h2>{{ 'Segnala un problema' | t }}</h2>
+  <label>
+    {{ 'Tipo' | t }}
+    <select [value]="kind()" (change)="kind.set($any($event.target).value)">
+      <option value="bug">{{ 'Errore o malfunzionamento' | t }}</option>
+      <option value="idea">{{ 'Idea o suggerimento' | t }}</option>
+    </select>
+  </label>
+  <label>
+    {{ 'Cosa è successo? Cosa ti aspettavi?' | t }}
+    <textarea rows="6" maxlength="1500" [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
+  </label>
+  <p class="note">{{ 'Si apre la tua app di posta con un messaggio già scritto per {mail}: lo invii tu. Aggiungiamo solo pagina, lingua e browser.' | t: { mail: email } }}</p>
+  <div class="actions">
+    <button type="button" (click)="close()">{{ 'Annulla' | t }}</button>
+    <button type="button" (click)="copy()" [disabled]="!valid()">{{ 'Copia il testo' | t }}</button>
+    <a class="send" [class.off]="!valid()" [attr.href]="valid() ? link() : null" (click)="valid() && close()">{{ 'Prepara la mail' | t }}</a>
+  </div>
+</div>

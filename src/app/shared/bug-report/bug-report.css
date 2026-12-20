@@ -1,0 +1,12 @@
+:host { --bg: #0f1220; --panel2: #1e2340; --line: #2a3050; --text: #e8eaf6; --muted: #8e96b8; --gold: #f5b942; }
+.overlay { position: fixed; inset: 0; background: #000a; z-index: 60; }
+.modal { position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 24px)); box-sizing: border-box; padding: 18px 20px 20px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px #000c; }
+h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--gold); }
+label { display: block; margin-bottom: 10px; font-size: .85rem; color: var(--muted); }
+select, textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
+textarea { resize: vertical; }
+.note { margin: 0 0 6px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions button, .actions a { font: inherit; padding: 10px 14px; min-height: 40px; box-sizing: border-box; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.actions button:disabled, .actions a.off { opacity: .5; cursor: default; pointer-events: none; }
+.actions .send { color: #0f1220; background: var(--gold); border-color: var(--gold); font-weight: 700; }

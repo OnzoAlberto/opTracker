@@ -302,4 +302,12 @@ export const FR: Record<string, string> = {
   "Potenza": "Puissance",
   "Andamento del prezzo": "Évolution du prix",
   "Storico in raccolta: servono almeno due variazioni di prezzo per il grafico.": "Historique en cours de collecte : le graphique demande au moins deux variations de prix.",
+  "Segnala un problema": "Signaler un problème",
+  "Errore o malfunzionamento": "Erreur ou dysfonctionnement",
+  "Idea o suggerimento": "Idée ou suggestion",
+  "Cosa è successo? Cosa ti aspettavi?": "Que s'est-il passé ? Qu'attendiez-vous ?",
+  "Si apre la tua app di posta con un messaggio già scritto per {mail}: lo invii tu. Aggiungiamo solo pagina, lingua e browser.": "Votre application de messagerie s'ouvre avec un message prêt pour {mail} : c'est vous qui l'envoyez. Nous ajoutons seulement la page, la langue et le navigateur.",
+  "Copia il testo": "Copier le texte",
+  "Prepara la mail": "Préparer l'e-mail",
+  "Testo copiato.": "Texte copié.",
 };
