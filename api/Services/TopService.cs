@@ -101,6 +101,22 @@ public class TopService
         }
     }
 
+    /// <summary>tornei grandi più recenti con il leader del vincitore (dai dati di Egman)</summary>
+    public async Task<IReadOnlyList<object>> RecentAsync(int max = 20)
+    {
+        var (all, _, _) = await Load(false);
+        if (all == null) return Array.Empty<object>();
+        return all.OfType<JsonObject>()
+            .Where(t => Str(t, "event_type") == "Large Official Event" && Str(t, "start_date") != "")
+            .OrderByDescending(t => Str(t, "start_date"), StringComparer.Ordinal)
+            .Take(max)
+            .Select(t => (object)new
+            {
+                date = Str(t, "start_date"), name = Str(t, "tournament_name"), players = Int(t, "player_count"),
+                winner = Arr(t, "tournament_results").Where(p => Int(p, "placement") == 1).Select(p => Str(p, "deck_type")).FirstOrDefault() ?? "",
+            }).ToList();
+    }
+
     /// <summary>in quante liste dei tornei compare una carta e con quali leader (solo liste complete di Egman)</summary>
     public async Task<(object? data, string err)> CardUsageAsync(string set, string? sizeArg, string code)
     {

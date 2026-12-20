@@ -55,4 +55,16 @@ public static partial class Check
             return "The image must be an https address.";
         return null;
     }
+
+    /// <summary>evento del calendario: data valida, titolo corto, tipo noto, indirizzo https facoltativo</summary>
+    public static string? Event(CalendarEvent e)
+    {
+        if (!Date(e.Date)) return "Invalid date.";
+        if (e.Title.Trim().Length == 0 || e.Title.Length > 120) return "The title is required (max 120 characters).";
+        if (!CalendarEvent.Kinds.Contains(e.Kind)) return "Invalid kind.";
+        if (e.Url.Length > 300) return "The link is too long (max 300 characters).";
+        if (e.Url.Trim() != "" && !(Uri.TryCreate(e.Url.Trim(), UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps))
+            return "The link must be an https address.";
+        return null;
+    }
 }

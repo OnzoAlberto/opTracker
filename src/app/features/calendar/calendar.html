@@ -1,0 +1,69 @@
+<div class="page">
+  <div class="bar">
+    <h2>{{ 'Calendario' | t }}</h2>
+    @if (admin()) {
+      <button class="primary" (click)="add()">＋ {{ 'Aggiungi evento' | t }}</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p class="hint big">{{ 'Carico…' | t }}</p>
+  } @else {
+    <h3>{{ 'Prossimi eventi' | t }}</h3>
+    @if (split().upcoming.length === 0) {
+      <p class="hint">{{ 'Nessun evento in programma.' | t }}</p>
+    }
+    <ul class="list">
+      @for (r of split().upcoming; track $index) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: r }" />
+      }
+    </ul>
+
+    <h3>{{ 'Eventi passati e tornei recenti' | t }}</h3>
+    <ul class="list">
+      @for (r of split().past; track $index) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: r }" />
+      }
+    </ul>
+  }
+</div>
+
+<ng-template #row let-r>
+  <li class="row">
+    <span class="d">{{ fmt(r.date) }}</span>
+    <span class="t">
+      {{ r.icon }}
+      @if (r.url) {<a [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.title }}</a>} @else {{{ r.title }}}
+      @if (r.sub) {<small>{{ r.sub }}</small>}
+    </span>
+    @if (admin() && r.event) {
+      <span class="act">
+        <button (click)="edit(r.event)">{{ 'Modifica' | t }}</button>
+        <button class="danger" (click)="remove(r.event)">{{ confirmId() === r.event.id ? ('Conferma' | t) : ('Elimina' | t) }}</button>
+      </span>
+    }
+  </li>
+</ng-template>
+
+@if (form(); as f) {
+  <div class="backdrop" (click)="form.set(null)"></div>
+  <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="'Evento' | t">
+    <h3>{{ f.id ? ('Modifica evento' | t) : ('Aggiungi evento' | t) }}</h3>
+    <label>{{ 'Data' | t }}<input type="date" [value]="f.date" (input)="patch({ date: $any($event.target).value })" /></label>
+    <label>{{ 'Titolo' | t }}<input type="text" maxlength="120" [value]="f.title" (input)="patch({ title: $any($event.target).value })" /></label>
+    <label>{{ 'Tipo' | t }}
+      <select [value]="f.kind" (change)="patch({ kind: $any($event.target).value })">
+        @for (k of kinds; track k.key) {<option [value]="k.key">{{ k.label | t }}</option>}
+      </select>
+    </label>
+    <label>{{ 'Link (https, facoltativo)' | t }}<input type="url" maxlength="300" [value]="f.url" (input)="patch({ url: $any($event.target).value })" /></label>
+    @if (formError()) {<p class="err">{{ formError() }}</p>}
+    <div class="actions">
+      <button (click)="form.set(null)">{{ 'Annulla' | t }}</button>
+      <button class="primary" (click)="save()" [disabled]="!f.title.trim() || !f.date">{{ 'Salva' | t }}</button>
+    </div>
+  </div>
+}

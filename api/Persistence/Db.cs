@@ -19,6 +19,7 @@ public class Db
     private PricesFile _prices;
     private Dictionary<string, CardOverride> _overrides;
     private Dictionary<string, List<PricePoint>> _history;
+    private List<CalendarEvent> _events;
     private const int MaxPoints = 400;
     public string Dir => _dir;
 
@@ -43,6 +44,7 @@ public class Db
         _overrides = Read<Dictionary<string, CardOverride>>(_blob, "catalog-overrides.json", Global) ?? new();
         _prices = Read<PricesFile>(_blob, "prices-cardtrader.json", Global) ?? new();
         _history = Read<Dictionary<string, List<PricePoint>>>(_blob, "price-history.json", Global) ?? new();
+        _events = Read<List<CalendarEvent>>(_blob, "calendar-events.json", Global) ?? new();
     }
 
     public static T? Read<T>(IBlobStore blob, string file, string user)
@@ -284,6 +286,43 @@ public class Db
                 .Select(id => new { imageId = id, points = _history.TryGetValue(id, out var l) ? l.ToList() : new List<PricePoint>() })
                 .ToList();
             return new { currency = _prices.Currency, versions };
+        }
+    }
+
+    // ---- calendario (eventi inseriti a mano dall'amministratore, mai toccati dagli aggiornamenti automatici) ----
+    public List<CalendarEvent> Events() { lock (_lock) return _events.OrderBy(e => e.Date, StringComparer.Ordinal).ThenBy(e => e.Title, StringComparer.Ordinal).ToList(); }
+
+    /// <summary>crea (id vuoto) o modifica un evento; false se l'id non esiste</summary>
+    public bool SaveEvent(CalendarEvent e, out string id)
+    {
+        lock (_lock)
+        {
+            e.Title = e.Title.Trim();
+            e.Url = e.Url.Trim();
+            if (e.Id == "")
+            {
+                e.Id = Guid.NewGuid().ToString("N")[..12];
+                _events.Add(e);
+            }
+            else
+            {
+                var i = _events.FindIndex(x => x.Id == e.Id);
+                if (i < 0) { id = e.Id; return false; }
+                _events[i] = e;
+            }
+            id = e.Id;
+            _blob.Save("calendar-events.json", JsonSerializer.Serialize(_events), Global);
+            return true;
+        }
+    }
+
+    public bool DeleteEvent(string id)
+    {
+        lock (_lock)
+        {
+            if (_events.RemoveAll(e => e.Id == id) == 0) return false;
+            _blob.Save("calendar-events.json", JsonSerializer.Serialize(_events), Global);
+            return true;
         }
     }
 }

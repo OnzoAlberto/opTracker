@@ -1,0 +1,27 @@
+:host { display: block; }
+button { font: inherit; color: #e8eaf6; background: #1e2340; border: 1px solid #2a3050; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: #f5b942; }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: #f5b942; border-color: #f5b942; color: #1a1300; font-weight: 700; }
+button.danger:hover { border-color: #ff8a84; color: #ff8a84; }
+input, select { font: inherit; color: #e8eaf6; background: #1e2340; border: 1px solid #2a3050; border-radius: 8px; padding: 7px 10px; color-scheme: dark; width: 100%; box-sizing: border-box; margin-top: 4px; }
+h2 { margin: 0; font-size: 1.3rem; color: #f5b942; }
+h3 { margin: 24px 0 8px; font-size: 1rem; color: #cfd4ee; }
+.hint { color: #8e96b8; font-size: .85rem; }
+.hint.big { text-align: center; padding: 80px 0; font-size: 1rem; }
+.err { color: #ff8a84; }
+.page { padding: 20px 24px 40px; max-width: 900px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 120px 1fr auto; gap: 12px; align-items: center; padding: 9px 4px; border-bottom: 1px solid #1e2340; }
+.d { color: #8e96b8; font-size: .85rem; }
+.t small { margin-left: 8px; color: #8e96b8; }
+.t a { color: #f5b942; }
+.act { white-space: nowrap; }
+.act button + button { margin-left: 6px; }
+.backdrop { position: fixed; inset: 0; background: #000a; z-index: 40; }
+.modal { position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 24px)); box-sizing: border-box; padding: 16px 20px 20px; background: #171b2e; border: 1px solid #2a3050; border-radius: 14px; box-shadow: 0 20px 60px #000a; }
+.modal h3 { margin: 0 0 10px; }
+.modal label { display: block; margin-bottom: 10px; font-size: .85rem; color: #8e96b8; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; gap: 2px; } }

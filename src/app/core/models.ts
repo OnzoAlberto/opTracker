@@ -142,3 +142,9 @@ export interface PriceHistory {
   currency: string;
   versions: { imageId: string; points: { d: string; p: number }[] }[];
 }
+
+/** evento del calendario inserito a mano dall'amministratore */
+export interface CalEvent { id: string; date: string; title: string; kind: 'set' | 'tournament' | 'other'; url: string }
+/** torneo grande recente dai dati pubblici dei tornei */
+export interface RecentTournament { date: string; name: string; players: number; winner: string }
+export interface CalendarData { events: CalEvent[]; recent: RecentTournament[] }
