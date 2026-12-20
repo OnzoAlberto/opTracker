@@ -63,7 +63,7 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 .dropdown button.danger { color: #ff8a8a; }
 
 .mainnav { display: flex; gap: 4px; margin: 0 auto 0 28px; }
-.mainnav .morebtn, .moresheet, .morebackdrop { display: none; }
+.navbtn, .moresheet, .morebackdrop { display: none; }
 
 .mainnav a {
   display: block; text-decoration: none; cursor: pointer;
@@ -83,40 +83,22 @@ h1 { margin: 0; font-size: 1.15rem; letter-spacing: .5px; }
 .lang { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding: 10px 10px 6px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
 .lang select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
 
-/* telefono: barra compatta in alto, navigazione fissa in basso */
+/* telefono: barra compatta in alto con pulsante ☰ che apre l'elenco delle sezioni */
 @media (max-width: 760px) {
-  :host { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .top { flex-wrap: nowrap; padding: 8px 12px; gap: 8px; }
   .brand { min-width: 0; flex: 1; gap: 10px; }
   .brand h1 { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .logo { height: 32px; width: 32px; flex: none; }
   .gear { width: 44px; height: 44px; flex: none; }
-  .mainnav {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; gap: 0;
-    padding-bottom: env(safe-area-inset-bottom);
-
-    background: linear-gradient(90deg, #1a1030, #101a35); border-top: 1px solid var(--line);
-  }
-  .mainnav a {
-  display: block; text-decoration: none; cursor: pointer;
-    flex: 1; min-width: 0; padding: 16px 2px; font-size: .88rem; text-align: center; line-height: 1.15;
-    border-bottom: 0; border-top: 3px solid transparent;
-  }
-  .mainnav a.sec { display: none; }
-  .mainnav .morebtn {
-    display: block; flex: 1; min-width: 0; padding: 16px 2px; font: inherit; font-weight: 600; font-size: .88rem;
-    background: transparent; border: 0; border-top: 3px solid transparent; border-radius: 0; color: var(--muted); cursor: pointer;
-  }
-  .mainnav .morebtn.on { color: var(--gold); border-top-color: var(--gold); }
+  .mainnav { display: none; }
+  .navbtn { display: block; width: 44px; height: 44px; flex: none; padding: 0; font-size: 1.4rem; line-height: 1; }
   .morebackdrop { display: block; position: fixed; inset: 0; z-index: 28; }
   .moresheet {
-    display: block; position: fixed; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 31; min-width: 200px;
+    display: block; position: fixed; left: 8px; right: 8px; top: 62px; z-index: 31; max-height: calc(100vh - 80px); overflow: auto;
     background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 12px 40px #000c;
   }
   .moresheet a { display: block; padding: 14px 16px; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600; }
   .moresheet a.on { color: var(--gold); background: var(--panel2); }
-  .mainnav a:hover { border-bottom-color: transparent; }
-  .mainnav a.on { border-top-color: var(--gold); }
   .dropdown { position: fixed; right: 8px; left: 8px; top: 56px; min-width: 0; max-height: calc(100vh - 130px); overflow: auto; }
   .dropdown .info { max-width: none; }
   .status { margin: 10px 12px 0; }

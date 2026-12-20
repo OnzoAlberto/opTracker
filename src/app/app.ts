@@ -36,8 +36,6 @@ export class App {
   );
   readonly busy = signal(false);
   readonly moreOpen = signal(false);
-  /** sezioni che su telefono stanno sotto "Altro" */
-  readonly secondary = computed(() => ['tiers', 'calendar', 'openings', 'portfolio'].includes(this.view()));
 
   readonly languages = LANGUAGES;
 
@@ -45,7 +43,7 @@ export class App {
   readonly locked = computed(() => this.auth.isGuest() && !['tiers', 'collection', 'top', 'calendar'].includes(this.view()));
 
   constructor(readonly store: Store, readonly auth: Auth, readonly i18n: I18n, readonly pwa: Pwa) {
-    // cambiando sezione si chiude il pannello "Altro"
+    // cambiando sezione si chiude il menu di navigazione su telefono
     effect(() => {
       this.view();
       this.moreOpen.set(false);
