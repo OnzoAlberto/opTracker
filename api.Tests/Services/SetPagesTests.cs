@@ -102,6 +102,7 @@ public class SetPagesTests
         var xml = SetPages.Sitemap("https://x.example", sets, new DateTime(2026, 12, 16));
 
         Assert.Contains("<loc>https://x.example/sets</loc>", xml);
+        Assert.Contains("<loc>https://x.example/leaders</loc>", xml);
         Assert.Contains("<loc>https://x.example/sets/op01</loc>", xml);
         Assert.Contains("<loc>https://x.example/sets/op02</loc>", xml);
         Assert.Contains("<lastmod>2026-12-16</lastmod>", xml);

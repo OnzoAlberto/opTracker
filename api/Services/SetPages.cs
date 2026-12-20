@@ -110,6 +110,7 @@ public static class SetPages
         var sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
         void Url(string path, string prio) => sb.Append($"  <url><loc>{E(baseUrl + path)}</loc><lastmod>{d}</lastmod><priority>{prio}</priority></url>\n");
         Url("/sets", "0.8");
+        Url("/leaders", "0.7");
         foreach (var s in sets) Url("/sets/" + s.Slug, "0.6");
         sb.Append("</urlset>\n");
         return sb.ToString();
