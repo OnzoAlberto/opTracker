@@ -16,6 +16,7 @@ public class Db
     private readonly string _dir;
     private readonly IBlobStore _blob;
     private readonly ConcurrentDictionary<string, Lazy<UserData>> _users = new();
+    private readonly ConcurrentDictionary<string, DateTime> _lastUsed = new();
     private Dictionary<string, CardRow> _catalog;
     private PricesFile _prices;
     private Dictionary<string, CardOverride> _overrides;
@@ -63,6 +64,7 @@ public class Db
     /// </summary>
     public UserData User(string uid, bool seedFromLocal)
     {
+        _lastUsed[uid] = DateTime.UtcNow;
         return _users.GetOrAdd(uid, id => new Lazy<UserData>(() =>
         {
             if (seedFromLocal && id != Local)
@@ -72,11 +74,30 @@ public class Db
         }, LazyThreadSafetyMode.ExecutionAndPublication)).Value;
     }
 
+    /// <summary>utenti attualmente tenuti in memoria</summary>
+    public int CachedUsers => _users.Count;
+
+    /// <summary>
+    /// toglie dalla memoria gli utenti fermi da più di <paramref name="idle"/>. I dati restano nel database (ogni modifica è già salvata);
+    /// alla richiesta successiva vengono riletti. Restituisce quanti ne ha tolti.
+    /// </summary>
+    public int EvictIdle(TimeSpan idle, DateTime now)
+    {
+        var n = 0;
+        foreach (var (uid, last) in _lastUsed.ToArray())
+        {
+            if (uid == Local || now - last < idle) continue;
+            if (_users.TryRemove(uid, out _)) { _lastUsed.TryRemove(uid, out _); n++; }
+        }
+        return n;
+    }
+
     /// <summary>elimina collezione, wishlist, acquisti, snapshot e mazzi di un utente</summary>
     public void DeleteUser(string uid)
     {
         if (uid is Local or Global) throw new ArgumentException("Shared data cannot be deleted.", nameof(uid));
         _users.TryRemove(uid, out _);
+        _lastUsed.TryRemove(uid, out _);
         _blob.DeleteUser(uid);
     }
 
