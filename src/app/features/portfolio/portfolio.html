@@ -13,7 +13,8 @@
   <section class="chart">
     <h3>{{ 'Valore nel tempo' | t }}</h3>
     @if (chart(); as c) {
-      <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="xMidYMid meet">
+      <div class="plot">
+      <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="xMidYMid meet" (pointermove)="onMove($event)" (pointerdown)="onMove($event)" (pointerleave)="hover.set(null)">
         @for (t of c.ticks; track $index) {
           <line [attr.x1]="c.left" [attr.x2]="c.right" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
           <text [attr.x]="c.left - 8" [attr.y]="t.y + 4" class="tick" text-anchor="end">{{ store.money(t.label) }}</text>
@@ -21,11 +22,23 @@
         <path [attr.d]="c.cost" class="cost" />
         <path [attr.d]="c.value" class="val" />
         @for (pt of c.points; track pt.date) {
-          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" class="dot"><title>{{ d(pt.date) }} · {{ 'valore' | t }} {{ store.money(pt.v) }} · {{ 'speso' | t }} {{ store.money(pt.c) }}</title></circle>
+          <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" class="dot" />
         }
         <text [attr.x]="c.left" [attr.y]="H - 8" class="tick">{{ d(c.first) }}</text>
         <text [attr.x]="c.right" [attr.y]="H - 8" class="tick" text-anchor="end">{{ d(c.last) }}</text>
+        @if (tip(); as t) {
+          <line [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="c.base" [attr.y2]="14" class="cursor" />
+          <circle [attr.cx]="t.x" [attr.cy]="t.y" r="6" class="hot" />
+        }
       </svg>
+      @if (tip(); as t) {
+        <div class="hoverbox" [style.left.%]="t.left" [class.flip]="t.left > 60">
+          <b>{{ d(t.date) }}</b>
+          <span>{{ 'Valore' | t }} {{ store.money(t.v) }}</span>
+          <span>{{ 'Speso' | t }} {{ store.money(t.c) }}</span>
+        </div>
+      }
+      </div>
       <div class="legend"><span class="k val"></span> {{ 'Valore' | t }} <span class="k cost"></span> {{ 'Speso' | t }}</div>
     } @else {
       <p class="hint">{{ 'Ancora nessun dato.' | t }}</p>

@@ -22,3 +22,13 @@ h4 { margin: 12px 0 6px; color: #f5b942; }
 .ld span { padding: 0 4px 4px; text-align: center; }
 @media (max-width: 640px) { .body { grid-template-columns: 1fr; } .art { max-width: 220px; margin: 0 auto; } }
 .chart { width: 100%; height: 90px; background: #0f1220; border: 1px solid #2a3050; border-radius: 8px; }
+.plot { position: relative; touch-action: pan-y; }
+.plot .cur { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed #8e96b8; pointer-events: none; }
+.plot .dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #f5b942; border: 2px solid #0f1220; pointer-events: none; }
+.plot .hoverbox {
+  position: absolute; top: -4px; transform: translate(10px, -100%); pointer-events: none; z-index: 2;
+  display: flex; flex-direction: column; gap: 1px; padding: 5px 9px; border-radius: 8px; font-size: .78rem; white-space: nowrap;
+  background: #0f1220; border: 1px solid #f5b942; color: #e8eaf6; box-shadow: 0 6px 20px #000a;
+}
+.plot .hoverbox.flip { transform: translate(calc(-100% - 10px), -100%); }
+.plot .hoverbox b { color: #f5b942; }

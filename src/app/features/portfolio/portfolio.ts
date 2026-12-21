@@ -115,6 +115,30 @@ export class Portfolio {
     return (n > 0 ? '+' : n < 0 ? '−' : '') + this.store.money(Math.abs(n));
   }
 
+  /** indice del punto più vicino al puntatore (null se il mouse è fuori) */
+  readonly hover = signal<number | null>(null);
+
+  readonly tip = computed(() => {
+    const i = this.hover();
+    const c = this.chart();
+    const s = this.store.snapshots();
+    if (i === null || !c || !s[i]) return null;
+    const pt = c.points[i];
+    return { left: (pt.x / this.W) * 100, top: (pt.y / this.H) * 100, date: s[i].date, v: s[i].value, c: s[i].cost, x: pt.x, y: pt.y };
+  });
+
+  onMove(ev: PointerEvent) {
+    const c = this.chart();
+    if (!c) return;
+    const r = (ev.currentTarget as Element).getBoundingClientRect();
+    const vx = ((ev.clientX - r.left) / r.width) * this.W;
+    let best = 0;
+    c.points.forEach((pt, i) => {
+      if (Math.abs(pt.x - vx) < Math.abs(c.points[best].x - vx)) best = i;
+    });
+    this.hover.set(best);
+  }
+
   d(date: string): string {
     return date ? new Date(date).toLocaleDateString(this.i18n.locale()) : '–';
   }

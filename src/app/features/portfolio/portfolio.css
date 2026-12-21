@@ -57,3 +57,14 @@ svg { width: 100%; height: auto; display: block; margin-top: 8px; }
   .tick { font-size: 18px; }
   .chart { padding: 12px; }
 }
+.plot { position: relative; }
+.plot svg { touch-action: pan-y; }
+.cursor { stroke: #8e96b8; stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.hot { fill: #f5b942; stroke: #0f1220; stroke-width: 2; pointer-events: none; }
+.hoverbox {
+  position: absolute; top: 0; transform: translateX(10px); pointer-events: none; z-index: 2;
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 8px; font-size: .78rem; white-space: nowrap;
+  background: #0f1220; border: 1px solid #f5b942; color: #e8eaf6; box-shadow: 0 6px 20px #000a;
+}
+.hoverbox.flip { transform: translateX(calc(-100% - 10px)); }
+.hoverbox b { color: #f5b942; }

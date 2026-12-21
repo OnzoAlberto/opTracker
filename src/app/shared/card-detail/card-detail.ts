@@ -1,4 +1,5 @@
-import { Component, HostListener, computed, effect, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { I18n } from '../../core/i18n/i18n';
 import { CardView } from '../../core/card-view';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { CardUsage, Card, PriceHistory, Version } from '../../core/models';
@@ -12,6 +13,7 @@ import { Store } from '../../core/store';
   styleUrl: './card-detail.css',
 })
 export class CardDetail {
+  private readonly i18n = inject(I18n);
   readonly picked = signal<string | null>(null);
   readonly usage = signal<CardUsage | null>(null);
   readonly usageFailed = signal(false);
@@ -35,8 +37,27 @@ export class CardDetail {
     let path = `M${X(pts[0].d).toFixed(1)},${Y(pts[0].p).toFixed(1)}`;
     for (let i = 1; i < pts.length; i++) path += ` H${X(pts[i].d).toFixed(1)} V${Y(pts[i].p).toFixed(1)}`;
     path += ` H294`;
-    return { path, lo, hi, from: pts[0].d, to: pts[pts.length - 1].d };
+    return { path, lo, hi, from: pts[0].d, to: pts[pts.length - 1].d, t0, t1, pts, y: Y };
   });
+
+  /** punto sotto il puntatore: posizione in % e prezzo in vigore quel giorno */
+  readonly hover = signal<{ left: number; top: number; date: string; price: number } | null>(null);
+
+  onMove(ev: PointerEvent) {
+    const c = this.chart();
+    if (!c) return;
+    const r = (ev.currentTarget as Element).getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+    const frac = Math.min(1, Math.max(0, (f * 300 - 6) / 294));
+    const time = c.t0 + frac * (c.t1 - c.t0);
+    let pt = c.pts[0];
+    for (const p of c.pts) if (new Date(p.d).getTime() <= time) pt = p;
+    this.hover.set({ left: f * 100, top: (c.y(pt.p) / 90) * 100, date: new Date(time).toISOString().slice(0, 10), price: pt.p });
+  }
+
+  day(date: string): string {
+    return new Date(date).toLocaleDateString(this.i18n.locale());
+  }
 
   readonly card = computed<Card | null>(() => {
     const code = this.view.code();

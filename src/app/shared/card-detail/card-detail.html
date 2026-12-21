@@ -43,9 +43,16 @@
           @if (!store.guest() && history()) {
             <h4>{{ 'Andamento del prezzo' | t }}</h4>
             @if (chart(); as c) {
-              <svg class="chart" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" [attr.aria-label]="'Andamento del prezzo' | t">
-                <path [attr.d]="c.path" fill="none" stroke="#f5b942" stroke-width="2" vector-effect="non-scaling-stroke" />
-              </svg>
+              <div class="plot" (pointermove)="onMove($event)" (pointerdown)="onMove($event)" (pointerleave)="hover.set(null)">
+                <svg class="chart" viewBox="0 0 300 90" preserveAspectRatio="none" role="img" [attr.aria-label]="'Andamento del prezzo' | t">
+                  <path [attr.d]="c.path" fill="none" stroke="#f5b942" stroke-width="2" vector-effect="non-scaling-stroke" />
+                </svg>
+                @if (hover(); as h) {
+                  <span class="cur" [style.left.%]="h.left"></span>
+                  <span class="dot" [style.left.%]="h.left" [style.top.%]="h.top"></span>
+                  <div class="hoverbox" [style.left.%]="h.left" [class.flip]="h.left > 55"><b>{{ day(h.date) }}</b><span>{{ store.money(h.price) }}</span></div>
+                }
+              </div>
               <p class="hint">{{ store.money(c.lo) }} – {{ store.money(c.hi) }} · {{ c.from }} → {{ c.to }}</p>
             } @else {
               <p class="hint">{{ 'Storico in raccolta: servono almeno due variazioni di prezzo per il grafico.' | t }}</p>
