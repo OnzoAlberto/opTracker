@@ -186,7 +186,7 @@
         <div class="compare">
           <div class="pills">
             <span class="pill">{{ 'Servono' | t }} <b>{{ r.need }}</b></span>
-            <span class="pill ok">{{ 'Ce le hai' | t }} <b>{{ r.have }}</b></span>
+            <span class="pill ok">{{ 'Ne hai' | t }} <b>{{ r.have }}</b></span>
             <span class="pill" [class.bad]="r.missing > 0" [class.ok]="r.missing === 0">{{ 'Mancano' | t }} <b>{{ r.missing }}</b></span>
             <label class="chk"><input type="checkbox" [checked]="onlyMissing()" (change)="onlyMissing.set(!onlyMissing())" /> {{ 'Solo mancanti' | t }}</label>
             @if (r.cost > 0) {
@@ -200,7 +200,7 @@
             <p class="done">{{ '✓ Hai tutte le carte per questo mazzo.' | t }}</p>
           }
           <table>
-            <thead><tr><th>{{ 'Codice' | t }}</th><th>{{ 'Nome' | t }}</th><th>{{ 'Servono' | t }}</th><th>{{ 'Hai' | t }}</th><th>{{ 'Mancano' | t }}</th><th>{{ 'Prezzo' | t }}</th></tr></thead>
+            <thead><tr><th>{{ 'Codice' | t }}</th><th>{{ 'Nome' | t }}</th><th>{{ 'Servono' | t }}</th><th>{{ 'Hai' | t }}</th><th>{{ 'Mancano' | t }}</th><th>{{ 'Prezzo cad.' | t }}</th></tr></thead>
             <tbody>
               @for (row of rows(); track row.code) {
                 <tr [class.miss]="row.missing > 0" [class.full]="row.missing === 0">

@@ -104,7 +104,7 @@ export const ES: Record<string, string> = {
   "Nuova mano": "Nueva mano",
   "Servono almeno 5 carte (oltre al leader) per una mano.": "Se necesitan al menos 5 cartas (además del líder) para una mano.",
   "Servono": "Necesarias",
-  "Ce le hai": "Tienes",
+  "Ne hai": "Tienes",
   "Mancano": "Faltan",
   "Solo mancanti": "Solo las que faltan",
   "⧉ Copia mancanti": "⧉ Copiar las que faltan",
@@ -341,4 +341,5 @@ export const ES: Record<string, string> = {
   "Nessuna apertura registrata.": "Ninguna apertura registrada.",
   "Importa uscite ufficiali": "Importar lanzamientos oficiales",
   "Eventi aggiunti: {n}": "Eventos añadidos: {n}",
+  "Prezzo cad.": "Precio por carta",
 };
