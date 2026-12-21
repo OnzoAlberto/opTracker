@@ -342,4 +342,9 @@ export const DE: Record<string, string> = {
   "Importa uscite ufficiali": "Offizielle Releases importieren",
   "Eventi aggiunti: {n}": "Hinzugefügte Ereignisse: {n}",
   "Prezzo cad.": "Preis je Karte",
+  "Il sito è gratuito e si sostiene con la pubblicità di Google AdSense, che può usare cookie. Accetti di vedere gli annunci?": "Die Seite ist kostenlos und wird durch Google-AdSense-Werbung finanziert, die Cookies verwenden kann. Möchtest du Anzeigen sehen?",
+  "Accetta": "Akzeptieren",
+  "Rifiuta": "Ablehnen",
+  "Pubblicità": "Werbung",
+  "Preferenze annunci": "Anzeigeneinstellungen",
 };

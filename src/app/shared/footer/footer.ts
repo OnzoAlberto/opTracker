@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Ads } from '../../core/ads';
 import { SITE } from '../../core/site';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { BugReport } from '../bug-report/bug-report';
@@ -14,6 +15,7 @@ import { LegalKey } from '../legal/legal.content';
 })
 export class Footer {
   readonly site = SITE;
+  readonly ads = inject(Ads);
   readonly year = new Date().getFullYear();
   readonly open = signal<LegalKey | null>(null);
   readonly bug = signal(false);

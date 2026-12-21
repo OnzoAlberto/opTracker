@@ -1,0 +1,16 @@
+@if (ads.enabled && ads.consent() !== 'no') {
+  <section class="ad" [attr.aria-label]="'Pubblicità' | t">
+    @if (ads.consent() === null) {
+      <div class="ask">
+        <p>{{ 'Il sito è gratuito e si sostiene con la pubblicità di Google AdSense, che può usare cookie. Accetti di vedere gli annunci?' | t }}</p>
+        <div class="btns">
+          <button type="button" class="yes" (click)="ads.accept()">{{ 'Accetta' | t }}</button>
+          <button type="button" (click)="ads.decline()">{{ 'Rifiuta' | t }}</button>
+        </div>
+      </div>
+    } @else {
+      <small>{{ 'Pubblicità' | t }}</small>
+      <div #host class="host"></div>
+    }
+  </section>
+}

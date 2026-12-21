@@ -6,6 +6,9 @@
   <nav class="links" [attr.aria-label]="'Informazioni legali' | t">
     <button type="button" (click)="open.set('privacy')">Privacy</button>
     <button type="button" (click)="open.set('cookies')">Cookie</button>
+    @if (ads.enabled) {
+      <button type="button" (click)="ads.reset()">{{ 'Preferenze annunci' | t }}</button>
+    }
     <button type="button" (click)="open.set('terms')">{{ "Condizioni d'uso" | t }}</button>
     <button type="button" (click)="bug.set(true)">{{ 'Segnala un problema' | t }}</button>
   </nav>

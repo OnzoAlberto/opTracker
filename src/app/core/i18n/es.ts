@@ -342,4 +342,9 @@ export const ES: Record<string, string> = {
   "Importa uscite ufficiali": "Importar lanzamientos oficiales",
   "Eventi aggiunti: {n}": "Eventos añadidos: {n}",
   "Prezzo cad.": "Precio por carta",
+  "Il sito è gratuito e si sostiene con la pubblicità di Google AdSense, che può usare cookie. Accetti di vedere gli annunci?": "El sitio es gratuito y se financia con la publicidad de Google AdSense, que puede usar cookies. ¿Aceptas ver los anuncios?",
+  "Accetta": "Aceptar",
+  "Rifiuta": "Rechazar",
+  "Pubblicità": "Publicidad",
+  "Preferenze annunci": "Preferencias de anuncios",
 };

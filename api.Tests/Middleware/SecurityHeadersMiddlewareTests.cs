@@ -33,9 +33,9 @@ public class SecurityHeadersMiddlewareTests
         var ctx = await Run("/index.html");
 
         var csp = ctx.Response.Headers["Content-Security-Policy"].ToString();
-        Assert.Contains("script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com;", csp);
-        Assert.Contains("frame-src https://challenges.cloudflare.com;", csp);
-        Assert.Contains("https://cloudflareinsights.com;", csp);
+        Assert.Contains("script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com https://pagead2.googlesyndication.com", csp);
+        Assert.Contains("frame-src https://challenges.cloudflare.com https://googleads.g.doubleclick.net", csp);
+        Assert.Contains("https://cloudflareinsights.com https://pagead2.googlesyndication.com", csp);
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.False(ctx.Response.Headers.ContainsKey("Cache-Control"));

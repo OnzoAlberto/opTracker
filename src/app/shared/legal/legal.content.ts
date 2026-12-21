@@ -35,7 +35,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
         {
           h: 'Con chi li condividiamo',
           p: [
-            `Con i fornitori che fanno funzionare il sito, in qualità di responsabili del trattamento: Supabase (accesso e database), Render (hosting), Cloudflare (statistiche aggregate di visita, senza cookie) e, solo se scegli l'accesso con Google, Google. I dati non vengono venduti né usati per pubblicità.`,
+            `Con i fornitori che fanno funzionare il sito, in qualità di responsabili del trattamento: Supabase (accesso e database), Render (hosting), Cloudflare (statistiche aggregate di visita, senza cookie) e, solo se scegli l'accesso con Google, Google. I dati dell'account non vengono venduti. Se accetti gli annunci, Google AdSense tratta alcuni dati di navigazione come titolare autonomo (vedi la pagina Cookie).`,
             `I fornitori possono trattare i dati anche fuori dallo Spazio economico europeo, con le garanzie che adottano (per esempio le clausole contrattuali standard).`,
           ],
         },
@@ -54,9 +54,9 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
       sections: [
         {
           p: [
-            `Questo sito non usa cookie di profilazione né di pubblicità. Per conoscere in forma aggregata quante persone lo visitano usa Cloudflare Web Analytics, che non usa cookie, non registra dati personali identificabili e non ti segue tra siti diversi.`,
+            `Questo sito non usa cookie di profilazione propri. Per conoscere in forma aggregata quante persone lo visitano usa Cloudflare Web Analytics, che non usa cookie, non registra dati personali identificabili e non ti segue tra siti diversi.`,
             `Usa solo l'archiviazione locale del browser (localStorage), necessaria al funzionamento: la sessione di accesso, la lingua scelta e le tue preferenze (per esempio quante copie tenere per gli scambi). Non servono a tracciarti e non richiedono consenso.`,
-            `Se in futuro verranno aggiunti strumenti di profilazione o pubblicità, questa pagina sarà aggiornata e ti verrà chiesto il consenso prima di attivarli.`,
+            `Pubblicità: il sito può mostrare annunci di Google AdSense. Google può usare cookie e identificativi per mostrare e misurare gli annunci, anche personalizzati. Nulla di questo viene caricato finché non premi «Accetta» nel riquadro in fondo alla pagina; se rifiuti non vedrai annunci. Puoi cambiare scelta in ogni momento da «Preferenze annunci» nel piè di pagina. Informazioni su come Google usa i dati: policies.google.com/technologies/ads.`,
             `Puoi cancellare questi dati dalle impostazioni del browser: dovrai accedere di nuovo.`,
           ],
         },
@@ -100,7 +100,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
         {
           h: 'Who we share it with',
           p: [
-            `With the providers that run the site, acting as processors: Supabase (sign-in and database), Render (hosting), Cloudflare (aggregate visit statistics, no cookies) and, only if you choose Google sign-in, Google. Data is not sold or used for advertising.`,
+            `With the providers that run the site, acting as processors: Supabase (sign-in and database), Render (hosting), Cloudflare (aggregate visit statistics, no cookies) and, only if you choose Google sign-in, Google. Account data is not sold. If you accept ads, Google AdSense processes some browsing data as an independent controller (see the Cookies page).`,
             `Providers may process data outside the European Economic Area, under the safeguards they adopt (for example standard contractual clauses).`,
           ],
         },
@@ -119,9 +119,9 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
       sections: [
         {
           p: [
-            `This site does not use profiling or advertising cookies. To learn in aggregate how many people visit it, it uses Cloudflare Web Analytics, which does not use cookies, does not record personally identifiable data and does not follow you across sites.`,
+            `This site does not use its own profiling cookies. To learn in aggregate how many people visit it, it uses Cloudflare Web Analytics, which does not use cookies, does not record personally identifiable data and does not follow you across sites.`,
             `It only uses the browser's local storage (localStorage), which is necessary for it to work: your sign-in session, the language you chose and your preferences (for example how many copies to keep for trades). It is not used to track you and does not require consent.`,
-            `If profiling or advertising tools are added in the future, this page will be updated and your consent will be requested before they are enabled.`,
+            `Advertising: the site may show Google AdSense ads. Google may use cookies and identifiers to show and measure ads, including personalised ones. None of this is loaded until you press “Accept” in the box at the bottom of the page; if you decline you will see no ads. You can change your choice at any time from “Ad preferences” in the footer. Information on how Google uses data: policies.google.com/technologies/ads.`,
             `You can clear this data from your browser settings: you will need to sign in again.`,
           ],
         },
