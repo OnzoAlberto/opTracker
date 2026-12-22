@@ -77,7 +77,7 @@ export class CardDetail {
   constructor(readonly view: CardView, readonly store: Store) {
     effect(() => {
       const code = this.view.code();
-      this.picked.set(null);
+      this.picked.set(this.view.versionId());
       this.usage.set(null);
       this.usageFailed.set(false);
       this.history.set(null);

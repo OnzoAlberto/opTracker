@@ -24,6 +24,27 @@ describe('CardView', () => {
     expect(view.code()).toBeNull();
   });
 
+  it('apre la carta sulla versione indicata e la toglie alla chiusura', async () => {
+    const { view, router } = setup();
+    await router.navigateByUrl('/collection');
+
+    view.open('OP01-001', 'OP01-001_p1');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(router.url).toBe('/collection?card=OP01-001&ver=OP01-001_p1');
+    expect(view.versionId()).toBe('OP01-001_p1');
+
+    view.close();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(router.url).toBe('/collection');
+    expect(view.versionId()).toBeNull();
+  });
+
+  it('ignora versioni non valide', async () => {
+    const { view, router } = setup();
+    await router.navigateByUrl('/?card=OP01-001&ver=<script>');
+    expect(view.versionId()).toBeNull();
+  });
+
   it('ignora codici non validi', async () => {
     const { view, router } = setup();
     await router.navigateByUrl('/?card=../etc');

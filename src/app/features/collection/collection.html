@@ -63,7 +63,7 @@
             @for (c of cards(); track c.code) { @for (v of c.versions; track v.imageId) {
             <article class="tile" [class.owned]="store.qty(v.imageId) > 0">
                 <div class="art" (mouseenter)="store.showPreview($event, v.image)" (mouseleave)="store.hidePreview()">
-                    <img [src]="v.image" [alt]="c.name" loading="lazy" class="zoom" (click)="view.open(c.code)" />
+                    <img [src]="v.image" [alt]="c.name" loading="lazy" class="zoom" (click)="view.open(c.code, v.imageId)" />
                     <span class="rarity r-{{ v.rarity.toLowerCase() }}">{{ v.rarity }}</span> @if (v.label !== 'Base') {
                     <span class="alt">{{ v.label }}</span> } @if (store.qty(v.imageId) > 0) {
                     <span class="badge">×{{ store.qty(v.imageId) }}</span> }
