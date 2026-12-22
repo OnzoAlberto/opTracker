@@ -11,7 +11,7 @@ export const SITE = {
   analyticsToken: 'ab65627d651d42dcae537741ff18fb64',
   /** Google AdSense: ID editore (ca-pub-…) e ID del riquadro; vuoti = nessuna pubblicità */
   adsenseClient: 'ca-pub-3996562165255961',
-  adsenseSlot: '',
+  adsenseSlot: '4723719654',
   /** indirizzo pubblico del sito */
   url: 'https://onepiece-collection.onrender.com',
 } as const;
