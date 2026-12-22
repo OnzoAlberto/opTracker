@@ -134,6 +134,7 @@ public class CardTraderService
         var idsByCode = catalog.GroupBy(c => c.CardSetId!).ToDictionary(g => g.Key.ToUpper(), g => g.Select(c => c.CardImageId!).Distinct().ToList());
 
         var prices = new Dictionary<string, double>();
+        var blueprintIds = new Dictionary<string, int>();
         int blueprints = 0, noCode = 0, otherSet = 0, noExpKey = 0, altMismatch = 0, notInCatalog = 0;
         var sample = new List<string>();
         var debug = new List<string>();
@@ -176,16 +177,20 @@ public class CardTraderService
                 var baseId = ids.FirstOrDefault(i => i.ToUpper() == code);
                 var basePrices = list.Where(x => !x.alt && x.price != null).Select(x => x.price!.Value).ToList();
                 if (baseId != null && basePrices.Count > 0) prices[baseId] = basePrices.Min();
+                if (baseId != null && list.Where(x => !x.alt).OrderBy(x => x.price ?? double.MaxValue).ThenBy(x => x.id).FirstOrDefault() is { id: > 0 } bb) blueprintIds[baseId] = bb.id;
                 var altIds = ids.Where(i => Regex.IsMatch(i, @"_p\d+$")).OrderBy(Num).ToList();
                 var alts = list.Where(x => x.alt).OrderBy(x => x.id).ToList();
                 if (alts.Count != altIds.Count) altMismatch++;
                 for (var i = 0; i < Math.Min(alts.Count, altIds.Count); i++)
+                {
                     if (alts[i].price != null) prices[altIds[i]] = alts[i].price!.Value;
+                    blueprintIds[altIds[i]] = alts[i].id;
+                }
             }
         }
 
         try { File.WriteAllText(Path.Combine(db.Dir, "cardtrader-debug.json"), "[" + string.Join(",\n", debug) + "]"); } catch { }
-        db.SavePrices(new PricesFile { UpdatedAt = DateTime.UtcNow, Currency = "EUR", Prices = prices });
+        db.SavePrices(new PricesFile { UpdatedAt = DateTime.UtcNow, Currency = "EUR", Prices = prices, Blueprints = blueprintIds });
         return new { matched = prices.Count, blueprints, noCode, otherSet, noExpKey, altMismatch, notInCatalog, sample };
     }
 }

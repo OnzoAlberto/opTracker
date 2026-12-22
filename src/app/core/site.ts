@@ -12,6 +12,8 @@ export const SITE = {
   /** Google AdSense: ID editore (ca-pub-…) e ID del riquadro; vuoti = nessuna pubblicità */
   adsenseClient: 'ca-pub-3996562165255961',
   adsenseSlot: '4723719654',
+  /** codice di affiliazione CardTrader (parametro share_code dei link) */
+  cardtraderCode: 'alberto_obj',
   /** indirizzo pubblico del sito */
   url: 'https://onepiece-collection.onrender.com',
 } as const;

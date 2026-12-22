@@ -38,6 +38,7 @@
             @if (card()!.attribute) {<dt>{{ 'Attributo' | t }}</dt><dd>{{ card()!.attribute }}</dd>}
             @if (card()!.subTypes) {<dt>{{ 'Sottotipi' | t }}</dt><dd>{{ card()!.subTypes }}</dd>}
             @if (!store.guest() && version() && version()!.price > 0) {<dt>{{ 'Prezzo' | t }}</dt><dd>{{ store.money(version()!.price) }}</dd>}
+            @if (version()) {<dt>CardTrader</dt><dd><a class="buy" [href]="store.buyUrl(version()!.imageId)" target="_blank" rel="noopener noreferrer sponsored" [attr.title]="'Compra su CardTrader' | t" [attr.aria-label]="'Compra su CardTrader' | t">🛒</a> <a class="buytxt" [href]="store.buyUrl(version()!.imageId)" target="_blank" rel="noopener noreferrer sponsored">{{ 'Compra su CardTrader' | t }}</a></dd>}
           </dl>
 
           @if (!store.guest() && history()) {

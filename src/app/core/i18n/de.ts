@@ -347,4 +347,5 @@ export const DE: Record<string, string> = {
   "Rifiuta": "Ablehnen",
   "Pubblicità": "Werbung",
   "Preferenze annunci": "Anzeigeneinstellungen",
+  "Compra su CardTrader": "Auf CardTrader kaufen",
 };

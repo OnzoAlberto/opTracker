@@ -13,7 +13,7 @@ input[type=number] { width: 56px; font: inherit; color: #e8eaf6; background: #1e
 .hint { color: #8e96b8; font-size: .88rem; }
 .hint.ok { color: #34c273; }
 .hint.big { text-align: center; padding: 60px 0; font-size: 1rem; }
-.line { display: grid; grid-template-columns: 46px 1fr auto auto 32px; align-items: center; gap: 12px; padding: 6px 8px; border-bottom: 1px solid #2a305066; }
+.line { display: grid; grid-template-columns: 46px 1fr auto auto auto 32px; align-items: center; gap: 12px; padding: 6px 8px; border-bottom: 1px solid #2a305066; }
 .thumb { width: 46px; height: 64px; border-radius: 6px; background-size: cover; background-position: center; background-color: #0f1220; }
 .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who small { display: block; color: #8e96b8; font-size: .78rem; }
@@ -29,7 +29,11 @@ input[type=number] { width: 56px; font: inherit; color: #e8eaf6; background: #1e
   .who { white-space: normal; }
   .x { grid-column: 3; grid-row: 1; justify-self: end; min-width: 40px; min-height: 40px; }
   .price { grid-column: 2; grid-row: 2; align-self: center; }
-  .stepper { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+  .stepper { grid-column: 2; grid-row: 2; justify-self: end; }
+  .buy { grid-column: 3; grid-row: 2; justify-self: end; align-self: center; }
   .stepper button { min-width: 40px; min-height: 40px; }
   .bar { gap: 8px; }
 }
+
+.buy { text-decoration: none; padding: 2px 6px; border-radius: 6px; border: 1px solid #2a3050; line-height: 1; }
+.buy:hover { background: #2a3050; }

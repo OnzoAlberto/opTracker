@@ -107,3 +107,6 @@ tr.full td:last-child { color: #7be3a6; }
 }
 
 .recs .card > button { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-weight: 700; background: #34c273; border-color: #34c273; color: #04210f; }
+
+.buy { text-decoration: none; padding: 2px 6px; border-radius: 6px; border: 1px solid #2a3050; line-height: 1; }
+.buy:hover { background: #2a3050; }

@@ -33,6 +33,7 @@
               <span class="thumb" [style.background-image]="'url(' + v.image + ')'" (mouseenter)="store.showPreview($event, v.image)" (mouseleave)="store.hidePreview()"></span>
               <span class="who"><b>{{ v.code }}</b> {{ v.name }}<small>{{ v.label }}</small></span>
               <span class="price">@if (v.price > 0) {{{ v.est ? '~' : '' }}{{ store.money(v.price) }}}</span>
+              <a class="buy" [href]="store.buyUrl(v.imageId)" target="_blank" rel="noopener noreferrer sponsored" [attr.title]="'Compra su CardTrader' | t" [attr.aria-label]="'Compra su CardTrader' | t">🛒</a>
               <button class="star" [class.on]="store.wanted(v.imageId) > 0" (click)="wish(v)" [attr.aria-label]="'Wishlist' | t">{{ store.wanted(v.imageId) > 0 ? '★' : '☆' }}</button>
             </div>
           }

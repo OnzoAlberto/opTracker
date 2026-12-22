@@ -69,6 +69,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
           p: [
             `${SITE.name} è un progetto personale, gratuito e non ufficiale. Non è affiliato, approvato né sponsorizzato da Bandai né da Toei Animation. One Piece, One Piece Card Game e i relativi nomi, immagini e marchi appartengono ai rispettivi proprietari e sono citati solo per identificare le carte.`,
             `I prezzi e i dati dei tornei provengono da servizi di terzi (per esempio CardTrader, optcgapi, Egman Events) e sono indicativi: non garantiamo che siano corretti, completi o aggiornati. Regole e banlist vanno verificate sul sito ufficiale.`,
+            `Alcuni link verso CardTrader sono link di affiliazione: se acquisti dopo averli usati, il titolare del sito può ricevere una commissione, senza alcun costo aggiuntivo per te.`,
             `Il servizio è fornito "così com'è", senza garanzie di disponibilità continua; può cambiare o essere interrotto. Sei responsabile dei dati che inserisci e di conservare le credenziali del tuo account. Ti consigliamo di esportare ogni tanto la tua collezione.`,
             `Possiamo sospendere gli account che abusano del servizio. Si applica la legge italiana. Per qualsiasi richiesta: ${mail}.`,
           ],
@@ -134,6 +135,7 @@ export const LEGAL: Record<'it' | 'en', Record<LegalKey, LegalDoc>> = {
           p: [
             `${SITE.name} is a free, unofficial personal project. It is not affiliated with, endorsed by or sponsored by Bandai or Toei Animation. One Piece, the One Piece Card Game and related names, images and trademarks belong to their respective owners and are used only to identify cards.`,
             `Prices and tournament data come from third-party services (for example CardTrader, optcgapi, Egman Events) and are indicative: we do not guarantee they are correct, complete or up to date. Rules and banlists should be checked on the official website.`,
+            `Some links to CardTrader are affiliate links: if you buy after using them, the site owner may receive a commission at no extra cost to you.`,
             `The service is provided "as is", with no guarantee of continuous availability; it may change or be discontinued. You are responsible for the data you enter and for keeping your account credentials safe. We recommend exporting your collection from time to time.`,
             `We may suspend accounts that abuse the service. Italian law applies. For any request: ${mail}.`,
           ],

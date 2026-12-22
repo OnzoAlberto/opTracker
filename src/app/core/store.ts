@@ -1,3 +1,4 @@
+import { cardTraderUrl } from './cardtrader';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Auth } from './auth';
 import { call, json } from './api';
@@ -17,7 +18,7 @@ export class Store {
   readonly focusDeck = signal<string | null>(null);
   readonly decks = signal<Deck[]>([]);
   readonly openings = signal<Opening[]>([]);
-  readonly ct = signal<{ updatedAt: string | null; currency: string; prices: Record<string, number> }>({
+  readonly ct = signal<{ updatedAt: string | null; currency: string; prices: Record<string, number>; blueprints?: Record<string, number> }>({
     updatedAt: null,
     currency: 'EUR',
     prices: {},
@@ -29,6 +30,11 @@ export class Store {
     const usd = parseFloat(marketPrice ?? '') || 0;
     if (!this.ctActive()) return usd;
     return this.ct().prices[imageId] ?? usd * USD_EUR;
+  }
+
+  /** link CardTrader (con affiliazione) per comprare la carta */
+  buyUrl(imageId: string): string {
+    return cardTraderUrl(this.ct().blueprints?.[imageId]);
   }
 
   /** true se il prezzo è stimato da optcgapi ($ convertito) perché CardTrader non ha questa versione */
@@ -255,7 +261,7 @@ export class Store {
       call<Deck[]>('decks'),
       call<Opening[]>('openings').catch(() => [] as Opening[]),
       call<{ count: number; updatedAt: string | null }>('meta'),
-      call<{ updatedAt: string | null; currency: string; prices: Record<string, number> }>('prices'),
+      call<{ updatedAt: string | null; currency: string; prices: Record<string, number>; blueprints?: Record<string, number> }>('prices'),
       call<{ email: string | null; owner: boolean; authEnabled: boolean }>('me'),
     ]);
     this.me.set(me);

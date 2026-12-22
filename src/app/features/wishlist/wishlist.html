@@ -25,6 +25,7 @@
         <span class="thumb" [style.background-image]="'url(' + l.image + ')'" (mouseenter)="store.showPreview($event, l.image)" (mouseleave)="store.hidePreview()"></span>
         <span class="who"><b>{{ l.code }}</b> {{ l.name }}<small>{{ l.setKey }} · {{ l.label }} · {{ l.rarity }}@if (l.owned) { · {{ 'ne hai {n}' | t: { n: l.owned } }} }</small></span>
         <span class="price">@if (l.price > 0) {{{ l.est ? '~' : '' }}{{ store.money(l.price * l.qty) }}}</span>
+        <a class="buy" [href]="store.buyUrl(l.imageId)" target="_blank" rel="noopener noreferrer sponsored" [attr.title]="'Compra su CardTrader' | t" [attr.aria-label]="'Compra su CardTrader' | t">🛒</a>
         <span class="stepper">
           <button (click)="store.setWanted(l.imageId, l.qty - 1)" [attr.aria-label]="'Meno' | t">−</button>
           <b>{{ l.qty }}</b>

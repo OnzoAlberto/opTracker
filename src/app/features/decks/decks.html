@@ -209,7 +209,7 @@
                   <td>{{ row.need }}</td>
                   <td>{{ row.owned }}</td>
                   <td>{{ row.missing > 0 ? row.missing : '✓' }}</td>
-                  <td>{{ row.price > 0 ? store.money(row.price) : '–' }}</td>
+                  <td>{{ row.price > 0 ? store.money(row.price) : '–' }}@if (row.missing > 0 && row.known) { <a class="buy" [href]="store.buyUrl(row.code)" target="_blank" rel="noopener noreferrer sponsored" [attr.title]="'Compra su CardTrader' | t" [attr.aria-label]="'Compra su CardTrader' | t">🛒</a> }</td>
                 </tr>
               }
             </tbody>
