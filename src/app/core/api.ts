@@ -26,3 +26,14 @@ export const json = (method: string, body: unknown): RequestInit => ({
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify(body),
 });
+
+/** come call, ma restituisce il file (per esempio un'immagine) invece di un JSON */
+export async function callBlob(path: string): Promise<Blob> {
+  const token = await authHook.token();
+  const headers = new Headers();
+  if (token) headers.set('Authorization', 'Bearer ' + token);
+  const res = await fetch(API + path, { headers });
+  if (res.status === 401) authHook.unauthorized();
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.blob();
+}

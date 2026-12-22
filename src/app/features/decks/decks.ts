@@ -1,4 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { callBlob } from '../../core/api';
+import { DeckImageCard, imageFileName, renderDeckImage } from '../../core/deck-image';
+import { SITE } from '../../core/site';
 import { Deck, TopDetail } from '../../core/models';
 import { CardView } from '../../core/card-view';
 import { Store } from '../../core/store';
@@ -137,6 +140,57 @@ export class Decks {
       this.recData.set(null);
     } finally {
       this.recLoading.set(false);
+    }
+  }
+
+  // --- immagine del mazzo da condividere ---
+  readonly imaging = signal(false);
+
+  async shareImage() {
+    if (this.imaging()) return;
+    const lines = this.store.parseDeck(this.list());
+    if (!lines.length) return;
+    this.imaging.set(true);
+    try {
+      const raw = this.store.catalog();
+      const cards: DeckImageCard[] = lines.map((l) => {
+        const r = raw.find((x) => x.card_image_id === l.code) ?? raw.find((x) => x.card_set_id === l.code);
+        return { code: l.code, qty: l.qty, type: r?.card_type ?? '', cost: parseInt(r?.card_cost ?? '', 10) || 0, imageId: r?.card_image_id ?? l.code };
+      });
+      const leader = cards.find((c) => c.type.toLowerCase() === 'leader');
+      const leaderName = leader ? (raw.find((x) => x.card_image_id === leader.imageId)?.card_name ?? '') : '';
+      const total = cards.reduce((a, c) => a + c.qty, 0);
+      const blob = await renderDeckImage({
+        title: this.name().trim() || 'Mazzo',
+        subtitle: `${leader ? `${leader.code} ${leaderName} · ` : ''}${this.i18n.t('mazzo: {n} carte', { n: total })}`,
+        site: `${SITE.name} · ${new URL(SITE.url).hostname}`,
+        cards,
+        load: async (imageId) => {
+          try {
+            return await createImageBitmap(await callBlob(`card-image/${encodeURIComponent(imageId)}`));
+          } catch {
+            return null;
+          }
+        },
+      });
+      const file = new File([blob], imageFileName(this.name()), { type: 'image/jpeg' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: this.name() });
+          return;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      this.store.notify(this.i18n.t('Immagine non creata.'), 'err');
+    } finally {
+      this.imaging.set(false);
     }
   }
 
@@ -299,7 +353,9 @@ export class Decks {
   }
 
   cover(list: string): string {
-    const code = this.store.parseDeck(list)[0]?.code;
+    const lines = this.store.parseDeck(list);
+    const type = this.store.typeByCode();
+    const code = (lines.find((l) => /leader/i.test(type.get(l.code) ?? '')) ?? lines[0])?.code;
     const url = code ? this.store.imageByCode().get(code) : undefined;
     return url ? `url("${encodeURI(url)}")` : 'none';
   }

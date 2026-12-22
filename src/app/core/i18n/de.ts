@@ -357,4 +357,11 @@ export const DE: Record<string, string> = {
   "Nessun codice senza colore.": "Keine Codes ohne Farbe.",
   "Impostati a mano": "Von Hand gesetzt",
   "Nessun colore impostato a mano.": "Keine Farben von Hand gesetzt.",
+  "{n} carte sono sotto la tua soglia di prezzo.": "{n} Karten liegen unter deiner Preisschwelle.",
+  "{n} carte della wishlist sono sotto la tua soglia di prezzo.": "{n} Karten deiner Wunschliste liegen unter deiner Preisschwelle.",
+  "Avvisami sotto questo prezzo (€ per copia)": "Benachrichtige mich unter diesem Preis (€ pro Karte)",
+  "Soglia di prezzo": "Preisschwelle",
+  "🖼 Immagine": "🖼 Bild",
+  "… Creo l'immagine": "… Bild wird erstellt",
+  "Immagine non creata.": "Bild konnte nicht erstellt werden.",
 };

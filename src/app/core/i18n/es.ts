@@ -357,4 +357,11 @@ export const ES: Record<string, string> = {
   "Nessun codice senza colore.": "Ningún código sin color.",
   "Impostati a mano": "Definidos a mano",
   "Nessun colore impostato a mano.": "Ningún color definido a mano.",
+  "{n} carte sono sotto la tua soglia di prezzo.": "{n} cartas están por debajo de tu umbral de precio.",
+  "{n} carte della wishlist sono sotto la tua soglia di prezzo.": "{n} cartas de tu wishlist están por debajo de tu umbral de precio.",
+  "Avvisami sotto questo prezzo (€ per copia)": "Avísame por debajo de este precio (€ por copia)",
+  "Soglia di prezzo": "Umbral de precio",
+  "🖼 Immagine": "🖼 Imagen",
+  "… Creo l'immagine": "… Creando la imagen",
+  "Immagine non creata.": "No se pudo crear la imagen.",
 };
