@@ -10,7 +10,7 @@ export const SITE = {
   /** token pubblico di Cloudflare Web Analytics (vuoto = statistiche spente) */
   analyticsToken: 'ab65627d651d42dcae537741ff18fb64',
   /** Google AdSense: ID editore (ca-pub-…) e ID del riquadro; vuoti = nessuna pubblicità */
-  adsenseClient: '',
+  adsenseClient: 'ca-pub-3996562165255961',
   adsenseSlot: '',
   /** indirizzo pubblico del sito */
   url: 'https://onepiece-collection.onrender.com',
