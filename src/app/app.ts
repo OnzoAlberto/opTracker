@@ -37,6 +37,7 @@ export class App {
   );
   readonly busy = signal(false);
   readonly moreOpen = signal(false);
+  private alertShown = false;
 
   readonly languages = LANGUAGES;
 
@@ -48,6 +49,13 @@ export class App {
     effect(() => {
       this.view();
       this.moreOpen.set(false);
+    });
+    // all'apertura avvisa una volta sola se qualche carta della wishlist è sotto la soglia
+    effect(() => {
+      const n = this.store.alertHits().length;
+      if (!this.store.loaded() || n === 0 || this.alertShown) return;
+      this.alertShown = true;
+      this.store.notify(this.i18n.t('{n} carte della wishlist sono sotto la tua soglia di prezzo.', { n }), 'info', 'alerts');
     });
     loadAnalytics();
     registerServiceWorker();

@@ -12,6 +12,8 @@ export class Store {
   readonly catalog = signal<RawCard[]>([]);
   readonly collection = signal<Record<string, number>>({});
   readonly wishlist = signal<Record<string, number>>({});
+  /** soglie di prezzo delle carte in wishlist (imageId → prezzo) */
+  readonly alerts = signal<Record<string, number>>({});
   readonly holdings = signal<Record<string, Holding>>({});
   readonly snapshots = signal<Snapshot[]>([]);
   readonly keep = signal(Number(localStorage.getItem('optcg.keep')) || 4);
@@ -217,6 +219,7 @@ export class Store {
     this.catalog.set([]);
     this.collection.set({});
     this.wishlist.set({});
+    this.alerts.set({});
     this.holdings.set({});
     this.snapshots.set([]);
     this.decks.set([]);
@@ -252,10 +255,11 @@ export class Store {
       this.catalog.set(cat);
       return;
     }
-    const [cat, col, wish, hold, snaps, decks, ops, meta, prices, me] = await Promise.all([
+    const [cat, col, wish, alerts, hold, snaps, decks, ops, meta, prices, me] = await Promise.all([
       call<RawCard[]>('catalog'),
       call<Record<string, number>>('collection'),
       call<Record<string, number>>('wishlist').catch(() => ({}) as Record<string, number>),
+      call<Record<string, number>>('alerts').catch(() => ({}) as Record<string, number>),
       call<Record<string, Holding>>('holdings').catch(() => ({}) as Record<string, Holding>),
       call<Snapshot[]>('snapshots').catch(() => [] as Snapshot[]),
       call<Deck[]>('decks'),
@@ -270,6 +274,7 @@ export class Store {
     this.catalog.set(cat);
     this.collection.set(col);
     this.wishlist.set(wish);
+    this.alerts.set(alerts);
     this.holdings.set(hold);
     this.snapshots.set(snaps);
     this.decks.set(decks);
@@ -520,6 +525,32 @@ export class Store {
     this.wishlist.set(next);
     call<void>(`wishlist/${encodeURIComponent(imageId)}`, json('PUT', { qty: q })).catch(() => {});
   }
+
+  /** soglia di prezzo di una carta (0 = nessuna) */
+  alertOf(imageId: string): number {
+    return this.alerts()[imageId] ?? 0;
+  }
+
+  setAlert(imageId: string, price: number) {
+    if (this.needsLogin()) return;
+    const p = Number.isFinite(price) && price > 0 ? Math.round(price * 100) / 100 : 0;
+    const next = { ...this.alerts() };
+    if (p <= 0) delete next[imageId];
+    else next[imageId] = p;
+    this.alerts.set(next);
+    call<void>(`alerts/${encodeURIComponent(imageId)}`, json('PUT', { price: p })).catch(() => {});
+  }
+
+  /** carte della wishlist il cui prezzo è sceso fino alla soglia o sotto */
+  readonly alertHits = computed(() => {
+    const idx = this.versionIndex();
+    const al = this.alerts();
+    return Object.keys(this.wishlist()).filter((id) => {
+      const limit = al[id] ?? 0;
+      const price = idx.get(id)?.price ?? 0;
+      return limit > 0 && price > 0 && price <= limit;
+    });
+  });
 
   setKeep(n: number) {
     const v = Math.min(10, Math.max(0, Math.round(n) || 0));

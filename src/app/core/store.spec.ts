@@ -27,6 +27,28 @@ describe('Store', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
+  describe('avvisi di prezzo', () => {
+    it('segnala le carte della wishlist con prezzo alla soglia o sotto', () => {
+      store.catalog.set([
+        card({ card_image_id: 'OP01-001', card_set_id: 'OP01-001', market_price: '2.00' }),
+        card({ card_image_id: 'OP01-002', card_set_id: 'OP01-002', market_price: '5.00' }),
+        card({ card_image_id: 'OP01-003', card_set_id: 'OP01-003', market_price: '1.00' }),
+      ]);
+      store.wishlist.set({ 'OP01-001': 1, 'OP01-002': 1, 'OP01-003': 1 });
+      store.alerts.set({ 'OP01-001': 2, 'OP01-002': 3 });
+      expect(store.alertHits()).toEqual(['OP01-001']);
+    });
+
+    it('ignora le carte fuori dalla wishlist e le soglie vuote', () => {
+      store.catalog.set([card({ market_price: '1.00' })]);
+      store.alerts.set({ 'OP01-001': 5 });
+      expect(store.alertHits()).toEqual([]);
+      store.wishlist.set({ 'OP01-001': 1 });
+      store.alerts.set({});
+      expect(store.alertHits()).toEqual([]);
+    });
+  });
+
   describe('parseDeck', () => {
     it('legge righe nei formati "4xOP01-001", "4 OP01-001" e "4×OP01-001"', () => {
       expect(store.parseDeck('4xOP01-001\n3 OP01-002\n2×OP01-003')).toEqual([

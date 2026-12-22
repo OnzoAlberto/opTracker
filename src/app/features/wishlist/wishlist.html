@@ -20,12 +20,18 @@
     @if (!wish().length) {
       <p class="hint big">{{ 'La wishlist è vuota.' | t }}</p>
     }
+    @if (store.alertHits().length) {
+      <p class="alert-banner">🔔 {{ '{n} carte sono sotto la tua soglia di prezzo.' | t: { n: store.alertHits().length } }}</p>
+    }
     @for (l of wish(); track l.imageId) {
-      <div class="line">
+      <div class="line" [class.hit]="hit(l)">
         <span class="thumb" [style.background-image]="'url(' + l.image + ')'" (mouseenter)="store.showPreview($event, l.image)" (mouseleave)="store.hidePreview()"></span>
         <span class="who"><b>{{ l.code }}</b> {{ l.name }}<small>{{ l.setKey }} · {{ l.label }} · {{ l.rarity }}@if (l.owned) { · {{ 'ne hai {n}' | t: { n: l.owned } }} }</small></span>
         <span class="price">@if (l.price > 0) {{{ l.est ? '~' : '' }}{{ store.money(l.price * l.qty) }}}</span>
         <a class="buy" [href]="store.buyUrl(l.imageId)" target="_blank" rel="noopener noreferrer sponsored" [attr.title]="'Compra su CardTrader' | t" [attr.aria-label]="'Compra su CardTrader' | t">🛒</a>
+        <label class="thr" [attr.title]="'Avvisami sotto questo prezzo (€ per copia)' | t">🔔
+          <input type="number" min="0" step="0.01" inputmode="decimal" [value]="store.alertOf(l.imageId) || ''" (change)="setAlert(l, $event)" [attr.aria-label]="'Soglia di prezzo' | t" />
+        </label>
         <span class="stepper">
           <button (click)="store.setWanted(l.imageId, l.qty - 1)" [attr.aria-label]="'Meno' | t">−</button>
           <b>{{ l.qty }}</b>

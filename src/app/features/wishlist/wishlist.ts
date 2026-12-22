@@ -35,6 +35,16 @@ export class Wishlist {
       .sort((a, b) => this.sort(a, b));
   });
 
+  /** true se il prezzo della riga è alla soglia o sotto */
+  hit(l: Line): boolean {
+    const limit = this.store.alertOf(l.imageId);
+    return limit > 0 && l.price > 0 && l.price <= limit;
+  }
+
+  setAlert(l: Line, e: Event) {
+    this.store.setAlert(l.imageId, parseFloat((e.target as HTMLInputElement).value.replace(',', '.')));
+  }
+
   readonly wishCost = computed(() => this.wish().reduce((a, l) => a + l.qty * l.price, 0));
   readonly wishCount = computed(() => this.wish().reduce((a, l) => a + l.qty, 0));
 

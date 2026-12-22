@@ -20,6 +20,7 @@ public class UserData
     private List<SnapshotRow> _snapshots;
     private List<DeckRow> _decks;
     private List<OpeningRow> _openings;
+    private Dictionary<string, double> _alerts;
 
     public UserData(IBlobStore blob, string uid)
     {
@@ -31,6 +32,7 @@ public class UserData
         _snapshots = Db.Read<List<SnapshotRow>>(blob, "snapshots.json", uid) ?? new();
         _decks = Db.Read<List<DeckRow>>(blob, "decks.json", uid) ?? new();
         _openings = Db.Read<List<OpeningRow>>(blob, "openings.json", uid) ?? new();
+        _alerts = Db.Read<Dictionary<string, double>>(blob, "alerts.json", uid) ?? new();
     }
 
     private void Save(string file, object data) => _blob.Save(file, JsonSerializer.Serialize(data), _uid);
@@ -104,6 +106,21 @@ public class UserData
             if (qty > 0 && _wishlist.Count >= MaxEntries && !_wishlist.ContainsKey(imageId)) return false;
             if (qty <= 0) _wishlist.Remove(imageId); else _wishlist[imageId] = qty;
             Save("wishlist.json", _wishlist);
+            return true;
+        }
+    }
+
+    /// <summary>soglie di prezzo per l'avviso in wishlist (imageId → prezzo)</summary>
+    public Dictionary<string, double> Alerts() { lock (_lock) return new(_alerts); }
+
+    /// <summary>imposta la soglia di una carta (0 o meno la toglie); false se il limite è raggiunto</summary>
+    public bool SetAlert(string imageId, double price)
+    {
+        lock (_lock)
+        {
+            if (price > 0 && _alerts.Count >= MaxEntries && !_alerts.ContainsKey(imageId)) return false;
+            if (price <= 0) _alerts.Remove(imageId); else _alerts[imageId] = Math.Round(price, 2);
+            Save("alerts.json", _alerts);
             return true;
         }
     }
