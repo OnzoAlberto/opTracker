@@ -10,11 +10,13 @@ public static partial class Check
     [GeneratedRegex(@"^[A-Za-z0-9_.\-]{1,40}$")] private static partial Regex IdRx();
     [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}$")] private static partial Regex DateRx();
     [GeneratedRegex(@"^[A-Za-z0-9\-]{1,64}$")] private static partial Regex DeckIdRx();
+    [GeneratedRegex(@"^[A-Za-z0-9]{1,6}-\d{2,4}$")] private static partial Regex CardCodeRx();
 
     public const int MaxQty = 9999;
     public const int MaxEntries = 100_000;
 
     public static bool ImageId(string? s) => s != null && IdRx().IsMatch(s);
+    public static bool CardCode(string? s) => s != null && CardCodeRx().IsMatch(s);
     public static bool DeckId(string? s) => s != null && DeckIdRx().IsMatch(s);
     public static bool Qty(int q) => q >= 0 && q <= MaxQty;
     public static bool Money(double v) => double.IsFinite(v) && v >= 0 && v <= 1_000_000;
@@ -54,6 +56,21 @@ public static partial class Check
         if (double.IsNaN(o.Spent) || o.Spent < 0 || o.Spent > 1_000_000) return "Invalid amount.";
         if (o.Note.Length > 300) return "Note too long (max 300 characters).";
         return null;
+    }
+
+    /// <summary>colore impostato a mano: uno o due colori validi, restituiti nella forma del catalogo ("Red/Green"); null se non valido</summary>
+    public static string? PromoColor(string? v)
+    {
+        var parts = (v ?? "").Split(new[] { ' ', '/', ',' }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (parts.Count is < 1 or > 2) return null;
+        var canon = new List<string>();
+        foreach (var p in parts)
+        {
+            var c = Persistence.Db.CardColors.FirstOrDefault(x => x.Equals(p, StringComparison.OrdinalIgnoreCase));
+            if (c == null) return null;
+            canon.Add(c);
+        }
+        return string.Join("/", canon);
     }
 
     /// <summary>un campo di carta inserito a mano: testo corto; l'immagine deve essere un indirizzo https</summary>

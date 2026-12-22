@@ -348,4 +348,13 @@ export const DE: Record<string, string> = {
   "Pubblicità": "Werbung",
   "Preferenze annunci": "Anzeigeneinstellungen",
   "Compra su CardTrader": "Auf CardTrader kaufen",
+  "Amministrazione": "Verwaltung",
+  "Catalogo": "Katalog",
+  "Colori promo": "Promo-Farben",
+  "Senza colore nel catalogo": "Ohne Farbe im Katalog",
+  "Scegli uno o due colori per ogni codice: vale per tutte le versioni che non ne hanno uno. Il catalogo resta quello delle API.": "Wähle pro Code ein oder zwei Farben: gilt für alle Versionen ohne Farbe. Der Katalog selbst bleibt wie von der API geliefert.",
+  "Cerca codice o nome": "Code oder Name suchen",
+  "Nessun codice senza colore.": "Keine Codes ohne Farbe.",
+  "Impostati a mano": "Von Hand gesetzt",
+  "Nessun colore impostato a mano.": "Keine Farben von Hand gesetzt.",
 };

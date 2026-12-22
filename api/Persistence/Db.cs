@@ -23,6 +23,10 @@ public class Db
     private Dictionary<string, List<PricePoint>> _history;
     private List<CalendarEvent> _events;
     private List<BugReport> _reports;
+    private Dictionary<string, string> _promoColors;
+    public const int MaxPromoColors = 2000;
+    /// <summary>colori validi di una carta, come li scrive il catalogo</summary>
+    public static readonly string[] CardColors = { "Red", "Green", "Blue", "Purple", "Black", "Yellow" };
     public const int MaxReports = 500;
     private const int MaxPoints = 400;
     public string Dir => _dir;
@@ -50,6 +54,7 @@ public class Db
         _history = Read<Dictionary<string, List<PricePoint>>>(_blob, "price-history.json", Global) ?? new();
         _events = Read<List<CalendarEvent>>(_blob, "calendar-events.json", Global) ?? new();
         _reports = Read<List<BugReport>>(_blob, "bug-reports.json", Global) ?? new();
+        _promoColors = Read<Dictionary<string, string>>(_blob, "promo-colors.json", Global) ?? new();
     }
 
     public static T? Read<T>(IBlobStore blob, string file, string user)
@@ -102,7 +107,56 @@ public class Db
     }
 
     // ---- catalogo (condiviso) ----
-    public List<CardRow> Catalog() { lock (_lock) return _catalog.Values.ToList(); }
+    /// <summary>il catalogo; alle carte senza colore si applica la tabella dei colori impostata a mano (codice → colore)</summary>
+    public List<CardRow> Catalog() { lock (_lock) return _catalog.Values.Select(WithPromoColor).ToList(); }
+
+    private CardRow WithPromoColor(CardRow c)
+    {
+        if (c.CardSetId == null || HasColor(c.CardColor) || !_promoColors.TryGetValue(c.CardSetId.ToUpperInvariant(), out var color)) return c;
+        var copy = CardFields.Clone(c);
+        copy.CardColor = color;
+        return copy;
+    }
+
+    /// <summary>true se il testo contiene almeno un colore valido</summary>
+    public static bool HasColor(string? s) =>
+        !string.IsNullOrWhiteSpace(s) && s.Split(new[] { ' ', '/', ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Any(w => CardColors.Contains(w, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>colori impostati a mano e codici che nel catalogo non hanno colore in nessuna versione</summary>
+    public PromoColorsView PromoColors()
+    {
+        lock (_lock)
+        {
+            var groups = _catalog.Values.Where(c => c.CardSetId != null).GroupBy(c => c.CardSetId!.ToUpperInvariant())
+                .ToDictionary(g => g.Key, g => g.ToList());
+            string? NameOf(string code) => groups.TryGetValue(code, out var l) ? l.Select(c => c.CardName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) : null;
+            var entries = _promoColors.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => new PromoColorEntry(kv.Key, kv.Value, NameOf(kv.Key))).ToList();
+            var missing = groups.Where(g => !_promoColors.ContainsKey(g.Key) && !g.Value.Any(c => HasColor(c.CardColor)))
+                .OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => new PromoColorEntry(g.Key, "", NameOf(g.Key))).ToList();
+            return new PromoColorsView(entries, missing);
+        }
+    }
+
+    /// <summary>imposta il colore di un codice; false se la tabella è piena</summary>
+    public bool SetPromoColor(string code, string color)
+    {
+        lock (_lock)
+        {
+            code = code.ToUpperInvariant();
+            if (!_promoColors.ContainsKey(code) && _promoColors.Count >= MaxPromoColors) return false;
+            _promoColors[code] = color;
+            _blob.Save("promo-colors.json", JsonSerializer.Serialize(_promoColors), Global);
+            return true;
+        }
+    }
+
+    public void RemovePromoColor(string code)
+    {
+        lock (_lock)
+            if (_promoColors.Remove(code.ToUpperInvariant()))
+                _blob.Save("promo-colors.json", JsonSerializer.Serialize(_promoColors), Global);
+    }
 
     public object Meta()
     {

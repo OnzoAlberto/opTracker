@@ -2,8 +2,15 @@
   @if (!store.me().owner) {
     <p class="hint big">{{ 'Sezione riservata all\'amministratore.' | t }}</p>
   } @else {
+    <h2 class="title">{{ 'Amministrazione' | t }}</h2>
+    <nav class="tabs" role="tablist">
+      <button role="tab" [class.on]="tab() === 'catalog'" [attr.aria-selected]="tab() === 'catalog'" (click)="tab.set('catalog')">{{ 'Catalogo' | t }} <span class="n">{{ cards().length }}</span></button>
+      <button role="tab" [class.on]="tab() === 'promo'" [attr.aria-selected]="tab() === 'promo'" (click)="tab.set('promo')">{{ 'Colori promo' | t }}</button>
+      <button role="tab" [class.on]="tab() === 'reports'" [attr.aria-selected]="tab() === 'reports'" (click)="tab.set('reports')">{{ 'Segnalazioni' | t }}</button>
+    </nav>
+    @if (tab() === 'catalog') {
     <div class="bar">
-      <h2>{{ 'Catalogo (admin)' | t }}</h2>
+      <h3 class="sub">{{ 'Catalogo (admin)' | t }}</h3>
       <button class="primary" (click)="openNew()">+ {{ 'Aggiungi carta' | t }}</button>
     </div>
     @if (error()) {
@@ -77,6 +84,9 @@
         </table>
       </div>
     }
+    }
+    @if (tab() === 'promo') { <app-admin-promo-colors /> }
+    @if (tab() === 'reports') { <app-admin-reports /> }
   }
 </section>
 
@@ -136,4 +146,3 @@
   </div>
 }
 
-<div class="page"><app-admin-reports /></div>
