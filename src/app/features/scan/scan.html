@@ -1,0 +1,56 @@
+<div class="page">
+  <p class="hint">{{ 'Inquadra la carta a tutta altezza, con il codice (in basso a destra) ben visibile, poi premi «Leggi codice». Controlla sempre la carta riconosciuta prima di aggiungerla.' | t }}</p>
+
+  @if (!cameraOn()) {
+    <button class="primary" (click)="startCamera()">{{ '📷 Avvia fotocamera' | t }}</button>
+  } @else {
+    <div class="cam">
+      <video #video playsinline muted></video>
+      <div class="frame"></div>
+    </div>
+    <div class="row">
+      <button class="primary" (click)="capture()" [disabled]="busy()">{{ (busy() ? '… Leggo' : 'Leggi codice') | t }}</button>
+      <button (click)="stopCamera()">{{ 'Spegni' | t }}</button>
+    </div>
+  }
+
+  <form class="row" (submit)="$event.preventDefault(); lookup()">
+    <input type="text" [value]="manual()" (input)="manual.set($any($event.target).value)" [placeholder]="'Oppure scrivi il codice (es. OP01-001)' | t" autocapitalize="characters" autocomplete="off" />
+    <button type="submit" [disabled]="!manual().trim()">{{ 'Cerca' | t }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  }
+
+  @if (current(); as v) {
+    <div class="found">
+      <img [src]="v.image" [alt]="v.code" referrerpolicy="no-referrer" />
+      <div class="info">
+        <b>{{ v.code }}</b> · {{ v.name }}
+        <div class="versions">
+          @for (x of versions(); track x.imageId) {
+            <button [class.on]="x.imageId === v.imageId" (click)="picked.set(x.imageId)">{{ x.label }}</button>
+          }
+        </div>
+        <small>{{ 'Ne hai già: {n}' | t: { n: store.qty(v.imageId) } }}</small>
+        <div class="row">
+          <button (click)="setQty(qty() - 1)" [disabled]="qty() <= 1">−</button>
+          <b>{{ qty() }}</b>
+          <button (click)="setQty(qty() + 1)">+</button>
+          <button class="primary" (click)="confirm()">{{ 'Aggiungi alla collezione' | t }}</button>
+          <button (click)="cancel()">{{ 'Annulla' | t }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (added().length) {
+    <h3>{{ 'Aggiunte in questa sessione: {n}' | t: { n: total() } }}</h3>
+    <ul class="added">
+      @for (a of added(); track a.imageId) {
+        <li><b>{{ a.code }}</b> <small>{{ a.label }}</small> <span>×{{ a.qty }}</span></li>
+      }
+    </ul>
+  }
+</div>

@@ -7,9 +7,10 @@ import { Top } from './features/top/top';
 import { Wishlist } from './features/wishlist/wishlist';
 import { Openings } from './features/openings/openings';
 import { Calendar } from './features/calendar/calendar';
+import { Scan } from './features/scan/scan';
 import { AdminCatalog } from './features/admin-catalog/admin-catalog';
 
-export const VIEWS = ['tiers', 'collection', 'decks', 'top', 'wishlist', 'openings', 'portfolio', 'calendar', 'admin'] as const;
+export const VIEWS = ['tiers', 'collection', 'decks', 'top', 'wishlist', 'openings', 'portfolio', 'calendar', 'scan', 'admin'] as const;
 export type View = (typeof VIEWS)[number];
 
 const BRAND = 'One Piece Collection';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'openings', component: Openings, title: `Pack openings | ${BRAND}` },
   { path: 'portfolio', component: Portfolio, title: `Portfolio | ${BRAND}` },
   { path: 'calendar', component: Calendar, title: `Calendar | ${BRAND}` },
+  { path: 'scan', component: Scan, title: `Scan cards | ${BRAND}` },
   { path: 'admin', component: AdminCatalog, title: `Catalog admin | ${BRAND}` },
   { path: '**', redirectTo: '' },
 ];

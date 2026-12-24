@@ -38,6 +38,9 @@ public class SecurityHeadersMiddlewareTests
         Assert.Contains("https://cloudflareinsights.com https://pagead2.googlesyndication.com", csp);
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
         Assert.Contains("frame-ancestors 'none'", csp);
+        Assert.Contains("'wasm-unsafe-eval'", csp);
+        Assert.Contains("worker-src 'self'", csp);
+        Assert.Contains("camera=(self)", ctx.Response.Headers["Permissions-Policy"].ToString());
         Assert.False(ctx.Response.Headers.ContainsKey("Cache-Control"));
     }
 
