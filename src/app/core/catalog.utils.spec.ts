@@ -68,6 +68,13 @@ describe('catalog.utils', () => {
       expect(keyOf(rows[1])).toBe('PRB01');
     });
 
+    it('tiene nel set del codice una ristampa etichettata \"OP18: Nome\"', () => {
+      const rows = [card('OP11-009', 'A Fist of Divine Speed'), card('OP11-009_r1', 'OP18: The Dominance of God'), card('OP18-001', 'The Dominance of God')];
+      const { keyOf } = releaseKeyer(rows);
+      expect(keyOf(rows[1])).toBe('OP11');
+      expect(keyOf(rows[2])).toBe('OP18');
+    });
+
     it('riconosce promo e starter deck', () => {
       const rows = [card('OP01-001', 'Romance Dawn'), card('OP01-001_p1', 'Promotion Pack'), card('OP01-001_p2', 'Starter Deck 3')];
       const { keyOf } = releaseKeyer(rows);

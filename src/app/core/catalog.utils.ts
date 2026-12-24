@@ -64,6 +64,8 @@ export function releaseKeyer(rows: RawCard[]) {
   const keyOf = (r: RawCard): string => {
     const p = prefixOf(r);
     if (isBaseId(r.card_image_id ?? '')) return p;
+    // il catalogo scrive a volte "OP18: Nome" su una ristampa di un'altra carta (es. OP11-009_r1): resta nel set del suo codice
+    if (/^(OP|EB)\d+\s*:/i.test(r.set_name ?? '')) return p;
     const n = normName(r.set_name ?? '');
     if (homeNames.get(p)?.has(n)) return p;
     return resolve(r.set_name ?? '') ?? p;
