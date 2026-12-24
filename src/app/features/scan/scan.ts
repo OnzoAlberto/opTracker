@@ -36,6 +36,7 @@ export class Scan implements OnDestroy {
   private readonly i18n = inject(I18n);
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private stream: MediaStream | null = null;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private worker: { recognize(img: HTMLCanvasElement): Promise<{ data: { text: string } }>; terminate(): Promise<unknown> } | null = null;
 
   readonly cameraOn = signal(false);
@@ -74,13 +75,22 @@ export class Scan implements OnDestroy {
           v.srcObject = this.stream;
           void v.play();
         }
+        this.loop();
       });
     } catch {
       this.error.set(this.i18n.t('Fotocamera non disponibile: controlla il permesso del browser.'));
     }
   }
 
+  /** lettura automatica: prova ogni poco finché non trova un codice; si ferma mentre si conferma una carta */
+  private loop() {
+    if (!this.cameraOn()) return;
+    if (!this.busy() && !this.code()) void this.capture(true);
+    this.timer = setTimeout(() => this.loop(), 700);
+  }
+
   stopCamera() {
+    clearTimeout(this.timer);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.cameraOn.set(false);
@@ -101,11 +111,11 @@ export class Scan implements OnDestroy {
   }
 
   /** scatta un fotogramma e legge il codice stampato in basso a destra della carta */
-  async capture() {
+  async capture(auto = false) {
     const v = this.video()?.nativeElement;
     if (!v || !v.videoWidth || this.busy()) return;
     this.busy.set(true);
-    this.error.set('');
+    if (!auto) this.error.set('');
     try {
       const w = v.videoWidth;
       const h = v.videoHeight;
@@ -126,9 +136,9 @@ export class Scan implements OnDestroy {
       const known = new Set(this.byCode().keys());
       const found = firstKnown(extractCodes(data.text), known);
       if (found) this.choose(found);
-      else this.error.set(this.i18n.t('Codice non riconosciuto: riprova avvicinando la carta o scrivilo a mano.'));
+      else if (!auto) this.error.set(this.i18n.t('Codice non riconosciuto: riprova avvicinando la carta o scrivilo a mano.'));
     } catch {
-      this.error.set(this.i18n.t('Lettura non riuscita: scrivi il codice a mano.'));
+      if (!auto) this.error.set(this.i18n.t('Lettura non riuscita: scrivi il codice a mano.'));
     } finally {
       this.busy.set(false);
     }

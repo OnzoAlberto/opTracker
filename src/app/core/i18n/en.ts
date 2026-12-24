@@ -370,7 +370,6 @@ export const EN: Record<string, string> = {
   "Codice non riconosciuto: riprova avvicinando la carta o scrivilo a mano.": "Code not recognised: try again with the card closer, or type it.",
   "Lettura non riuscita: scrivi il codice a mano.": "Reading failed: type the code by hand.",
   "Codice non trovato nel catalogo.": "Code not found in the catalogue.",
-  "Inquadra la carta a tutta altezza, con il codice (in basso a destra) ben visibile, poi premi «Leggi codice». Controlla sempre la carta riconosciuta prima di aggiungerla.": "Frame the card full height with the code (bottom right) clearly visible, then press \"Read code\". Always check the recognised card before adding it.",
   "📷 Avvia fotocamera": "📷 Start camera",
   "… Leggo": "… Reading",
   "Leggi codice": "Read code",

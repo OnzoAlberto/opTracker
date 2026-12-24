@@ -370,7 +370,6 @@ export const ES: Record<string, string> = {
   "Codice non riconosciuto: riprova avvicinando la carta o scrivilo a mano.": "Código no reconocido: acerca la carta o escríbelo a mano.",
   "Lettura non riuscita: scrivi il codice a mano.": "Lectura fallida: escribe el código a mano.",
   "Codice non trovato nel catalogo.": "Código no encontrado en el catálogo.",
-  "Inquadra la carta a tutta altezza, con il codice (in basso a destra) ben visibile, poi premi «Leggi codice». Controlla sempre la carta riconosciuta prima di aggiungerla.": "Encuadra la carta a toda altura con el código (abajo a la derecha) bien visible y pulsa «Leer código». Comprueba siempre la carta reconocida antes de añadirla.",
   "📷 Avvia fotocamera": "📷 Iniciar cámara",
   "… Leggo": "… Leyendo",
   "Leggi codice": "Leer código",
