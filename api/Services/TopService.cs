@@ -1,3 +1,4 @@
+using OpTracker.Api.Persistence;
 using System.Text.Json.Nodes;
 
 namespace OpTracker.Api.Services;
@@ -8,7 +9,63 @@ public class TopService
     private readonly IWebHostEnvironment _env;
     private readonly IHttpClientFactory _f;
     private readonly TopDecksSource _ext;
-    public TopService(IWebHostEnvironment env, IHttpClientFactory f, TopDecksSource ext) { _env = env; _f = f; _ext = ext; }
+    private readonly Db? _db;
+    public TopService(IWebHostEnvironment env, IHttpClientFactory f, TopDecksSource ext, Db? db = null) { _env = env; _f = f; _ext = ext; _db = db; }
+
+    const string CacheKey = "egman-tournaments.json";
+    /// <summary>quanto resta valida la copia dei tornei prima di riscaricarla</summary>
+    static readonly TimeSpan Ttl = TimeSpan.FromHours(26);
+
+    // la copia sta nel database (sopravvive a deploy e riavvii); senza database, in un file
+    string? ReadCache(out DateTime at)
+    {
+        if (_db != null)
+        {
+            var text = _db.LoadShared(CacheKey);
+            at = _db.SharedUpdated(CacheKey) ?? DateTime.MinValue;
+            return text;
+        }
+        var file = Path.Combine(_env.ContentRootPath, "data", "stats", CacheKey);
+        at = File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue;
+        return File.Exists(file) ? File.ReadAllText(file) : null;
+    }
+
+    void WriteCache(string text)
+    {
+        if (_db != null) { _db.SaveShared(CacheKey, text); return; }
+        var dir = Path.Combine(_env.ContentRootPath, "data", "stats");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, CacheKey), text);
+    }
+
+    JsonArray? ParseCache(out DateTime at)
+    {
+        try { return JsonNode.Parse(ReadCache(out at) ?? "") as JsonArray; }
+        catch { at = DateTime.MinValue; return null; }
+    }
+
+    /// <summary>scarica i tornei subito (all'avvio del server), senza aspettare la prima visita; se Egman non risponde resta la copia salvata</summary>
+    public async Task<bool> WarmAsync()
+    {
+        var (all, _, _) = await Load(true);
+        if (all == null) return false;
+        // anche le liste del set più recente (una sola volta: la copia vale 26 ore)
+        var latest = all.Select(t => Str(t, "set_group")).Where(s => s != "").OrderByDescending(s => s, StringComparer.Ordinal).FirstOrDefault();
+        if (latest != null) await _ext.GetAsync(latest);
+        return true;
+    }
+
+    /// <summary>copia dei tornei caricata a mano dall'amministratore (quando Egman blocca il server)</summary>
+    public (bool ok, string err, int count) Import(string json)
+    {
+        JsonArray? arr;
+        try { arr = JsonNode.Parse(json) as JsonArray; } catch { return (false, "Invalid JSON.", 0); }
+        if (arr == null || arr.Count == 0 || arr.Any(t => t is not JsonObject)) return (false, "Expected a non-empty array of tournaments.", 0);
+        if (!arr.Any(t => Str(t, "set_group") != "" && t?["tournament_results"] is JsonArray)) return (false, "This does not look like the Egman tournaments file.", 0);
+        WriteCache(json);
+        _mem = arr; _memAt = DateTime.UtcNow; _failedAt = default;
+        return (true, "", arr.Count);
+    }
 
     const string Url = "https://deckbuilder.egmanevents.com/api/tournaments/optcg";
     readonly SemaphoreSlim Gate = new(1, 1);
@@ -202,45 +259,43 @@ public class TopService
         await Gate.WaitAsync();
         try
         {
-            var dir = Path.Combine(_env.ContentRootPath, "data", "stats");
-            Directory.CreateDirectory(dir);
-            var file = Path.Combine(dir, "egman-tournaments.json");
-            var fresh = _mem != null && DateTime.UtcNow - _memAt < TimeSpan.FromHours(6);
+            var fresh = _mem != null && DateTime.UtcNow - _memAt < Ttl;
             if (fresh && !refresh) return (_mem, _memAt, "");
-            var cached = File.Exists(file) ? File.GetLastWriteTimeUtc(file) : (DateTime?)null;
-            if (!refresh && cached != null && DateTime.UtcNow - cached < TimeSpan.FromHours(6))
+            if (!refresh)
             {
-                _mem = JsonNode.Parse(File.ReadAllText(file)) as JsonArray; _memAt = cached.Value;
-                if (_mem != null) return (_mem, _memAt, "");
+                var c = ParseCache(out var cachedAt);
+                if (c != null && DateTime.UtcNow - cachedAt < Ttl) { _mem = c; _memAt = cachedAt; return (_mem, _memAt, ""); }
             }
-            if (DateTime.UtcNow - _failedAt < TimeSpan.FromMinutes(2) && !refresh)
+            if (DateTime.UtcNow - _failedAt < TimeSpan.FromHours(1) && !refresh)
             {
-                // Egman non risponde da poco: si usa la copia su disco (anche vecchia) senza riprovare a ogni richiesta
-                if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonArray stale) { _mem = stale; _memAt = File.GetLastWriteTimeUtc(file); return (_mem, _memAt, ""); }
-                return (null, DateTime.UtcNow, "Egman unreachable (retrying shortly)");
+                // Egman non risponde da poco: si usa la copia salvata (anche vecchia) senza riprovare a ogni richiesta
+                var stale = ParseCache(out var staleAt);
+                if (stale != null) { _mem = stale; _memAt = staleAt; return (_mem, _memAt, ""); }
+                return (null, DateTime.UtcNow, "Egman unreachable (retrying within the hour)");
             }
             try
             {
                 var http = _f.CreateClient();
                 http.Timeout = TimeSpan.FromSeconds(60);
                 using var req = new HttpRequestMessage(HttpMethod.Get, Url);
-                req.Headers.UserAgent.ParseAdd("OpTracker/1.0 (uso personale; cache locale)");
+                // intestazioni da browser: alcuni server rifiutano (403) i client che non lo sembrano
+                req.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36");
+                req.Headers.Accept.ParseAdd("application/json, text/plain, */*");
+                req.Headers.AcceptLanguage.ParseAdd("en-US,en;q=0.9");
+                req.Headers.Referrer = new Uri("https://deckbuilder.egmanevents.com/");
                 using var r = await http.SendAsync(req);
                 r.EnsureSuccessStatusCode();
                 var text = await r.Content.ReadAsStringAsync();
                 var arr = JsonNode.Parse(text) as JsonArray ?? throw new Exception("unexpected response");
-                File.WriteAllText(file, text);
+                WriteCache(text);
                 _mem = arr; _memAt = DateTime.UtcNow;
                 return (_mem, _memAt, "");
             }
             catch (Exception ex)
             {
                 _failedAt = DateTime.UtcNow;
-                if (File.Exists(file))
-                {
-                    _mem = JsonNode.Parse(File.ReadAllText(file)) as JsonArray; _memAt = File.GetLastWriteTimeUtc(file);
-                    if (_mem != null) return (_mem, _memAt, "");
-                }
+                var old = ParseCache(out var oldAt);
+                if (old != null) { _mem = old; _memAt = oldAt; return (_mem, _memAt, ""); }
                 return (null, DateTime.UtcNow, $"Egman unreachable: {ex.Message}");
             }
         }

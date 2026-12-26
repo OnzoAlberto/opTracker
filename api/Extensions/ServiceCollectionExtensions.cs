@@ -49,6 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<CatalogImportService>();
         services.AddHostedService<PriceAutoSync>();
         services.AddHostedService<MemoryJanitor>();
+        services.AddHostedService<TopWarmup>();
 
         services.AddRateLimiter(o =>
         {

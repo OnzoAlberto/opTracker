@@ -14,12 +14,12 @@ public record ExternalDeck(string Leader, Dictionary<string, int> Cards, string 
 public class TopDecksSource
 {
     const string Index = "https://onepiecetopdecks.com/deck-list/";
-    static readonly TimeSpan Ttl = TimeSpan.FromHours(12);
+    static readonly TimeSpan Ttl = TimeSpan.FromHours(26);
 
     private readonly IWebHostEnvironment _env;
     private readonly IHttpClientFactory _f;
     readonly SemaphoreSlim _gate = new(1, 1);
-    /// <summary>quando è fallito l'ultimo tentativo di ogni set: per 10 minuti non si riprova (un sito giù non deve bloccare ogni richiesta)</summary>
+    /// <summary>quando è fallito l'ultimo tentativo di ogni set: per 1 ora non si riprova (un sito giù non deve bloccare ogni richiesta)</summary>
     readonly Dictionary<string, DateTime> _failedAt = new();
 
     public TopDecksSource(IWebHostEnvironment env, IHttpClientFactory f) { _env = env; _f = f; }
@@ -36,7 +36,7 @@ public class TopDecksSource
             var file = Path.Combine(dir, $"topdecks-{set.ToLowerInvariant()}.json");
             var cached = ReadCache(file);
             if (cached != null && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < Ttl) return cached;
-            if (_failedAt.TryGetValue(set, out var failed) && DateTime.UtcNow - failed < TimeSpan.FromMinutes(10)) return cached ?? new();
+            if (_failedAt.TryGetValue(set, out var failed) && DateTime.UtcNow - failed < TimeSpan.FromHours(1)) return cached ?? new();
             try
             {
                 var http = _f.CreateClient();

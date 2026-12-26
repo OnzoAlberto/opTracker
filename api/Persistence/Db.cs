@@ -31,6 +31,11 @@ public class Db
     private const int MaxPoints = 400;
     public string Dir => _dir;
 
+    /// <summary>documenti condivisi (non di un utente) letti e scritti come testo: la copia dei tornei di Egman</summary>
+    public string? LoadShared(string key) => _blob.Load(key, Global);
+    public DateTime? SharedUpdated(string key) => _blob.Updated(key, Global);
+    public void SaveShared(string key, string json) => _blob.Save(key, json, Global);
+
     public Db(IWebHostEnvironment env, IConfiguration cfg)
     {
         _dir = Path.Combine(env.ContentRootPath, "data");
