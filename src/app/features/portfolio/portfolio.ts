@@ -3,8 +3,9 @@ import { PortfolioRow, Snapshot } from '../../core/models';
 import { Store } from '../../core/store';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { GROWTH_PERIODS, growthPct } from './growth';
 
-type Sort = 'gain' | 'loss' | 'value' | 'name';
+type Sort = 'gain' | 'loss' | 'value' | 'name' | 'trend';
 
 @Component({
   selector: 'app-portfolio',
@@ -18,6 +19,10 @@ export class Portfolio {
   readonly search = signal('');
   readonly editing = signal<PortfolioRow | null>(null);
   readonly buyInput = signal('');
+  readonly periods = GROWTH_PERIODS;
+  readonly days = signal<number>(7);
+  /** prezzo di N giorni fa delle versioni cambiate da allora */
+  private readonly since = signal<Record<string, number>>({});
 
   constructor(readonly store: Store) {}
 
@@ -33,9 +38,33 @@ export class Portfolio {
       loss: (a, b) => a.gain - b.gain,
       value: (a, b) => b.now * b.qty - a.now * a.qty,
       name: (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }),
+      trend: (a, b) => this.growth(b) - this.growth(a) || b.now * b.qty - a.now * a.qty,
     };
     return [...list].sort(by[this.sort()]);
   });
+
+  /** crescita % del prezzo nel periodo scelto */
+  growth(r: PortfolioRow): number {
+    return growthPct(r.now, this.since()[r.imageId], r.est);
+  }
+
+  setSort(v: Sort) {
+    this.sort.set(v);
+    if (v === 'trend') void this.loadTrend();
+  }
+
+  setDays(n: number) {
+    this.days.set(n);
+    void this.loadTrend();
+  }
+
+  private async loadTrend() {
+    try {
+      this.since.set((await this.store.priceChanges(this.days())).since);
+    } catch {
+      this.since.set({});
+    }
+  }
 
   // --- grafico ---
   readonly W = 760;

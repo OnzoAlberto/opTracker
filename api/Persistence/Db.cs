@@ -358,6 +358,21 @@ public class Db
         _blob.Save("price-history.json", JsonSerializer.Serialize(_history), Global);
     }
 
+    /// <summary>prezzo di riferimento di ogni versione di N giorni fa (l'ultimo punto fino a quel giorno, o il primo se lo storico è più recente); solo le versioni il cui prezzo è cambiato da allora</summary>
+    public Dictionary<string, double> PriceChanges(int days, DateTime? now = null)
+    {
+        var cutoff = (now ?? DateTime.UtcNow).AddDays(-Math.Clamp(days, 1, 365)).ToString("yyyy-MM-dd");
+        var res = new Dictionary<string, double>();
+        lock (_lock)
+            foreach (var (id, list) in _history)
+            {
+                if (list.Count == 0) continue;
+                var past = list.LastOrDefault(x => string.CompareOrdinal(x.D, cutoff) <= 0) ?? list[0];
+                if (Math.Abs(past.P - list[^1].P) > 0.0001) res[id] = past.P;
+            }
+        return res;
+    }
+
     /// <summary>storico dei prezzi di tutte le versioni di una carta (per codice)</summary>
     public object PriceHistory(string code)
     {

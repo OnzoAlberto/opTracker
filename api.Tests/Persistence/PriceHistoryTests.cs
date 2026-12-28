@@ -39,6 +39,26 @@ public class PriceHistoryTests
     }
 
     [Fact]
+    public void Changes_give_the_price_of_n_days_ago_only_for_versions_that_moved()
+    {
+        using var dir = new TempDir();
+        var db = TestConfig.NewDb(dir);
+        db.Merge(new[]
+        {
+            new CardRow { CardSetId = "OP01-001", CardImageId = "OP01-001", CardName = "A" },
+            new CardRow { CardSetId = "OP01-001", CardImageId = "OP01-001_p1", CardName = "A" },
+        });
+        db.SavePrices(Prices("2026-12-01", 20));
+        db.SavePrices(Prices("2026-12-10", 50));
+        var now = new DateTime(2026, 12, 11, 12, 0, 0, DateTimeKind.Utc);
+
+        var week = db.PriceChanges(7, now);      // riferimento: 4 dicembre -> 20
+        Assert.Equal(20, week["OP01-001"]);
+        Assert.False(week.ContainsKey("OP01-001_p1"));   // prezzo sempre 9: nessuna variazione
+        Assert.Empty(db.PriceChanges(1, now));    // ieri era già 50
+    }
+
+    [Fact]
     public void History_survives_a_restart()
     {
         using var dir = new TempDir();

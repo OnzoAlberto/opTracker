@@ -21,6 +21,10 @@ public class PricesController : ApiControllerBase
     public IActionResult History([FromQuery] string code = "") =>
         CardPages.IsCode(code) ? Ok(Db.PriceHistory(code)) : Bad("invalid code");
 
+    /// <summary>prezzo di N giorni fa per le versioni cambiate da allora (serve a ordinare per crescita)</summary>
+    [HttpGet("changes")]
+    public IActionResult Changes([FromQuery] int days = 7) => Ok(new { days = Math.Clamp(days, 1, 365), since = Db.PriceChanges(days) });
+
     [HttpPost("cardtrader")]
     [EnableRateLimiting(ServiceCollectionExtensions.HeavyPolicy)]
     public async Task<IActionResult> SyncCardTrader()

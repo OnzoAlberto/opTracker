@@ -379,4 +379,8 @@ export const FR: Record<string, string> = {
   "Ne hai già: {n}": "Vous en avez déjà : {n}",
   "Aggiungi alla collezione": "Ajouter à la collection",
   "Aggiunte in questa sessione: {n}": "Ajoutées pendant cette session : {n}",
+  "Maggior crescita": "Plus forte hausse",
+  "Periodo": "Période",
+  "{n} giorni": "{n} jours",
+  "g": "j",
 };

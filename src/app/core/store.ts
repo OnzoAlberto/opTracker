@@ -315,6 +315,10 @@ export class Store {
     return call<PriceHistory>(`prices/history?${new URLSearchParams({ code })}`);
   }
 
+  priceChanges(days: number) {
+    return call<{ days: number; since: Record<string, number> }>(`prices/changes?days=${days}`);
+  }
+
   topDecks(set: string, size: string, leader: string) {
     return call<TopDetail>(`top/decks?${new URLSearchParams({ set, size, leader })}`);
   }
