@@ -383,4 +383,5 @@ export const DE: Record<string, string> = {
   "Periodo": "Zeitraum",
   "{n} giorni": "{n} Tage",
   "g": "T",
+  "Unità": "Einheit",
 };

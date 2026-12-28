@@ -63,6 +63,10 @@
         <select (change)="setDays(+$any($event.target).value)" [attr.aria-label]="'Periodo' | t">
           @for (n of periods; track n) {<option [value]="n" [selected]="days() === n">{{ '{n} giorni' | t: { n } }}</option>}
         </select>
+        <select (change)="setUnit($any($event.target).value)" [attr.aria-label]="'Unità' | t">
+          <option value="pct" [selected]="unit() === 'pct'">%</option>
+          <option value="eur" [selected]="unit() === 'eur'">€</option>
+        </select>
       }
     </div>
   </div>
@@ -73,7 +77,7 @@
       <span class="who"><b>{{ r.code }}</b> {{ r.name }}<small>{{ r.label }} · {{ r.rarity }} · ×{{ r.qty }} · {{ 'dal {date}' | t: { date: d(r.since) } }}</small></span>
       <span class="num"><small>{{ 'acquisto' | t }}</small>@if (r.buy > 0) {{{ store.money(r.buy) }}} @else {<i class="add">{{ 'aggiungi' | t }}</i>}</span>
       <span class="num"><small>{{ 'ora' | t }}</small>{{ r.est ? '~' : '' }}{{ store.money(r.now) }}</span>
-      @if (sort() === 'trend') {<span class="num gain" [class.up]="growth(r) > 0.04" [class.down]="growth(r) < -0.04"><small>{{ days() }} {{ 'g' | t }}</small>{{ pctText(growth(r)) }}</span>}
+      @if (sort() === 'trend') {<span class="num gain" [class.up]="trend(r) > 0.004" [class.down]="trend(r) < -0.004"><small>{{ days() }} {{ 'g' | t }}</small>{{ trendText(r) }}</span>}
       <span class="num gain" [class.up]="r.gain > 0.004" [class.down]="r.gain < -0.004">{{ signed(r.gain) }}<small>@if (r.buy > 0) {{{ pctText(pct(r)) }}}</small></span>
     </button>
   } @empty {

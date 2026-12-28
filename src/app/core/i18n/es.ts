@@ -383,4 +383,5 @@ export const ES: Record<string, string> = {
   "Periodo": "Periodo",
   "{n} giorni": "{n} días",
   "g": "d",
+  "Unità": "Unidad",
 };

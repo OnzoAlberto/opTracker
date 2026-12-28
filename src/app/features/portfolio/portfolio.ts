@@ -3,7 +3,7 @@ import { PortfolioRow, Snapshot } from '../../core/models';
 import { Store } from '../../core/store';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { GROWTH_PERIODS, growthPct } from './growth';
+import { GROWTH_PERIODS, GrowthUnit, growthEur, growthPct } from './growth';
 
 type Sort = 'gain' | 'loss' | 'value' | 'name' | 'trend';
 
@@ -21,6 +21,7 @@ export class Portfolio {
   readonly buyInput = signal('');
   readonly periods = GROWTH_PERIODS;
   readonly days = signal<number>(7);
+  readonly unit = signal<GrowthUnit>('pct');
   /** prezzo di N giorni fa delle versioni cambiate da allora */
   private readonly since = signal<Record<string, number>>({});
 
@@ -38,7 +39,7 @@ export class Portfolio {
       loss: (a, b) => a.gain - b.gain,
       value: (a, b) => b.now * b.qty - a.now * a.qty,
       name: (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }),
-      trend: (a, b) => this.growth(b) - this.growth(a) || b.now * b.qty - a.now * a.qty,
+      trend: (a, b) => this.trend(b) - this.trend(a) || b.now * b.qty - a.now * a.qty,
     };
     return [...list].sort(by[this.sort()]);
   });
@@ -46,6 +47,24 @@ export class Portfolio {
   /** crescita % del prezzo nel periodo scelto */
   growth(r: PortfolioRow): number {
     return growthPct(r.now, this.since()[r.imageId], r.est);
+  }
+
+  /** crescita in euro per copia nel periodo scelto */
+  growthMoney(r: PortfolioRow): number {
+    return growthEur(r.now, this.since()[r.imageId], r.est);
+  }
+
+  /** valore con cui si ordina e si mostra, nell'unità scelta */
+  trend(r: PortfolioRow): number {
+    return this.unit() === 'pct' ? this.growth(r) : this.growthMoney(r);
+  }
+
+  trendText(r: PortfolioRow): string {
+    return this.unit() === 'pct' ? this.pctText(this.growth(r)) : this.signed(this.growthMoney(r));
+  }
+
+  setUnit(u: string) {
+    this.unit.set(u === 'eur' ? 'eur' : 'pct');
   }
 
   setSort(v: Sort) {
