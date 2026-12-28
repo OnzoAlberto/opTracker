@@ -124,6 +124,9 @@
       }
     </div>
     <div class="mf">
+      @if (d.price > 0) {
+        <span class="deck-price">{{ 'Prezzo del mazzo' | t }}: <b>{{ store.money(d.price) }}</b></span>
+      }
       <button class="primary" (click)="saveDeck()">{{ 'Salva mazzo' | t }}</button>
     </div>
   </div>

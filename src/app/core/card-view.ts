@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 
 const CODE = /^[A-Za-z0-9]{2,6}-\d{2,4}$/;
-const VERSION = /^[A-Za-z0-9]{2,6}-\d{2,4}(_p\d+)?$/i;
+const VERSION = /^[A-Za-z0-9]{2,6}-\d{2,4}(_[a-z]+\d+)?$/i;
 
 /** Carta aperta nella modale di dettaglio: lo stato sta nell'indirizzo (?card=OP01-001), così si può condividere e ricaricare. */
 @Injectable({ providedIn: 'root' })

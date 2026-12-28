@@ -29,7 +29,10 @@ export class TierList {
   readonly thresholds = THRESHOLDS;
   readonly spicy = SPICY;
 
-  readonly entries = computed(() => rateTiers((this.data()?.rows ?? []).filter((r) => !this.store.nonLeaderCodes().has(r.code.trim()))));
+  /** solo i leader con almeno una decklist (le stesse che si aprono in Top deck); i punteggi restano calcolati su tutti i dati */
+  readonly entries = computed(() =>
+    rateTiers((this.data()?.rows ?? []).filter((r) => !this.store.nonLeaderCodes().has(r.code.trim()))).filter((e) => (e.row.decks ?? 1) > 0),
+  );
   /** i tier, più in fondo il livello "few" per i leader con pochi dati */
   readonly tiers = computed(() =>
     [...TIERS.map((t) => ({ tier: t as Tier | 'few', items: this.entries().filter((e) => e.tier === t) })), { tier: 'few' as Tier | 'few', items: this.entries().filter((e) => e.tier === null) }].filter((g) => g.items.length > 0),

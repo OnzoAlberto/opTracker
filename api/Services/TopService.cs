@@ -86,6 +86,9 @@ public class TopService
             var ev = Filter(all, set, size).ToList();
 
             var rows = new Dictionary<string, Row>();
+            // liste già contate per ogni leader (firma delle carte e giocatore/giorno): servono a non contare due volte quelle di onepiecetopdecks
+            var sigs = new Dictionary<string, HashSet<string>>();
+            var people = new Dictionary<string, HashSet<string>>();
             foreach (var t in ev)
             {
                 var date = Str(t, "start_date");
@@ -108,10 +111,25 @@ public class TopService
                     var code = Str(p, "deck_type"); if (code == "") continue;
                     var r = rows.TryGetValue(code, out var x) ? x : rows[code] = new Row { Code = code };
                     if (Int(p, "placement") == 1) r.Wins++;
-                    if (Cards(p).Count > 0) r.Decks++;
+                    var pc = Cards(p);
+                    if (pc.Count > 0)
+                    {
+                        r.Decks++;
+                        (sigs.TryGetValue(code, out var sg) ? sg : sigs[code] = new()).Add(Sig(code, pc));
+                        (people.TryGetValue(code, out var pp) ? pp : people[code] = new()).Add($"{Str(p, "player_name")}|{Str(t, "start_date")}".ToLowerInvariant());
+                    }
                     if (r.Colors.Count == 0 && p["deck_colors"] is JsonArray cs) r.Colors = cs.Select(v => v?.ToString() ?? "").ToList();
                 }
             }
+            // anche le liste di onepiecetopdecks contano: la classifica deve contare le stesse liste che poi si aprono
+            if (ExternalKey(all, set, sizeArg) is { } extKey)
+                foreach (var d in await _ext.GetAsync(extKey))
+                {
+                    if (!rows.TryGetValue(d.Leader, out var r)) continue;
+                    var sg = sigs.TryGetValue(d.Leader, out var a) ? a : sigs[d.Leader] = new();
+                    var pp = people.TryGetValue(d.Leader, out var b) ? b : people[d.Leader] = new();
+                    if (sg.Add(Sig(d.Leader, d.Cards)) && pp.Add($"{d.Player}|{d.Date}".ToLowerInvariant())) r.Decks++;
+                }
             var players = rows.Values.Sum(r => r.Players);
             var cut = rows.Values.Sum(r => r.TopCut);
             var list = rows.Values.Where(r => r.Players > 0 || r.TopCut > 0).OrderByDescending(r => r.Players).ThenByDescending(r => r.TopCut)
@@ -205,9 +223,8 @@ public class TopService
     /// </summary>
     async Task AddExternal(JsonArray all, string set, string? sizeArg, string leader, List<(string date, int place, object item, Dictionary<string, int> cards)> res)
     {
-        var sets = all.Select(t => Str(t, "set_group")).Where(s => s != "").Distinct().OrderByDescending(s => s, StringComparer.Ordinal).ToList();
-        var key = set != "" ? set : sets.FirstOrDefault() ?? "";
-        if (Size(sizeArg) == "small" || key == "" || !sets.Take(2).Contains(key)) return;
+        var key = ExternalKey(all, set, sizeArg);
+        if (key == null) return;
 
         var sigs = new HashSet<string>(res.Select(r => Sig(leader, r.cards)));
         var people = new HashSet<string>(res.Select(r => $"{((dynamic)r.item).player}|{r.date}".ToLowerInvariant()));
@@ -217,6 +234,14 @@ public class TopService
             var text = string.Join("\n", d.Cards.Select(k => $"{k.Value}x{k.Key}"));
             res.Add((d.Date, d.Place, new { tournament = d.Tournament, date = d.Date, players = 0, place = d.Place, player = d.Player, text, source = "topdecks" }, d.Cards));
         }
+    }
+
+    /// <summary>il set per cui si usano le liste di onepiecetopdecks (espansione attuale o precedente, mai per gli eventi piccoli); null se non si usano</summary>
+    static string? ExternalKey(JsonArray all, string set, string? sizeArg)
+    {
+        var sets = all.Select(t => Str(t, "set_group")).Where(s => s != "").Distinct().OrderByDescending(s => s, StringComparer.Ordinal).ToList();
+        var key = set != "" ? set : sets.FirstOrDefault() ?? "";
+        return Size(sizeArg) == "small" || key == "" || !sets.Take(2).Contains(key) ? null : key;
     }
 
     static string Sig(string leader, Dictionary<string, int> cards) =>

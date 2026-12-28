@@ -63,10 +63,11 @@ public class TopCacheTests
     {
         using var dir = new TempDir();
         var db = TestConfig.NewDb(dir);
-        var h = new StubHandler(_ => StubHandler.Json(Tournaments));
+        HttpRequestMessage? egman = null;
+        var h = new StubHandler(r => { if (r.RequestUri!.Host.Contains("egmanevents")) egman = r; return StubHandler.Json(Tournaments); });
         await Top(dir, db, h).MetaAsync("", null, false);
-        Assert.Contains("Mozilla/5.0", h.LastRequest!.Headers.UserAgent.ToString());
-        Assert.Equal("https://deckbuilder.egmanevents.com/", h.LastRequest.Headers.Referrer?.ToString());
+        Assert.Contains("Mozilla/5.0", egman!.Headers.UserAgent.ToString());
+        Assert.Equal("https://deckbuilder.egmanevents.com/", egman.Headers.Referrer?.ToString());
     }
 
     [Fact]
@@ -74,11 +75,24 @@ public class TopCacheTests
     {
         using var dir = new TempDir();
         var db = TestConfig.NewDb(dir);
-        var h = new StubHandler(_ => StubHandler.Json(Tournaments));
-        var top = Top(dir, db, h);
-        await top.MetaAsync("", null, false);
+        var egman = 0;
+        var h = new StubHandler(r => { if (r.RequestUri!.Host.Contains("egmanevents")) egman++; return StubHandler.Json(Tournaments); });
         await Top(dir, db, h).MetaAsync("", null, false);
-        Assert.Equal(1, h.Calls);
+        await Top(dir, db, h).MetaAsync("", null, false);
+        Assert.Equal(1, egman);
+    }
+
+    [Fact]
+    public async Task Meta_reports_zero_decklists_for_a_leader_without_lists()
+    {
+        using var dir = new TempDir();
+        var db = TestConfig.NewDb(dir);
+        const string egmanJson = """[{"set_group":"OP13","start_date":"2026-12-01","tournament_name":"T","player_count":50,"leader_breakdown":[{"deck_type":"OP13-001","count":5},{"deck_type":"OP13-002","count":4}],"top_cut_breakdown":[],"tournament_results":[{"deck_type":"OP13-001","placement":1,"player_name":"Ann","decklist":{"OP01-010":4}}]}]""";
+        var h = new StubHandler(r => StubHandler.Json(egmanJson));
+        var (data, _) = await Top(dir, db, h).MetaAsync("", null, false);
+        var rows = System.Text.Json.JsonSerializer.SerializeToElement(data!).GetProperty("rows");
+        int Decks(string code) => rows.EnumerateArray().First(x => x.GetProperty("code").GetString() == code).GetProperty("decks").GetInt32();
+        Assert.Equal(0, Decks("OP13-002")); // nessuna lista: non deve comparire nella tier list
     }
 
     [Fact]

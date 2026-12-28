@@ -163,6 +163,7 @@ public class CardTraderService
                 if (!m.Success) { noCode++; if (sample.Count < 6) sample.Add($"{name} | {version} | {key}"); continue; }
                 var prefix = m.Groups[1].Value.ToUpper();
                 var code = prefix + "-" + m.Groups[2].Value;
+                if (code == "OP09-118") debug.Add(bp.GetRawText()); // diagnostica temporanea: versioni e prezzi di OP09-118
                 if (prefix != key) { otherSet++; continue; }
                 var bpId = bp.GetProperty("id").GetInt32();
                 double? price = products.ValueKind == JsonValueKind.Object && products.TryGetProperty(bpId.ToString(), out var arr) && arr.ValueKind == JsonValueKind.Array ? BestPrice(arr) : null;

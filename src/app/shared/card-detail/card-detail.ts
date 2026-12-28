@@ -1,5 +1,6 @@
 import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n';
+import { mergeCard } from '../../core/card-merge';
 import { CardView } from '../../core/card-view';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { CardUsage, Card, PriceHistory, Version } from '../../core/models';
@@ -62,11 +63,7 @@ export class CardDetail {
   readonly card = computed<Card | null>(() => {
     const code = this.view.code();
     if (!code) return null;
-    for (const s of this.store.sets()) {
-      const c = s.cards.find((x) => x.code.toUpperCase() === code);
-      if (c) return c;
-    }
-    return null;
+    return mergeCard(this.store.sets(), code);
   });
 
   readonly version = computed<Version | null>(() => {

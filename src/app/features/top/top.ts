@@ -110,7 +110,7 @@ export class Top {
     this.detail.set(null);
   }
 
-  readonly deck = signal<{ title: string; sub: string; text: string; who: string; place: number; cards: { code: string; qty: number; leader: boolean }[] } | null>(null);
+  readonly deck = signal<{ title: string; sub: string; text: string; who: string; place: number; price: number; cards: { code: string; qty: number; leader: boolean }[] } | null>(null);
 
   /** apre la lista di un mazzo con le immagini delle carte (leader per primo) */
   openDeck(r: TopDetail['results'][number]) {
@@ -126,6 +126,7 @@ export class Top {
       text: r.text,
       who: r.player,
       place: r.place,
+      price: cards.reduce((a, c) => a + c.qty * (this.store.priceByCode().get(c.code) ?? 0), 0),
       cards,
     });
   }
