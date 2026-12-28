@@ -59,10 +59,10 @@ public static partial class Check
     }
 
     /// <summary>colore impostato a mano: uno o due colori validi, restituiti nella forma del catalogo ("Red/Green"); null se non valido</summary>
-    public static string? PromoColor(string? v)
+    public static string? PromoColor(string? v, int max = 2)
     {
         var parts = (v ?? "").Split(new[] { ' ', '/', ',' }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (parts.Count is < 1 or > 2) return null;
+        if (parts.Count < 1 || parts.Count > max) return null;
         var canon = new List<string>();
         foreach (var p in parts)
         {

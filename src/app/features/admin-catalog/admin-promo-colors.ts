@@ -5,14 +5,16 @@ import { Store } from '../../core/store';
 
 export const PROMO_COLORS = ['Red', 'Green', 'Blue', 'Purple', 'Black', 'Yellow'] as const;
 export const MAX_PROMO_PICK = 2;
+/** P-999 è l'unica carta speciale con tutti i colori: per lei non c'è il limite di due */
+export const maxPick = (code: string): number => (code.toUpperCase() === 'P-999' ? PROMO_COLORS.length : MAX_PROMO_PICK);
 
 export interface PromoEntry { code: string; color: string; name: string | null }
 interface PromoView { entries: PromoEntry[]; missing: PromoEntry[] }
 
 /** aggiunge o toglie un colore dalla scelta (al massimo due, il più vecchio esce) */
-export function toggleColor(picked: readonly string[], color: string): string[] {
+export function toggleColor(picked: readonly string[], color: string, max = MAX_PROMO_PICK): string[] {
   if (picked.includes(color)) return picked.filter((c) => c !== color);
-  return [...picked, color].slice(-MAX_PROMO_PICK);
+  return [...picked, color].slice(-max);
 }
 
 /** valore da inviare: "Red/Green" */
@@ -106,7 +108,7 @@ export class AdminPromoColors {
   }
 
   toggle(code: string, color: string) {
-    this.choice.update((c) => ({ ...c, [code]: toggleColor(c[code] ?? [], color) }));
+    this.choice.update((c) => ({ ...c, [code]: toggleColor(c[code] ?? [], color, maxPick(code)) }));
   }
 
   setFilter(e: Event) {

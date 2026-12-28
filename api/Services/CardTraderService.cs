@@ -97,7 +97,12 @@ public class CardTraderService
             list.Add((c.GetInt32(), cond, lang));
         }
         if (list.Count == 0) return null;
-        if (list.Any(x => x.lang == "en")) list = list.Where(x => x.lang == "en").ToList();
+        // solo carte in inglese: se esistono offerte con la lingua indicata ma nessuna inglese, il prezzo non c'è (niente ripiego su giapponese e altre)
+        if (list.Any(x => x.lang != ""))
+        {
+            list = list.Where(x => x.lang.Equals("en", StringComparison.OrdinalIgnoreCase) || x.lang.Equals("english", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (list.Count == 0) return null;
+        }
         if (list.Any(x => x.cond is "Near Mint" or "Mint")) list = list.Where(x => x.cond is "Near Mint" or "Mint").ToList();
         return list.Min(x => x.cents) / 100.0;
     }
@@ -169,6 +174,7 @@ public class CardTraderService
                 var bpId = bp.GetProperty("id").GetInt32();
                 double? price = products.ValueKind == JsonValueKind.Object && products.TryGetProperty(bpId.ToString(), out var arr) && arr.ValueKind == JsonValueKind.Array ? BestPrice(arr) : null;
                 // "Secret Rare", "Leader"... sono solo la rarità della carta base, non una versione alternativa
+                if (code == "OP09-118" && products.ValueKind == JsonValueKind.Object && products.TryGetProperty(bpId.ToString(), out var dbgArr) && dbgArr.ValueKind == JsonValueKind.Array) debug.Add("{\"bp\":" + bpId + ",\"products\":" + string.Join(",", dbgArr.EnumerateArray().Take(4).Select(e => e.GetRawText())).Insert(0, "[") + "]}"); // diagnostica temporanea: lingua delle offerte
                 var alt = (version != "" && !RarityOnly.IsMatch(version)) || AltRx.IsMatch(name);
                 if (!byCode.TryGetValue(code, out var l)) byCode[code] = l = new();
                 l.Add((bpId, alt, price));
