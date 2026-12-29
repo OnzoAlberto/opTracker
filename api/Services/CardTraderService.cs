@@ -108,7 +108,7 @@ public class CardTraderService
     }
 
     static readonly Regex ExpKey = new(@"\b(OP|EB|ST|PRB)\s*-?\s*(\d{1,2})\b", RegexOptions.IgnoreCase);
-    static readonly Regex CodeRx = new(@"\b([A-Za-z]{1,4}\d{0,2})-(\d{2,3})\b");
+    static readonly Regex CodeRx = new(@"\b([A-Za-z]{1,4}\d{0,2})-(\d{2,3})[a-z]?\b");
     static readonly Regex RarityOnly = new(@"^\s*(common|uncommon|rare|super rare|secret rare|leader|don!*)\s*$", RegexOptions.IgnoreCase);
     static readonly Regex AltRx = new(@"\b(alt(ernate)?|parallel|manga|special|sp|full art|wanted|textured)\b", RegexOptions.IgnoreCase);
 
@@ -140,6 +140,8 @@ public class CardTraderService
         var idsByCode = catalog.GroupBy(c => c.CardSetId!).ToDictionary(g => g.Key.ToUpper(), g => g.Select(c => c.CardImageId!).Distinct().ToList());
 
         var catalogPrice = catalog.GroupBy(c => c.CardImageId!).ToDictionary(g => g.Key, g => g.First().MarketPrice);
+        var setNameById = catalog.GroupBy(c => c.CardImageId!).ToDictionary(g => g.Key, g => g.First().SetName);
+        var audit = new List<string>();
         var prices = new Dictionary<string, double>();
         var blueprintIds = new Dictionary<string, int>();
         int blueprints = 0, noCode = 0, noExpKey = 0, altMismatch = 0, notInCatalog = 0;
@@ -147,7 +149,7 @@ public class CardTraderService
         var debug = new List<string>();
 
         // raggruppa per codice carta su TUTTE le espansioni: una ristampa può stare in un set diverso da quello della carta (es. OP09-118 WANTED in OP-13)
-        var byCode = new Dictionary<string, List<(int id, bool alt, double? price, string kind)>>();
+        var byCode = new Dictionary<string, List<(int id, bool alt, double? price, string kind, string exp)>>();
         var expansions = await Get(http, baseUrl + "expansions");
         foreach (var ex in Arr(expansions, "expansions"))
         {
@@ -179,7 +181,7 @@ public class CardTraderService
                 if (!byCode.TryGetValue(code, out var l)) byCode[code] = l = new();
                 // tipo di versione: p = parallela (_pN), r = ristampa (_rN), pm = promo (_pmN), come negli id del catalogo
                 var kind = key == "P" ? "pm" : Regex.IsMatch(version + " " + name, "reprint", RegexOptions.IgnoreCase) ? "r" : "p";
-                l.Add((bpId, alt || kind != "p", price, kind));
+                l.Add((bpId, alt || kind != "p", price, kind, Str(ex, "name") ?? ""));
             }
 
         }
@@ -193,29 +195,24 @@ public class CardTraderService
             if (baseId != null && list.Where(x => !x.alt).OrderBy(x => x.price ?? double.MaxValue).ThenBy(x => x.id).FirstOrDefault() is { id: > 0 } bb) blueprintIds[baseId] = bb.id;
             foreach (var kind in new[] { "p", "r", "pm" })
             {
-                var altIds = ids.Where(i => Regex.IsMatch(i, "_" + kind + @"\d+$")).OrderBy(Num).ToList();
-                var alts = list.Where(x => x.alt && x.kind == kind).OrderBy(x => x.id).ToList();
-                // stesso numero di versioni da una parte e dall'altra: si abbinano per fascia di prezzo (la più economica con la più economica), non per ordine di inserimento
-                if (alts.Count == altIds.Count && alts.All(x => x.price != null))
+                var cats = ids.Where(i => Regex.IsMatch(i, "_" + kind + @"\d+$")).OrderBy(Num)
+                    .Select(id => new CatalogVersion(id, setNameById.GetValueOrDefault(id), double.TryParse(catalogPrice.GetValueOrDefault(id), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null)).ToList();
+                var bps = list.Where(x => x.alt && x.kind == kind).Select(x => new Blueprint(x.id, x.exp, x.price)).ToList();
+                if (cats.Count == 0 && bps.Count == 0) continue;
+                var res = CardTraderMatcher.Match(cats, bps, bySet: kind != "pm");
+                foreach (var a in res.Assigned)
                 {
-                    var market = altIds.Select(id => (id, p: double.TryParse(catalogPrice.GetValueOrDefault(id), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0)).ToList();
-                    if (market.All(m => m.p > 0))
-                    {
-                        altIds = market.OrderBy(m => m.p).ThenBy(m => Num(m.id)).Select(m => m.id).ToList();
-                        alts = alts.OrderBy(x => x.price).ThenBy(x => x.id).ToList();
-                    }
+                    if (a.Price != null) prices[a.ImageId] = a.Price.Value;
+                    blueprintIds[a.ImageId] = a.BlueprintId;
                 }
-                if (alts.Count != altIds.Count) altMismatch++;
-                for (var i = 0; i < Math.Min(alts.Count, altIds.Count); i++)
-                {
-                    if (alts[i].price != null) prices[altIds[i]] = alts[i].price!.Value;
-                    blueprintIds[altIds[i]] = alts[i].id;
-                }
+                if (res.Issues.Count > 0) altMismatch++;
+                foreach (var issue in res.Issues) if (audit.Count < 500) audit.Add($"{code} [{kind}] {issue}");
             }
         }
 
+        try { File.WriteAllText(Path.Combine(db.Dir, "cardtrader-audit.json"), JsonSerializer.Serialize(audit)); } catch { }
         try { File.WriteAllText(Path.Combine(db.Dir, "cardtrader-debug.json"), "[" + string.Join(",\n", debug) + "]"); } catch { }
         db.SavePrices(new PricesFile { UpdatedAt = DateTime.UtcNow, Currency = "EUR", Prices = prices, Blueprints = blueprintIds });
-        return new { matched = prices.Count, blueprints, noCode, noExpKey, altMismatch, notInCatalog, sample };
+        return new { matched = prices.Count, blueprints, noCode, noExpKey, altMismatch, notInCatalog, issues = audit.Count, issueSample = audit.Take(15), sample };
     }
 }
