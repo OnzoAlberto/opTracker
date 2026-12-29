@@ -7,6 +7,9 @@ import {
   Card, CardSet, CardUsage, CompareRow, Deck, DeckLine, Holding, Opening, PortfolioRow, PriceHistory, RawCard, Snapshot, TopDetail, TopMeta, Version, VersionRef,
 } from './models';
 
+/** rapporto dell'ultima sincronizzazione prezzi (solo amministratore) */
+export interface PriceAudit { at?: string; issues?: string[]; noCode?: string[]; notInCatalog?: string[] }
+
 @Injectable({ providedIn: 'root' })
 export class Store {
   readonly catalog = signal<RawCard[]>([]);
@@ -613,10 +616,28 @@ export class Store {
   }
 
   /** rapporto dell'ultima sincronizzazione CardTrader, scritto come testo da salvare o incollare */
+  priceAudit() {
+    return call<PriceAudit>('prices/audit');
+  }
+
   async priceAuditText(): Promise<string> {
-    const r = await call<{ at?: string; issues?: string[]; noCode?: string[]; notInCatalog?: string[] }>('prices/audit');
+    const r = await this.priceAudit();
     const part = (title: string, l?: string[]) => `## ${title} (${l?.length ?? 0})\n${(l ?? []).join('\n')}`;
     return [`Sincronizzazione: ${r.at ?? '-'}`, part('Anomalie', r.issues), part('Blueprint senza codice', r.noCode), part('Codici non nel catalogo', r.notInCatalog)].join('\n\n');
+  }
+
+  /** scarica il rapporto dell'ultima sincronizzazione prezzi come file di testo */
+  async downloadPriceAudit() {
+    try {
+      const url = URL.createObjectURL(new Blob([await this.priceAuditText()], { type: 'text/plain' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'anomalie-prezzi.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      this.notify((e as Error).message, 'err');
+    }
   }
 
   async importFromFiles(files: FileList): Promise<number> {

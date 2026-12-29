@@ -6,6 +6,7 @@
     <nav class="tabs" role="tablist">
       <button role="tab" [class.on]="tab() === 'catalog'" [attr.aria-selected]="tab() === 'catalog'" (click)="tab.set('catalog')">{{ 'Catalogo' | t }} <span class="n">{{ cards().length }}</span></button>
       <button role="tab" [class.on]="tab() === 'promo'" [attr.aria-selected]="tab() === 'promo'" (click)="tab.set('promo')">{{ 'Colori promo' | t }}</button>
+      <button role="tab" [class.on]="tab() === 'prices'" [attr.aria-selected]="tab() === 'prices'" (click)="tab.set('prices')">{{ 'Prezzi' | t }}</button>
       <button role="tab" [class.on]="tab() === 'reports'" [attr.aria-selected]="tab() === 'reports'" (click)="tab.set('reports')">{{ 'Segnalazioni' | t }}</button>
     </nav>
     @if (tab() === 'catalog') {
@@ -86,6 +87,7 @@
     }
     }
     @if (tab() === 'promo') { <app-admin-promo-colors /> }
+    @if (tab() === 'prices') { <app-admin-price-audit /> }
     @if (tab() === 'reports') { <app-admin-reports /> }
   }
 </section>

@@ -116,20 +116,6 @@ export class App {
     }
   }
 
-  /** scarica il rapporto dell'ultima sincronizzazione prezzi come file di testo */
-  async downloadPriceAudit() {
-    try {
-      const url = URL.createObjectURL(new Blob([await this.store.priceAuditText()], { type: 'text/plain' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'anomalie-prezzi.txt';
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (e) {
-      this.store.notify((e as Error).message, 'err');
-    }
-  }
-
   async importFiles(ev: Event) {
     const input = ev.target as HTMLInputElement;
     if (!input.files?.length) return;

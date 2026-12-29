@@ -1,6 +1,7 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { call, json } from '../../core/api';
 import { AdminCard, AdminField } from '../../core/models';
+import { AdminPriceAudit } from './admin-price-audit';
 import { AdminPromoColors } from './admin-promo-colors';
 import { AdminReports } from './admin-reports';
 import { Store } from '../../core/store';
@@ -40,14 +41,14 @@ interface Form {
 /** sezione riservata all'amministratore: carte aggiunte o corrette a mano e conflitti con i dati delle API */
 @Component({
   selector: 'app-admin-catalog',
-  imports: [TPipe, AdminReports, AdminPromoColors],
+  imports: [TPipe, AdminReports, AdminPromoColors, AdminPriceAudit],
   templateUrl: './admin-catalog.html',
   styleUrl: './admin-catalog.css',
 })
 export class AdminCatalog {
   readonly store = inject(Store);
   readonly fields = CARD_FIELDS;
-  readonly tab = signal<'catalog' | 'promo' | 'reports'>('catalog');
+  readonly tab = signal<'catalog' | 'promo' | 'prices' | 'reports'>('catalog');
 
   readonly cards = signal<AdminCard[]>([]);
   readonly loading = signal(false);
