@@ -147,7 +147,7 @@ public class CardTraderService
         var debug = new List<string>();
 
         // raggruppa per codice carta su TUTTE le espansioni: una ristampa può stare in un set diverso da quello della carta (es. OP09-118 WANTED in OP-13)
-        var byCode = new Dictionary<string, List<(int id, bool alt, double? price)>>();
+        var byCode = new Dictionary<string, List<(int id, bool alt, double? price, string kind)>>();
         var expansions = await Get(http, baseUrl + "expansions");
         foreach (var ex in Arr(expansions, "expansions"))
         {
@@ -177,7 +177,9 @@ public class CardTraderService
                 if (code == "OP09-118" && products.ValueKind == JsonValueKind.Object && products.TryGetProperty(bpId.ToString(), out var dbgArr) && dbgArr.ValueKind == JsonValueKind.Array) debug.Add("{\"bp\":" + bpId + ",\"products\":" + string.Join(",", dbgArr.EnumerateArray().Take(4).Select(e => e.GetRawText())).Insert(0, "[") + "]}"); // diagnostica temporanea: lingua delle offerte
                 var alt = (version != "" && !RarityOnly.IsMatch(version)) || AltRx.IsMatch(name);
                 if (!byCode.TryGetValue(code, out var l)) byCode[code] = l = new();
-                l.Add((bpId, alt, price));
+                // tipo di versione: p = parallela (_pN), r = ristampa (_rN), pm = promo (_pmN), come negli id del catalogo
+                var kind = key == "P" ? "pm" : Regex.IsMatch(version + " " + name, "reprint", RegexOptions.IgnoreCase) ? "r" : "p";
+                l.Add((bpId, alt || kind != "p", price, kind));
             }
 
         }
@@ -189,23 +191,26 @@ public class CardTraderService
             var basePrices = list.Where(x => !x.alt && x.price != null).Select(x => x.price!.Value).ToList();
             if (baseId != null && basePrices.Count > 0) prices[baseId] = basePrices.Min();
             if (baseId != null && list.Where(x => !x.alt).OrderBy(x => x.price ?? double.MaxValue).ThenBy(x => x.id).FirstOrDefault() is { id: > 0 } bb) blueprintIds[baseId] = bb.id;
-            var altIds = ids.Where(i => Regex.IsMatch(i, @"_p\d+$")).OrderBy(Num).ToList();
-            var alts = list.Where(x => x.alt).OrderBy(x => x.id).ToList();
-            // stesso numero di versioni da una parte e dall'altra: si abbinano per fascia di prezzo (la più economica con la più economica), non per ordine di inserimento
-            if (alts.Count == altIds.Count && alts.All(x => x.price != null))
+            foreach (var kind in new[] { "p", "r", "pm" })
             {
-                var market = altIds.Select(id => (id, p: double.TryParse(catalogPrice.GetValueOrDefault(id), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0)).ToList();
-                if (market.All(m => m.p > 0))
+                var altIds = ids.Where(i => Regex.IsMatch(i, "_" + kind + @"\d+$")).OrderBy(Num).ToList();
+                var alts = list.Where(x => x.alt && x.kind == kind).OrderBy(x => x.id).ToList();
+                // stesso numero di versioni da una parte e dall'altra: si abbinano per fascia di prezzo (la più economica con la più economica), non per ordine di inserimento
+                if (alts.Count == altIds.Count && alts.All(x => x.price != null))
                 {
-                    altIds = market.OrderBy(m => m.p).ThenBy(m => Num(m.id)).Select(m => m.id).ToList();
-                    alts = alts.OrderBy(x => x.price).ThenBy(x => x.id).ToList();
+                    var market = altIds.Select(id => (id, p: double.TryParse(catalogPrice.GetValueOrDefault(id), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0)).ToList();
+                    if (market.All(m => m.p > 0))
+                    {
+                        altIds = market.OrderBy(m => m.p).ThenBy(m => Num(m.id)).Select(m => m.id).ToList();
+                        alts = alts.OrderBy(x => x.price).ThenBy(x => x.id).ToList();
+                    }
                 }
-            }
-            if (alts.Count != altIds.Count) altMismatch++;
-            for (var i = 0; i < Math.Min(alts.Count, altIds.Count); i++)
-            {
-                if (alts[i].price != null) prices[altIds[i]] = alts[i].price!.Value;
-                blueprintIds[altIds[i]] = alts[i].id;
+                if (alts.Count != altIds.Count) altMismatch++;
+                for (var i = 0; i < Math.Min(alts.Count, altIds.Count); i++)
+                {
+                    if (alts[i].price != null) prices[altIds[i]] = alts[i].price!.Value;
+                    blueprintIds[altIds[i]] = alts[i].id;
+                }
             }
         }
 
