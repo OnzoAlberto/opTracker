@@ -384,4 +384,6 @@ export const EN: Record<string, string> = {
   "{n} giorni": "{n} days",
   "g": "d",
   "Unità": "Unit",
+  "{issues} da controllare.": "{issues} to check.",
+  "📋 Anomalie prezzi (file)": "📋 Price anomalies (file)",
 };

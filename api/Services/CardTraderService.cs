@@ -14,6 +14,8 @@ public class CardTraderService
 
     public CardTraderService(Db db, IHttpClientFactory f, IConfiguration cfg) { _db = db; _f = f; _cfg = cfg; }
 
+    public const string AuditKey = "cardtrader-audit.json";
+
     public bool HasToken => !string.IsNullOrWhiteSpace(_cfg["CardTrader:Token"]);
 
     public async Task<object> SyncAsync()
@@ -142,6 +144,8 @@ public class CardTraderService
         var catalogPrice = catalog.GroupBy(c => c.CardImageId!).ToDictionary(g => g.Key, g => g.First().MarketPrice);
         var setNameById = catalog.GroupBy(c => c.CardImageId!).ToDictionary(g => g.Key, g => g.First().SetName);
         var audit = new List<string>();
+        var noCodeList = new List<string>();
+        var missing = new List<string>();
         var prices = new Dictionary<string, double>();
         var blueprintIds = new Dictionary<string, int>();
         int blueprints = 0, noCode = 0, noExpKey = 0, altMismatch = 0, notInCatalog = 0;
@@ -170,7 +174,7 @@ public class CardTraderService
                 var version = Str(bp, "version") ?? "";
                 if (debug.Count < 6) debug.Add(bp.GetRawText());
                 var m = FindCode(bp, name);
-                if (!m.Success) { noCode++; if (sample.Count < 6) sample.Add($"{name} | {version} | {key}"); continue; }
+                if (!m.Success) { noCode++; if (sample.Count < 6) sample.Add($"{name} | {version} | {key}"); if (noCodeList.Count < 400) noCodeList.Add($"{name} | {version} | {Str(ex, "name")}"); continue; }
                 var prefix = m.Groups[1].Value.ToUpper();
                 var code = prefix + "-" + m.Groups[2].Value;
                 var bpId = bp.GetProperty("id").GetInt32();
@@ -188,7 +192,7 @@ public class CardTraderService
 
         foreach (var (code, list) in byCode)
         {
-            if (!idsByCode.TryGetValue(code, out var ids)) { notInCatalog++; continue; }
+            if (!idsByCode.TryGetValue(code, out var ids)) { notInCatalog++; if (missing.Count < 400) missing.Add(code); continue; }
             var baseId = ids.FirstOrDefault(i => i.ToUpper() == code);
             var basePrices = list.Where(x => !x.alt && x.price != null).Select(x => x.price!.Value).ToList();
             if (baseId != null && basePrices.Count > 0) prices[baseId] = basePrices.Min();
@@ -210,7 +214,8 @@ public class CardTraderService
             }
         }
 
-        try { File.WriteAllText(Path.Combine(db.Dir, "cardtrader-audit.json"), JsonSerializer.Serialize(audit)); } catch { }
+        // rapporto dell'ultima sincronizzazione: anomalie di abbinamento, blueprint senza codice, codici non presenti nel catalogo (si scarica dal menu)
+        try { db.SaveShared(AuditKey, JsonSerializer.Serialize(new { at = DateTime.UtcNow, issues = audit, noCode = noCodeList, notInCatalog = missing })); } catch { }
         try { File.WriteAllText(Path.Combine(db.Dir, "cardtrader-debug.json"), "[" + string.Join(",\n", debug) + "]"); } catch { }
         db.SavePrices(new PricesFile { UpdatedAt = DateTime.UtcNow, Currency = "EUR", Prices = prices, Blueprints = blueprintIds });
         return new { matched = prices.Count, blueprints, noCode, noExpKey, altMismatch, notInCatalog, issues = audit.Count, issueSample = audit.Take(15), sample };

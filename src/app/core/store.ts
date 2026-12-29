@@ -607,9 +607,16 @@ export class Store {
   }
 
   async syncCardTrader() {
-    const r = await call<{ matched: number; blueprints: number; noCode: number }>('prices/cardtrader', { method: 'POST' });
+    const r = await call<{ matched: number; blueprints: number; noCode: number; issues?: number }>('prices/cardtrader', { method: 'POST' });
     await this.reload();
     return r;
+  }
+
+  /** rapporto dell'ultima sincronizzazione CardTrader, scritto come testo da salvare o incollare */
+  async priceAuditText(): Promise<string> {
+    const r = await call<{ at?: string; issues?: string[]; noCode?: string[]; notInCatalog?: string[] }>('prices/audit');
+    const part = (title: string, l?: string[]) => `## ${title} (${l?.length ?? 0})\n${(l ?? []).join('\n')}`;
+    return [`Sincronizzazione: ${r.at ?? '-'}`, part('Anomalie', r.issues), part('Blueprint senza codice', r.noCode), part('Codici non nel catalogo', r.notInCatalog)].join('\n\n');
   }
 
   async importFromFiles(files: FileList): Promise<number> {

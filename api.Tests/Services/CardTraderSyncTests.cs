@@ -54,6 +54,8 @@ public class CardTraderSyncTests
                 (4, "One Piece Promos", "promo", new[] { (401, "Edward.Newgate (OP02-004)", "Promotion Pack EX Vol.1", new[] { 3040 }, "en") }),
             });
 
+        var report = JsonDocument.Parse(db.LoadShared(CardTraderService.AuditKey)!).RootElement;
+        Assert.True(report.TryGetProperty("issues", out _));
         var p = db.Prices().Prices;
         Assert.Equal(0.12, p["OP02-004"]);
         Assert.Equal(5.11, p["OP02-004_p1"]);

@@ -99,11 +99,12 @@ export class App {
     this.store.notify(this.i18n.t('Aggiorno i prezzi da CardTrader…'), 'info', 'work');
     try {
       const r = await this.store.syncCardTrader();
-      const p = { n: r.matched, cards: r.blueprints, none: r.noCode };
+      const p = { n: r.matched, cards: r.blueprints, none: r.noCode, issues: r.issues ?? 0 };
       this.store.notify(
         r.matched > 0
           ? this.i18n.t('Prezzi CardTrader aggiornati: {n} versioni con prezzo ({cards} carte lette).', p) +
-              (r.noCode ? ' ' + this.i18n.t('{none} senza codice riconosciuto.', p) : '')
+              (r.noCode ? ' ' + this.i18n.t('{none} senza codice riconosciuto.', p) : '') +
+              (r.issues ? ' ' + this.i18n.t('{issues} da controllare.', p) : '')
           : this.i18n.t('Nessun prezzo abbinato ({cards} carte lette, {none} senza codice riconosciuto).', p),
         'ok',
         'work',
@@ -112,6 +113,20 @@ export class App {
       this.store.notify(this.i18n.t('Prezzi CardTrader non aggiornati: {err}', { err: (e as Error).message }), 'err', 'work');
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  /** scarica il rapporto dell'ultima sincronizzazione prezzi come file di testo */
+  async downloadPriceAudit() {
+    try {
+      const url = URL.createObjectURL(new Blob([await this.store.priceAuditText()], { type: 'text/plain' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'anomalie-prezzi.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      this.store.notify((e as Error).message, 'err');
     }
   }
 

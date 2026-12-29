@@ -25,6 +25,10 @@ public class PricesController : ApiControllerBase
     [HttpGet("changes")]
     public IActionResult Changes([FromQuery] int days = 7) => Ok(new { days = Math.Clamp(days, 1, 365), since = Db.PriceChanges(days) });
 
+    /// <summary>rapporto dell'ultima sincronizzazione con CardTrader (anomalie, blueprint senza codice, codici fuori catalogo)</summary>
+    [HttpGet("audit")]
+    public IActionResult Audit() => IsOwner ? Content(Db.LoadShared(CardTraderService.AuditKey) ?? "{}", "application/json") : AdminOnly();
+
     [HttpPost("cardtrader")]
     [EnableRateLimiting(ServiceCollectionExtensions.HeavyPolicy)]
     public async Task<IActionResult> SyncCardTrader()
